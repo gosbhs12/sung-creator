@@ -135,7 +135,7 @@ Gamdo 톤 참고용 `gamdo-home-desktop.png`도 함께 있다.
 5. 홈 사전등록 폼은 필수 동의(개인정보 수집·이용) + 필수 동의(광고성 정보 수신) + 전체 동의 체크박스를 둔다. 상세 게이트는 체크박스 없이 고지 문구만 둔다.
 
 **Gamdo 구현(사용자 요청 2026-12-14: "이메일 입력 후 저장 필요")**
-- 정적 호스팅이라 서버 API가 없다 → **Google Apps Script 웹앱 + Google Sheet**에 저장(`PUBLIC_SUBSCRIBE_ENDPOINT`). 설정은 `docs/email-capture.md`.
+- 정적 호스팅이라 서버 API가 없다 → **Cloudflare Worker**(Turnstile 서버 검증 + D1 저장 + rerify 웹훅)로 보낸다(`PUBLIC_SUBSCRIBE_ENDPOINT`). 레퍼런스도 Turnstile + 허니팟을 쓴다. 설정은 `docs/email-capture.md`.
 - 게이트는 클라이언트 측: 잠긴 섹션은 HTML에 있되 해제 전엔 숨긴다. 소스를 보면 내용이 보인다는 한계는 문서에 명시한다.
 - 해제 상태는 localStorage에 저장해 사이트 전체에 적용한다.
 - PDF 버튼은 해제 후 노출한다(URL 자체는 공개).

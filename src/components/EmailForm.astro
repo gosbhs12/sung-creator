@@ -38,13 +38,6 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
       placeholder="you@example.com"
       aria-describedby={`${uid}-msg`}
     />
-    {
-      variant === 'gate' && (
-        <button class="btn btn--red ef__submit" type="submit">
-          {submitLabel}
-        </button>
-      )
-    }
   </div>
 
   <!-- honeypot: humans never see or fill this -->
@@ -73,13 +66,10 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
     </label>
   </fieldset>
 
-  {
-    variant === 'signup' && (
-      <button class="btn btn--red ef__submit ef__submit--block" type="submit">
-        {submitLabel}
-      </button>
-    )
-  }
+  <!-- Cloudflare Turnstile renders here (lazy; only when PUBLIC_TURNSTILE_SITE_KEY is set) -->
+  <div class="ef__turnstile" data-turnstile hidden></div>
+
+  <button class="btn btn--red ef__submit" type="submit">{submitLabel}</button>
 
   <p class="ef__msg" id={`${uid}-msg`} role="status" aria-live="polite"></p>
 </form>
@@ -127,9 +117,6 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   .ef__input[aria-invalid='true'] {
     border-color: var(--color-accent);
   }
-  .ef--gate .ef__row {
-    max-width: 480px;
-  }
   .ef__consent {
     margin: 12px 0 0;
     padding: 4px 14px;
@@ -175,14 +162,20 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
     font-weight: 700;
     text-decoration: underline;
   }
-  .ef__submit {
-    min-height: 54px;
-    white-space: nowrap;
+  .ef__turnstile {
+    margin-top: 12px;
+    min-height: 65px;
   }
-  .ef__submit--block {
+  .ef__turnstile[hidden] {
+    display: none;
+  }
+  .ef__submit {
     width: 100%;
+    min-height: 52px;
     margin-top: 14px;
-    min-height: 48px;
+  }
+  .ef--gate {
+    max-width: 480px;
   }
   .ef__msg {
     margin-top: 10px;
@@ -199,10 +192,5 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   .ef__msg[data-state='ok'] {
     color: var(--color-success);
     font-weight: 700;
-  }
-  @media (max-width: 519px) {
-    .ef--gate .ef__row {
-      flex-direction: column;
-    }
   }
 </style>

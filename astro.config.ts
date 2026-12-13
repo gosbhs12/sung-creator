@@ -19,6 +19,7 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/404') })],
   markdown: {
+    syntaxHighlight: false,
     rehypePlugins: [rehypeGuideSections],
   },
   fonts: [

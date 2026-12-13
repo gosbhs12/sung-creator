@@ -24,11 +24,20 @@ export function rehypeGuideSections() {
         const className = ['guide-section'];
         if (index > free) className.push(LOCKED_CLASS);
         if (index === free) className.push('guide-section--fade');
+        const children: Node[] = [node];
+        if (index === 1 && free >= 1) {
+          children.unshift({
+            type: 'element',
+            tagName: 'p',
+            properties: { className: ['guide-badge'] },
+            children: [{ type: 'text', value: 'Quick Start · 무료 공개' } as Node],
+          });
+        }
         current = {
           type: 'element',
           tagName: 'section',
           properties: { className, dataSection: String(index) },
-          children: [node],
+          children,
         };
         out.push(current);
       } else if (current) {

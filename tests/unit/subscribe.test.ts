@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isValidEmail, buildPayload, checkForm, postSubscribe } from '../../src/lib/subscribe-core.ts';
+import { isValidEmail, buildPayload, checkForm, postSubscribe, errorMessage } from '../../src/lib/subscribe-core.ts';
+
+const okInput = { email: 'a@b.co', privacyConsent: true, marketingConsent: false, honeypot: '', turnstileToken: 'tok' };
 
 test('isValidEmail', () => {
   assert.equal(isValidEmail('a@b.co'), true);
@@ -8,28 +10,25 @@ test('isValidEmail', () => {
   assert.equal(isValidEmail('no-at.example.com'), false);
   assert.equal(isValidEmail('a@b'), false);
   assert.equal(isValidEmail('a b@c.com'), false);
+  assert.equal(isValidEmail('a@@b.com'), false);
+  assert.equal(isValidEmail('a@b..com'), false);
   assert.equal(isValidEmail(''), false);
 });
 
-test('checkForm: privacy consent is required, marketing optional, honeypot blocks', () => {
-  assert.deepEqual(checkForm({ email: 'a@b.co', privacyConsent: true, marketingConsent: false, honeypot: '' }), { ok: true });
-  assert.equal(checkForm({ email: 'bad', privacyConsent: true, marketingConsent: false, honeypot: '' }).ok, false);
-  const noConsent = checkForm({ email: 'a@b.co', privacyConsent: false, marketingConsent: true, honeypot: '' });
-  assert.equal(noConsent.ok, false);
+test('checkForm: email, required consent, honeypot, turnstile', () => {
+  assert.deepEqual(checkForm(okInput, { requireTurnstile: true }), { ok: true });
+  assert.equal(checkForm({ ...okInput, email: 'bad' }).ok, false);
+  const noConsent = checkForm({ ...okInput, privacyConsent: false });
   assert.equal(noConsent.ok === false && noConsent.field, 'privacyConsent');
-  assert.deepEqual(checkForm({ email: 'a@b.co', privacyConsent: true, marketingConsent: false, honeypot: 'x' }), {
-    ok: false,
-    field: 'honeypot',
-    message: '',
-  });
+  const bot = checkForm({ ...okInput, honeypot: 'x' });
+  assert.equal(bot.ok === false && bot.field, 'honeypot');
+  const noToken = checkForm({ ...okInput, turnstileToken: '' }, { requireTurnstile: true });
+  assert.equal(noToken.ok === false && noToken.field, 'turnstile');
+  assert.deepEqual(checkForm({ ...okInput, turnstileToken: '' }, { requireTurnstile: false }), { ok: true });
 });
 
 test('buildPayload normalises email and records consent + context', () => {
-  const p = buildPayload(
-    { email: '  A@B.CO ', privacyConsent: true, marketingConsent: false, honeypot: '' },
-    { source: 'guide', slug: 'x', consentVersion: 'v1', page: '/guides/x/' },
-    new Date('2026-12-14T00:00:00Z'),
-  );
+  const p = buildPayload(okInput, { source: 'guide', slug: 'x', consentVersion: 'v1', page: '/guides/x/' }, new Date('2026-12-14T00:00:00Z'));
   assert.deepEqual(p, {
     email: 'a@b.co',
     source: 'guide',
@@ -39,47 +38,47 @@ test('buildPayload normalises email and records consent + context', () => {
     marketingConsent: false,
     consentVersion: 'v1',
     submittedAt: '2026-12-14T00:00:00.000Z',
+    turnstileToken: 'tok',
   });
 });
 
-test('postSubscribe: no endpoint → stored locally only', async () => {
-  const r = await postSubscribe('', { email: 'a@b.co' } as never, async () => {
+const payload = buildPayload(okInput, { source: 'home', consentVersion: 'v1', page: '/' });
+
+test('postSubscribe: no endpoint → not stored (dev only)', async () => {
+  const r = await postSubscribe('', payload, async () => {
     throw new Error('should not be called');
   });
   assert.deepEqual(r, { ok: true, stored: false });
 });
 
-test('postSubscribe: sends text/plain JSON (no CORS preflight) and reads {ok:true}', async () => {
-  let seen: { url: string; init: RequestInit } | undefined;
-  const r = await postSubscribe('https://script.example/exec', { email: 'a@b.co' } as never, async (url, init) => {
-    seen = { url: String(url), init: init! };
+test('postSubscribe: sends text/plain JSON (no preflight) and reads {ok:true}', async () => {
+  let seen: RequestInit | undefined;
+  const r = await postSubscribe('https://api.example/subscribe', payload, async (_url, init) => {
+    seen = init;
     return new Response(JSON.stringify({ ok: true }), { status: 200 });
   });
   assert.deepEqual(r, { ok: true, stored: true });
-  assert.equal(seen?.init.method, 'POST');
-  assert.equal((seen?.init.headers as Record<string, string>)['Content-Type'], 'text/plain;charset=utf-8');
-  assert.equal(JSON.parse(String(seen?.init.body)).email, 'a@b.co');
+  assert.equal(seen?.method, 'POST');
+  assert.equal((seen?.headers as Record<string, string>)['Content-Type'], 'text/plain;charset=utf-8');
+  assert.equal(JSON.parse(String(seen?.body)).turnstileToken, 'tok');
 });
 
-test('postSubscribe: server-side rejection is an error', async () => {
-  const r = await postSubscribe('https://s/exec', { email: 'a@b.co' } as never, async () => new Response(JSON.stringify({ ok: false, error: 'invalid_email' })));
-  assert.deepEqual(r, { ok: false, error: 'invalid_email' });
+test('postSubscribe: server rejection keeps the error code', async () => {
+  const r = await postSubscribe('https://s', payload, async () => new Response(JSON.stringify({ ok: false, error: 'turnstile_failed' }), { status: 403 }));
+  assert.deepEqual(r, { ok: false, error: 'turnstile_failed' });
 });
 
-test('postSubscribe: CORS-blocked read falls back to no-cors send and counts as sent', async () => {
-  const modes: (string | undefined)[] = [];
-  const r = await postSubscribe('https://s/exec', { email: 'a@b.co' } as never, async (_u, init) => {
-    modes.push(init?.mode);
-    if (init?.mode !== 'no-cors') throw new TypeError('Failed to fetch');
-    return new Response(null, { status: 200 });
-  });
-  assert.deepEqual(modes, [undefined, 'no-cors']);
-  assert.deepEqual(r, { ok: true, stored: true });
-});
-
-test('postSubscribe: network down on both attempts is an error', async () => {
-  const r = await postSubscribe('https://s/exec', { email: 'a@b.co' } as never, async () => {
+test('postSubscribe: unreadable or failed request is an error, never a silent success', async () => {
+  const r1 = await postSubscribe('https://s', payload, async () => {
     throw new TypeError('Failed to fetch');
   });
-  assert.deepEqual(r, { ok: false, error: 'network' });
+  assert.deepEqual(r1, { ok: false, error: 'network' });
+  const r2 = await postSubscribe('https://s', payload, async () => new Response('<html>502</html>', { status: 502 }));
+  assert.deepEqual(r2, { ok: false, error: 'http_502' });
+});
+
+test('errorMessage maps server codes to Korean copy', () => {
+  assert.match(errorMessage('invalid_email'), /이메일/);
+  assert.match(errorMessage('turnstile_failed'), /보안 확인/);
+  assert.match(errorMessage('whatever'), /다시 시도/);
 });

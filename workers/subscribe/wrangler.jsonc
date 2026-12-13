@@ -1,0 +1,25 @@
+// Cloudflare Worker that receives guide signups. Setup: docs/email-capture.md
+{
+  "name": "gamdo-guides-subscribe",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Pages origin(s) allowed to call this Worker (CORS). Add your custom domain here later.
+    "ALLOWED_ORIGINS": "https://gosbhs12.github.io,http://localhost:4321",
+    // Hostnames Turnstile must report back. Must match the widget's hostname list.
+    "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost",
+    // rerify endpoint that sends the welcome / new-guide mail. Leave empty to only store.
+    "RERIFY_WEBHOOK_URL": ""
+  },
+  // Secrets (never in this file):
+  //   npx wrangler@4 secret put TURNSTILE_SECRET
+  //   npx wrangler@4 secret put RERIFY_WEBHOOK_SECRET
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gamdo-guides",
+      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+    }
+  ]
+}

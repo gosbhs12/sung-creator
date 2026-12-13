@@ -30,7 +30,7 @@ const stats = [
           SNS 운영,<br />오늘은 <span class="u">하나만</span><br />덜어 드릴게요.
         </h1>
         <p class="hero__sub">
-          카드뉴스·숏폼·예약 발행까지 <b>감도 팀이 매일 쓰는 방법</b>을 하루 한 편씩 정리합니다.
+          카드뉴스·숏폼·예약 발행까지 <b>감도 팀이 매일 쓰는 방법</b>을 하루 한 편씩 정리합니다.{' '}
           <span class="u-line">그대로 따라 하면</span> 오늘 올릴 콘텐츠가 나와요.
         </p>
         <div class="hero__ctas">
@@ -357,7 +357,7 @@ const stats = [
     }
     .hero__grid,
     .flood__grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .hero__visual {
       margin: 0 calc(var(--gutter) * -1);
