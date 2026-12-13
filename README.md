@@ -18,15 +18,15 @@ pnpm build        # validate → astro build → 미공개 PDF 제거 → dist/
 pnpm preview
 ```
 
-| 명령 | 하는 일 |
-|---|---|
-| `pnpm new:guide "제목" --slug my-slug` | 새 가이드 파일 만들기 |
-| `pnpm validate` | 가이드·PDF 검사, PDF 용량·쪽수 자동 기록 |
-| `pnpm check` | 타입(astro check) · ESLint · Prettier · 원시 색값 검사 |
-| `pnpm contrast` | WCAG 대비 검사 (`--write`로 리포트·스와치 생성) |
-| `pnpm test:unit` | 단위 테스트(공개일 KST, base 경로, 검증, 게이트, Worker) |
-| `pnpm test:e2e` | 루트·하위 경로 두 빌드 스모크 + 게이트 + 모바일 |
-| `VISUAL=1 pnpm test:e2e` | 비주얼 스냅샷 포함(로컬 전용) |
+| 명령                                   | 하는 일                                                  |
+| -------------------------------------- | -------------------------------------------------------- |
+| `pnpm new:guide "제목" --slug my-slug` | 새 가이드 파일 만들기                                    |
+| `pnpm validate`                        | 가이드·PDF 검사, PDF 용량·쪽수 자동 기록                 |
+| `pnpm check`                           | 타입(astro check) · ESLint · Prettier · 원시 색값 검사   |
+| `pnpm contrast`                        | WCAG 대비 검사 (`--write`로 리포트·스와치 생성)          |
+| `pnpm test:unit`                       | 단위 테스트(공개일 KST, base 경로, 검증, 게이트, Worker) |
+| `pnpm test:e2e`                        | 루트·하위 경로 두 빌드 스모크 + 게이트 + 모바일          |
+| `VISUAL=1 pnpm test:e2e`               | 비주얼 스냅샷 포함(로컬 전용)                            |
 
 ## 콘텐츠 추가
 
@@ -74,12 +74,12 @@ docs/                    reference-audit, design-tokens, email-capture, deploy, 
 
 ## 문서
 
-| 문서 | 내용 |
-|---|---|
-| `docs/reference-audit.md` | 레퍼런스 조사(측정값) |
-| `docs/design-tokens.md`, `docs/contrast-report.md`, `docs/swatches.html` | Gamdo 컬러 매핑과 대비 검증 |
-| `docs/email-capture.md` | 이메일 게이트 구조, API 규격, Cloudflare 설정 |
-| `docs/deploy.md` | 배포 옵션 비교, 커스텀 도메인, PDF 누적 용량 |
-| `docs/publishing.md` | 매일 발행 절차(비개발자용) |
-| `docs/lighthouse.md`, `docs/visual-diff/` | 품질 측정, 레퍼런스 비교 |
-| `docs/open-questions.md`, `docs/backlog.md` | 미정 사항, 범위 밖 항목 |
+| 문서                                                                     | 내용                                          |
+| ------------------------------------------------------------------------ | --------------------------------------------- |
+| `docs/reference-audit.md`                                                | 레퍼런스 조사(측정값)                         |
+| `docs/design-tokens.md`, `docs/contrast-report.md`, `docs/swatches.html` | Gamdo 컬러 매핑과 대비 검증                   |
+| `docs/email-capture.md`                                                  | 이메일 게이트 구조, API 규격, Cloudflare 설정 |
+| `docs/deploy.md`                                                         | 배포 옵션 비교, 커스텀 도메인, PDF 누적 용량  |
+| `docs/publishing.md`                                                     | 매일 발행 절차(비개발자용)                    |
+| `docs/lighthouse.md`, `docs/visual-diff/`                                | 품질 측정, 레퍼런스 비교                      |
+| `docs/open-questions.md`, `docs/backlog.md`                              | 미정 사항, 범위 밖 항목                       |
