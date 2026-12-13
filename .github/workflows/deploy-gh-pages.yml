@@ -6,7 +6,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # feat/gamdo-guides: pre-merge deploy (the github-pages environment allows it).
+    # Remove it after the branch is merged. Schedules only run from main.
+    branches: [main, feat/gamdo-guides]
   schedule:
     # 00:05 KST = 15:05 UTC (previous day). Change here to publish at another hour.
     - cron: '5 15 * * *'
