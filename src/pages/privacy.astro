@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE, CONSENT_VERSION } from '../site.config';
+
+/**
+ * DRAFT — needs legal review before launch. Business details are left as [확인 필요]
+ * on purpose (docs/open-questions.md Q4). Do not invent them.
+ */
+const TBD = '[확인 필요]';
+---
+
+<BaseLayout title="개인정보 처리방침" description={`${SITE.name} 개인정보 처리방침`}>
+  <div class="wrap section">
+    <article class="prose policy">
+      <h1 class="h2">개인정보 처리방침</h1>
+      <p class="policy__meta">시행일 {CONSENT_VERSION} · 동의 문구 버전 {CONSENT_VERSION}</p>
+
+      <p>
+        {SITE.brand}(이하 “회사”)는 {SITE.name} 이용자의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 처리합니다.
+      </p>
+
+      <h2>1. 수집하는 항목과 방법</h2>
+      <ul>
+        <li>필수: 이메일 주소</li>
+        <li>자동 기록: 동의 여부와 동의 일시, 동의 문구 버전, 신청한 페이지</li>
+        <li>방법: 가이드 열람 신청 및 구독 신청 양식</li>
+      </ul>
+
+      <h2>2. 이용 목적</h2>
+      <ul>
+        <li>가이드 본문과 PDF 열람 제공</li>
+        <li>새 가이드 공개 안내 메일 발송</li>
+        <li>(선택 동의 시) 감도 AI의 할인·이벤트 등 광고성 정보 발송</li>
+      </ul>
+
+      <h2>3. 보유 및 이용 기간</h2>
+      <p>구독을 해지하거나 삭제를 요청할 때까지 보관하며, 요청 즉시 지체 없이 파기합니다. 관계 법령에 따라 보존이 필요한 경우 그 기간 동안 보관합니다.</p>
+
+      <h2>4. 처리 위탁 및 국외 이전</h2>
+      <p>이메일 주소는 아래와 같이 국외에 저장됩니다.</p>
+      <ul>
+        <li>이전받는 자: Google LLC (Google Sheets / Google Apps Script)</li>
+        <li>이전 국가: 미국 등 Google 데이터센터 소재국</li>
+        <li>이전 일시 및 방법: 신청 시점에 네트워크를 통해 전송</li>
+        <li>이전 항목: 1항의 수집 항목</li>
+        <li>이용 목적 및 보유 기간: 2항·3항과 같음</li>
+      </ul>
+      <p>국외 이전을 원하지 않으시면 신청하지 않으실 수 있으며, 이 경우 잠긴 가이드 본문과 PDF 열람이 제한됩니다.</p>
+
+      <h2>5. 정보주체의 권리</h2>
+      <p>언제든 개인정보 열람·정정·삭제·처리정지와 동의 철회를 요청할 수 있습니다. 아래 연락처로 요청하시면 지체 없이 처리합니다.</p>
+
+      <h2>6. 광고성 정보 수신</h2>
+      <p>광고성 정보는 별도로 동의한 경우에만 보내며, 메일 하단의 수신 거부 안내 또는 아래 연락처로 언제든 철회할 수 있습니다.</p>
+
+      <h2>7. 개인정보 보호책임자</h2>
+      <ul>
+        <li>상호: {TBD}</li>
+        <li>책임자: {TBD}</li>
+        <li>연락처: {TBD}</li>
+      </ul>
+
+      <h2>8. 변경 고지</h2>
+      <p>이 방침이 바뀌면 시행 7일 전부터 이 페이지에 알립니다.</p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .policy {
+    max-width: 704px;
+    margin: 0 auto;
+  }
+  .policy__meta {
+    margin-top: 10px;
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+  }
+  .policy :global(h2) {
+    font-size: 21px;
+    margin-top: 44px;
+    padding-top: 22px;
+  }
+</style>

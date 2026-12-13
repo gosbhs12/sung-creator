@@ -1,0 +1,208 @@
+---
+/**
+ * Email capture used by the home signup (variant="signup") and the guide gate (variant="gate").
+ * Submission logic: src/scripts/subscribe.ts. Storage: Google Apps Script → Sheet (docs/email-capture.md).
+ */
+import { CONSENT_VERSION } from '../site.config';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  variant: 'signup' | 'gate';
+  /** stored with the row so you can tell where people signed up */
+  source: string;
+  slug?: string;
+  submitLabel: string;
+}
+const { variant, source, slug, submitLabel } = Astro.props;
+const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<form
+  class:list={['ef', `ef--${variant}`]}
+  data-subscribe-form
+  data-source={source}
+  data-slug={slug}
+  data-consent-version={CONSENT_VERSION}
+  novalidate
+>
+  <label class="ef__label" for={`${uid}-email`}>이메일 주소</label>
+  <div class="ef__row">
+    <input
+      id={`${uid}-email`}
+      class="ef__input"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      inputmode="email"
+      placeholder="you@example.com"
+      aria-describedby={`${uid}-msg`}
+    />
+    {
+      variant === 'gate' && (
+        <button class="btn btn--red ef__submit" type="submit">
+          {submitLabel}
+        </button>
+      )
+    }
+  </div>
+
+  <!-- honeypot: humans never see or fill this -->
+  <div hidden aria-hidden="true">
+    <label>웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+
+  <fieldset class="ef__consent">
+    <legend class="sr-only">동의 항목</legend>
+    <label class="ef__check">
+      <input type="checkbox" name="privacyConsent" required />
+      <span>
+        <b><em>(필수)</em> 개인정보 수집·이용 동의</b>
+        <small>
+          이메일 주소를 가이드 열람 제공과 새 가이드 안내에 쓰고, 구독을 해지하거나 삭제를 요청할 때까지 보관합니다.
+          <a href={withBase('/privacy/')}>개인정보 처리방침</a>
+        </small>
+      </span>
+    </label>
+    <label class="ef__check">
+      <input type="checkbox" name="marketingConsent" />
+      <span>
+        <b>(선택) 광고성 정보 수신 동의</b>
+        <small>감도 AI의 할인·이벤트 소식을 이메일로 받습니다. 언제든 거부할 수 있어요.</small>
+      </span>
+    </label>
+  </fieldset>
+
+  {
+    variant === 'signup' && (
+      <button class="btn btn--red ef__submit ef__submit--block" type="submit">
+        {submitLabel}
+      </button>
+    )
+  }
+
+  <p class="ef__msg" id={`${uid}-msg`} role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { bindSubscribeForms } from '../scripts/subscribe';
+  bindSubscribeForms();
+</script>
+
+<style>
+  .ef__label {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--text-xs);
+  }
+  .ef--gate .ef__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .ef__row {
+    display: flex;
+    gap: 10px;
+  }
+  .ef__input {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0 16px;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-btn);
+    background: var(--color-surface);
+    font-size: 16px;
+  }
+  .ef__input::placeholder {
+    color: var(--color-text-subtle);
+  }
+  .ef__input:focus-visible {
+    outline-offset: 2px;
+  }
+  .ef__input[aria-invalid='true'] {
+    border-color: var(--color-accent);
+  }
+  .ef--gate .ef__row {
+    max-width: 480px;
+  }
+  .ef__consent {
+    margin: 12px 0 0;
+    padding: 4px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+  .ef__check {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .ef__check + .ef__check {
+    border-top: 1px solid var(--color-line);
+  }
+  .ef__check input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  .ef__check b {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .ef__check em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+  .ef__check small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
+    line-height: 1.6;
+  }
+  .ef__check a {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .ef__submit {
+    min-height: 54px;
+    white-space: nowrap;
+  }
+  .ef__submit--block {
+    width: 100%;
+    margin-top: 14px;
+    min-height: 48px;
+  }
+  .ef__msg {
+    margin-top: 10px;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .ef__msg:empty {
+    display: none;
+  }
+  .ef__msg[data-state='error'] {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .ef__msg[data-state='ok'] {
+    color: var(--color-success);
+    font-weight: 700;
+  }
+  @media (max-width: 519px) {
+    .ef--gate .ef__row {
+      flex-direction: column;
+    }
+  }
+</style>

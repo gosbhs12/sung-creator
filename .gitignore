@@ -43,3 +43,11 @@ next-env.d.ts
 # reference captures contain third-party copy/images — keep local only
 docs/reference/*.png
 docs/reference/computed/lazyowen-sitemap.json
+
+# astro
+dist/
+.astro/
+.wrangler/
+.dev.vars
+test-results/
+playwright-report/

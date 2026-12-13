@@ -1,0 +1,109 @@
+---
+import Icon from './Icon.astro';
+import { withBase } from '../lib/paths';
+import { pdfDownloadName, formatFileSize } from '../lib/pdf';
+import type { GuideFields } from '../content/schema';
+
+interface Props {
+  title: string;
+  slug: string;
+  pdf: GuideFields['pdf'];
+}
+const { title, slug, pdf } = Astro.props;
+const href = withBase(pdf.file);
+const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages}쪽` : null].filter(Boolean).join(' · ');
+---
+
+<div class="dl">
+  <!-- shown after unlock -->
+  <div class="dl__open">
+    <div class="dl__info">
+      <span class="dl__icon" aria-hidden="true"><Icon name="file" size={22} /></span>
+      <span>
+        <b class="display">인쇄용 PDF</b>
+        <small>{meta}</small>
+      </span>
+    </div>
+    <div class="dl__actions">
+      <a class="btn btn--red" href={href} download={pdfDownloadName(title, slug)} data-pdf-link>
+        <Icon name="download" size={18} /> PDF 내려받기
+      </a>
+      <a class="btn btn--line" href={href} target="_blank" rel="noopener" data-pdf-link>
+        <Icon name="eye" size={18} /> 새 탭에서 보기<span class="sr-only">(새 창에서 열림)</span>
+      </a>
+    </div>
+  </div>
+  <!-- shown while locked -->
+  <a class="dl__locked" href="#gate">
+    <Icon name="lock" size={18} />
+    <span>이메일을 등록하면 인쇄용 PDF({meta})를 받을 수 있어요</span>
+  </a>
+</div>
+
+<style>
+  .dl {
+    margin-top: 48px;
+  }
+  .dl__open {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    border: 1px solid var(--color-line-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  :global(html.is-unlocked) .dl__open {
+    display: flex;
+  }
+  :global(html.is-unlocked) .dl__locked {
+    display: none;
+  }
+  .dl__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dl__info b {
+    display: block;
+    font-size: 18px;
+  }
+  .dl__info small {
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+  }
+  .dl__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+  }
+  .dl__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dl__actions .btn {
+    min-height: 48px;
+    padding: 11px 20px;
+  }
+  .dl__locked {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .dl__locked:hover {
+    color: var(--color-text);
+    border-color: var(--color-accent);
+  }
+</style>

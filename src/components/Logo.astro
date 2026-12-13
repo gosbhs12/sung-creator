@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/logo-mark.png';
+import { SITE } from '../site.config';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  inverse?: boolean;
+}
+const { inverse = false } = Astro.props;
+---
+
+<a class:list={['brand', { 'brand--inverse': inverse }]} href={withBase('/')} aria-label={`${SITE.name} 홈`}>
+  <Image src={mark} alt="" width={28} height={25} loading="eager" />
+  <span>{SITE.name}<span class="dot" aria-hidden="true">.</span></span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 19px;
+    line-height: 1.7;
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+  .brand img {
+    width: 28px;
+    height: auto;
+  }
+  .brand--inverse {
+    color: var(--color-inverse-text);
+  }
+  .dot {
+    color: var(--color-accent);
+  }
+</style>

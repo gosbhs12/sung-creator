@@ -1,0 +1,135 @@
+---
+/** Decorative card-news previews (pure CSS) — Gamdo's take on the reference's reel marquee. */
+const CARDS = [
+  { kicker: 'CARD NEWS', title: '첫 장에서\n멈추게 하는\n제목 공식', meta: '저장 1.2k', tone: 'accent' },
+  { kicker: 'REELS', title: '첫 3초에\n이탈을 막는\n오프닝 4가지', meta: '도달 3.4만', tone: 'paper' },
+  { kicker: 'SCHEDULE', title: '화요일\n오전 11시에\n올리는 이유', meta: '예약 완료', tone: 'ink' },
+  { kicker: 'COPY', title: '캡션 첫 줄만\n바꿔도\n댓글이 달라요', meta: '댓글 86', tone: 'paper' },
+] as const;
+const loop = [...CARDS, ...CARDS];
+---
+
+<div class="cards" aria-hidden="true">
+  <span class="doodle">매일 이렇게 만들어요</span>
+  <div class="cards__viewport">
+    <div class="cards__track">
+      {
+        loop.map((c) => (
+          <div class:list={['card', `card--${c.tone}`]}>
+            <span class="card__kicker">{c.kicker}</span>
+            <span class="card__title">{c.title}</span>
+            <span class="card__meta">{c.meta}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+  <span class="sticker">감도 AI로 만들었어요</span>
+</div>
+
+<style>
+  .cards {
+    position: relative;
+    padding: 34px 0 40px;
+  }
+  .cards__viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, var(--color-text) 10%, var(--color-text) 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--color-text) 10%, var(--color-text) 90%, transparent);
+  }
+  .cards__track {
+    display: flex;
+    gap: 18px;
+    width: max-content;
+    padding: 8px 0 14px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cards__track {
+      animation: reelscroll 38s linear infinite;
+    }
+    .cards:hover .cards__track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes reelscroll {
+    to {
+      transform: translateX(calc(-50% - 9px));
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 200px;
+    aspect-ratio: 4 / 5;
+    padding: 18px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lift);
+    border: 1px solid var(--color-line);
+  }
+  .card:nth-child(odd) {
+    transform: rotate(-1.5deg);
+  }
+  .card:nth-child(even) {
+    transform: rotate(1.5deg);
+  }
+  .card--accent {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+  .card--paper {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  .card--ink {
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+  }
+  .card__kicker {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    opacity: 0.8;
+  }
+  .card__title {
+    white-space: pre-line;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 24px;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .card__meta {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .doodle {
+    position: absolute;
+    top: 0;
+    left: 4px;
+    z-index: 1;
+    color: var(--color-accent);
+    font-family: var(--font-pen);
+    font-size: 20px;
+    transform: rotate(-4deg);
+  }
+  .sticker {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: 4px 4px 0 var(--color-inverse);
+    transform: rotate(6deg);
+  }
+</style>

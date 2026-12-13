@@ -1,0 +1,81 @@
+---
+import Logo from './Logo.astro';
+import { NAV, SITE } from '../site.config';
+import { withBase } from '../lib/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__row">
+      <Logo inverse />
+      <nav class="foot__links" aria-label="바닥글 메뉴">
+        {
+          NAV.map((l) => (
+            <a href={withBase(l.href)} class:list={{ strong: l.href === '/privacy/' }}>
+              {l.label}
+            </a>
+          ))
+        }
+        <a href={SITE.productUrl} rel="noopener">{SITE.brand}</a>
+        <a href={withBase('/rss.xml')}>RSS</a>
+      </nav>
+    </div>
+    <p class="foot__about">{SITE.description}</p>
+    <div class="foot__fine">
+      <span>© {year} {SITE.brand} · {SITE.name}</span>
+      <span>가이드와 PDF는 개인 학습 용도로 자유롭게 쓰실 수 있어요.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    padding: 52px 0 64px;
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+  }
+  .foot__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 30px;
+  }
+  .foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 30px;
+    font-size: 15px;
+  }
+  .foot__links a {
+    color: var(--color-inverse-text);
+    opacity: 0.85;
+    transition: opacity var(--dur-fast);
+  }
+  .foot__links a:hover {
+    opacity: 1;
+  }
+  .foot__links .strong {
+    opacity: 1;
+    font-weight: 800;
+  }
+  .foot__about {
+    max-width: 640px;
+    margin-top: 26px;
+    padding-top: 26px;
+    border-top: 1px solid color-mix(in srgb, var(--color-inverse-text) 14%, transparent);
+    color: var(--color-inverse-muted);
+    font-size: var(--text-xs);
+    line-height: 1.7;
+  }
+  .foot__fine {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    color: var(--color-inverse-muted);
+    font-size: var(--text-meta);
+  }
+</style>

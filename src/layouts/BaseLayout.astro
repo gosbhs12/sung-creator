@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import Analytics from '../components/Analytics.astro';
+import { SITE, UNLOCK_STORAGE_KEY } from '../site.config';
+
+type Props = SeoProps;
+const props = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Apply unlock state before first paint so subscribers never see the gate flash. -->
+    <script is:inline define:vars={{ key: UNLOCK_STORAGE_KEY }}>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem(key) === '1') document.documentElement.classList.add('is-unlocked');
+      } catch (e) {}
+    </script>
+    <Font cssVariable="--font-paperlogy" preload />
+    <Font cssVariable="--font-nanum-pen" />
+    <Seo {...props} />
+    <Analytics />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <StickyBar />
+    <script>
+      // Scroll-in reveal for .rv elements (CSS skips this under reduced motion).
+      const els = document.querySelectorAll<HTMLElement>('.rv');
+      if ('IntersectionObserver' in window && els.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('in'));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

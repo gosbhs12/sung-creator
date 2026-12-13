@@ -1,0 +1,446 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EmailForm from '../../components/EmailForm.astro';
+import DownloadButton from '../../components/DownloadButton.astro';
+import Icon from '../../components/Icon.astro';
+import { getPublishedGuides, formatDate, type Guide } from '../../lib/guides';
+import { withBase, absoluteUrl } from '../../lib/paths';
+import { TOOLS, TOPICS } from '../../content/schema';
+import { LOCKED_CLASS } from '../../lib/rehype-guide-sections';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const guides = await getPublishedGuides();
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+
+interface Props {
+  guide: Guide;
+}
+const { guide } = Astro.props;
+const { data } = guide;
+const { Content, headings } = await render(guide);
+const sections = headings.filter((h) => h.depth === 2);
+const free = data.freeSections;
+const lockedCount = Math.max(0, sections.length - free);
+const site = Astro.site!.toString();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.summary,
+  datePublished: formatDate(data.publishDate),
+  dateModified: formatDate(data.updatedDate ?? data.publishDate),
+  inLanguage: 'ko',
+  mainEntityOfPage: absoluteUrl(`/guides/${guide.slug}/`, site),
+  author: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
+  publisher: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
+  image: absoluteUrl('/og/default.png', site),
+  isAccessibleForFree: lockedCount === 0,
+  ...(lockedCount > 0 && {
+    hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: `.${LOCKED_CLASS}` },
+  }),
+};
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  type="article"
+  image={data.cover}
+  published={data.publishDate}
+  modified={data.updatedDate ?? data.publishDate}
+  jsonLd={jsonLd}
+>
+  <aside class="promo" aria-label={`${SITE.brand} 소개`}>
+    <div class="wrap promo__row">
+      <div>
+        <span class="kicker">{SITE.brand}</span>
+        <p class="promo__title display">이 가이드, 감도 AI로 하면 5분이면 끝나요</p>
+        <p class="promo__body">주제 한 줄로 카드뉴스와 숏폼을 만들고 Instagram·TikTok에 예약까지.</p>
+      </div>
+      <a class="btn btn--cream" href={SITE.productUrl} rel="noopener">{SITE.productCta}</a>
+    </div>
+  </aside>
+
+  <article class="article">
+    <div class:list={['layout', { 'layout--toc': sections.length > 0 }]}>
+      {
+        sections.length > 0 && (
+          <aside class="toc" aria-labelledby="toc-title">
+            <nav class="toc__nav">
+              <p class="toc__title display" id="toc-title">
+                이 가이드의 순서
+              </p>
+              <ol class="toc__list" role="list">
+                {sections.map((h, i) => (
+                  <li>
+                    <a class="toc__link" href={`#${h.slug}`} data-locked={i >= free ? '' : undefined}>
+                      <span class="toc__num">{i + 1}</span>
+                      <span class="toc__label">{h.text}</span>
+                      {i >= free && <Icon name="lock" size={14} class="toc__lock" label="잠김" />}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {lockedCount > 0 && <p class="toc__hint">잠긴 단계는 이메일 등록 후 열립니다.</p>}
+            </nav>
+          </aside>
+        )
+      }
+
+      <div class="reader">
+        <header class="head">
+          <h1 class="h2">{data.title}</h1>
+          <div class="meta">
+            {data.tools.map((t) => <span class="tag">{TOOLS[t]}</span>)}
+            {data.topics.map((t) => <span class="tag tag--topic">{TOPICS[t]}</span>)}
+            <span>읽는 데 {guide.minutes}분</span>
+            {sections.length > 0 && <span>섹션 {sections.length}개</span>}
+            <time datetime={formatDate(data.publishDate)}>{formatDate(data.publishDate)} 공개</time>
+          </div>
+        </header>
+
+        <section class="inside" aria-labelledby="inside-title">
+          <p class="inside__title display" id="inside-title">이 자료에 담긴 것</p>
+          <p class="inside__summary">{data.inside ?? data.summary}</p>
+        </section>
+
+        <div class="prose" data-guide-body>
+          <Content />
+        </div>
+
+        {
+          lockedCount > 0 && (
+            <section class="gate rv" id="gate" aria-labelledby="gate-title">
+              <p class="gate__eyebrow">계속 읽기</p>
+              <h2 class="gate__title display" id="gate-title">
+                이메일 하나면, 전부 무료입니다.
+              </h2>
+              <p class="gate__why">
+                남은 <b>{lockedCount}개 섹션</b>과 이 사이트의 모든 가이드를 무료로 열람하고, 인쇄용 PDF로도 받을 수 있어요.
+                새 가이드가 올라오면 메일로 알려 드립니다.
+              </p>
+              <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="전부 열기" />
+              <p class="gate__note">스팸 없이 가이드 소식만 보내요. 메일 하단에서 언제든 한 번에 해지할 수 있어요.</p>
+            </section>
+          )
+        }
+
+        <DownloadButton title={data.title} slug={guide.slug} pdf={data.pdf} />
+
+        <div class="more">
+          <a class="btn btn--line" href={withBase('/guides/')}>가이드 전체 보기</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  // TOC: send clicks on locked steps to the gate; highlight the section in view.
+  const gateInput = document.querySelector<HTMLInputElement>('#gate input[type="email"]');
+  document.querySelectorAll<HTMLAnchorElement>('.toc__link[data-locked]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (document.documentElement.classList.contains('is-unlocked')) return;
+      e.preventDefault();
+      document.getElementById('gate')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      gateInput?.focus({ preventScroll: true });
+    });
+  });
+
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.toc__link').forEach((a) => links.set(a.hash.slice(1), a));
+  if ('IntersectionObserver' in window && links.size) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          links.get(e.target.id)?.setAttribute('aria-current', 'location');
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+    document.querySelectorAll('[data-guide-body] h2[id]').forEach((h) => io.observe(h));
+  }
+
+  // After unlocking from the gate, continue reading where the gate was.
+  document.addEventListener('guides:unlocked', () => {
+    const next = document.querySelector<HTMLElement>('.guide-section--locked h2');
+    next?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>
+
+<style>
+  /* promo band */
+  .promo {
+    padding: 20px 0;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    border-bottom: 1px solid var(--color-accent-hover);
+  }
+  .promo__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .promo .kicker {
+    margin-bottom: 10px;
+    padding: 4px 10px;
+  }
+  .promo__title {
+    font-size: 23px;
+    line-height: 1.35;
+  }
+  .promo__body {
+    margin-top: 4px;
+    font-size: var(--text-sm);
+  }
+
+  /* layout */
+  .article {
+    padding: 56px 0 92px;
+  }
+  .layout {
+    max-width: 744px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+  .layout--toc {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 704px) 268px;
+    gap: 32px;
+    max-width: 1344px;
+    justify-content: center;
+  }
+
+  /* toc */
+  .toc__nav {
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+    padding: 4px;
+  }
+  .toc__title {
+    margin: 0 12px 16px;
+    font-size: 15px;
+  }
+  .toc__link {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+    transition:
+      color var(--dur-fast),
+      background-color var(--dur-fast);
+  }
+  .toc__link:hover,
+  .toc__link[aria-current] {
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+  }
+  .toc__num {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+  .toc__link :global(.toc__lock) {
+    margin-top: 3px;
+  }
+  :global(html.is-unlocked) .toc__link :global(.toc__lock),
+  :global(html.is-unlocked) .toc__hint {
+    display: none;
+  }
+  .toc__hint {
+    margin: 12px 12px 0;
+    color: var(--color-text-subtle);
+    font-size: 12px;
+  }
+
+  /* reader */
+  .head .h2 {
+    word-break: keep-all;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 14px;
+    color: var(--color-text-subtle);
+    font-size: 13.5px;
+  }
+  .tag {
+    padding: 4px 10px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--color-text);
+    font-weight: 700;
+    font-size: var(--text-meta);
+  }
+  .tag--topic {
+    border-color: transparent;
+    background: var(--color-accent-tint);
+    color: var(--color-accent-hover);
+  }
+  .inside {
+    margin-top: 36px;
+    padding: 18px;
+    border: 1px solid var(--color-line-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-muted);
+    font-size: var(--text-prose);
+    line-height: var(--leading-prose);
+  }
+  .inside__title {
+    font-size: 17px;
+  }
+
+  /* gate */
+  .gate {
+    position: relative;
+    margin-top: 8px;
+    padding: 32px 30px 28px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-muted);
+  }
+  :global(html.is-unlocked) .gate {
+    display: none;
+  }
+  .gate__eyebrow {
+    margin-bottom: 10px;
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--text-xs);
+    letter-spacing: 0.12em;
+  }
+  .gate__title {
+    margin-bottom: 12px;
+    font-size: var(--text-h3);
+    line-height: 1.18;
+    letter-spacing: var(--tracking-heading);
+  }
+  .gate__why {
+    max-width: 544px;
+    margin-bottom: 20px;
+  }
+  .gate__why b {
+    color: var(--color-accent);
+  }
+  .gate__note {
+    margin-top: 10px;
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gate:global(.in) {
+      animation: guide-gate-nudge 0.6s var(--ease-out) 0.2s both;
+    }
+  }
+  @keyframes guide-gate-nudge {
+    40% {
+      transform: translateY(-4px);
+    }
+  }
+
+  .more {
+    margin-top: 48px;
+  }
+
+  @media (max-width: 1099px) {
+    .layout--toc {
+      grid-template-columns: 240px minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 839px) {
+    .promo__row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .promo__body {
+      display: none;
+    }
+    .article {
+      padding-top: 24px;
+    }
+    .layout--toc {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .toc {
+      order: 2;
+      margin-top: -1px;
+    }
+    .reader {
+      display: contents;
+    }
+    .head {
+      order: 0;
+    }
+    .inside {
+      order: 1;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: 0;
+    }
+    .toc__nav {
+      position: static;
+      padding: 0 18px 14px;
+      border: 1px solid var(--color-line-accent);
+      border-top: 0;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      background: var(--color-surface-muted);
+    }
+    .toc__title {
+      display: none;
+    }
+    .toc__link {
+      padding: 12px 0;
+      border-top: 1px solid var(--color-line);
+      border-radius: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--color-text);
+    }
+    .toc__link:hover,
+    .toc__link[aria-current] {
+      background: none;
+    }
+    .toc__hint {
+      margin: 8px 0 0;
+    }
+    .prose,
+    .gate,
+    .dl,
+    .more {
+      order: 3;
+    }
+    .gate {
+      padding: 24px 21px;
+    }
+  }
+</style>
+
+<style is:global>
+  /* email gate: hide locked sections until unlocked; fade the last free one */
+  html:not(.is-unlocked) .guide-section--locked {
+    display: none;
+  }
+  html:not(.is-unlocked) .guide-section--fade {
+    max-height: 520px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(var(--color-text) 55%, transparent);
+    mask-image: linear-gradient(var(--color-text) 55%, transparent);
+  }
+</style>

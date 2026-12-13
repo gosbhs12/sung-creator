@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+import { withBase } from '../lib/paths';
+---
+
+<div class="stickybar" role="complementary" aria-label="새 가이드 알림">
+  <div class="wrap stickybar__row">
+    <p class="stickybar__text">
+      <Icon name="mail" size={18} />
+      <span><b>매일 아침 새 가이드</b><span class="hide-sm"> · 이메일 하나면 전부 무료</span></span>
+    </p>
+    <a class="btn btn--red btn--sm stickybar__cta" href={withBase('/#subscribe')}>
+      <span class="unlocked-hide">무료로 받기</span><span class="unlocked-show">구독 중이에요</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .stickybar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    height: var(--sticky-h);
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+  }
+  .stickybar__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+  }
+  .stickybar__text {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+  }
+  .stickybar__cta {
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+  .unlocked-show {
+    display: none;
+  }
+  :global(html.is-unlocked) .unlocked-show {
+    display: inline;
+  }
+  :global(html.is-unlocked) .unlocked-hide {
+    display: none;
+  }
+  @media (max-width: 519px) {
+    .hide-sm {
+      display: none;
+    }
+  }
+</style>
