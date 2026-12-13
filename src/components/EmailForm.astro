@@ -1,7 +1,9 @@
 ---
 /**
  * Email capture used by the home signup (variant="signup") and the guide gate (variant="gate").
- * Submission logic: src/scripts/subscribe.ts. Storage: Google Apps Script → Sheet (docs/email-capture.md).
+ * Gate (reference layout): email + button on one row, consent by notice under the form (data-consent-mode=notice).
+ * Signup: explicit checkboxes (required + optional marketing).
+ * Submission logic: src/scripts/subscribe.ts. Storage: Cloudflare Worker → D1 (docs/email-capture.md).
  */
 import { CONSENT_VERSION } from '../site.config';
 import { withBase } from '../lib/paths';
@@ -23,6 +25,7 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   data-source={source}
   data-slug={slug}
   data-consent-version={CONSENT_VERSION}
+  data-consent-mode={variant === 'gate' ? 'notice' : 'checkbox'}
   novalidate
 >
   <label class="ef__label" for={`${uid}-email`}>
@@ -40,6 +43,11 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
       placeholder="you@example.com"
       aria-describedby={`${uid}-msg`}
     />
+    {variant === 'gate' && (
+      <button class="btn btn--red ef__submit ef__submit--inline" type="submit">
+        {submitLabel}
+      </button>
+    )}
   </div>
 
   <!-- honeypot: humans never see or fill this -->
@@ -49,50 +57,54 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
     </label>
   </div>
 
-  <fieldset class="ef__consent">
-    <legend class="sr-only">Consent</legend>
-    <div class="ef__check">
-      <input
-        id={`${uid}-privacy`}
-        type="checkbox"
-        name="privacyConsent"
-        required
-        aria-describedby={`${uid}-privacy-desc`}
-      />
-      <div>
-        <label for={`${uid}-privacy`}>
-          <b>
-            <em>(Required)</em> I agree to the collection and use of my email
-          </b>
-        </label>
-        <small id={`${uid}-privacy-desc`}>
-          We use your email to unlock the guides and to tell you about new ones, and keep it until you unsubscribe or
-          ask us to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
-        </small>
+  {variant === 'signup' && (
+    <fieldset class="ef__consent">
+      <legend class="sr-only">Consent</legend>
+      <div class="ef__check">
+        <input
+          id={`${uid}-privacy`}
+          type="checkbox"
+          name="privacyConsent"
+          required
+          aria-describedby={`${uid}-privacy-desc`}
+        />
+        <div>
+          <label for={`${uid}-privacy`}>
+            <b>
+              <em>(Required)</em> I agree to the collection and use of my email
+            </b>
+          </label>
+          <small id={`${uid}-privacy-desc`}>
+            We use your email to unlock the guides and to tell you about new ones, and keep it until you unsubscribe or
+            ask us to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
+          </small>
+        </div>
       </div>
-    </div>
-    <div class="ef__check">
-      <input
-        id={`${uid}-marketing`}
-        type="checkbox"
-        name="marketingConsent"
-        aria-describedby={`${uid}-marketing-desc`}
-      />
-      <div>
-        <label for={`${uid}-marketing`}>
-          <b>(Optional) Send me marketing emails</b>
-        </label>
-        <small id={`${uid}-marketing-desc`}>Offers and news about Gamdo AI. You can opt out at any time.</small>
+      <div class="ef__check">
+        <input
+          id={`${uid}-marketing`}
+          type="checkbox"
+          name="marketingConsent"
+          aria-describedby={`${uid}-marketing-desc`}
+        />
+        <div>
+          <label for={`${uid}-marketing`}>
+            <b>(Optional) Send me marketing emails</b>
+          </label>
+          <small id={`${uid}-marketing-desc`}>Offers and news about Gamdo AI. You can opt out at any time.</small>
+        </div>
       </div>
-    </div>
-  </fieldset>
+    </fieldset>
+  )}
 
   <!-- Cloudflare Turnstile renders here (lazy; only when PUBLIC_TURNSTILE_SITE_KEY is set) -->
   <div class="ef__turnstile" data-turnstile hidden></div>
 
-  <button class="btn btn--red ef__submit" type="submit">
-    {submitLabel}
-  </button>
+  {variant === 'signup' && (
+    <button class="btn btn--red ef__submit" type="submit">
+      {submitLabel}
+    </button>
+  )}
 
   <p class="ef__msg" id={`${uid}-msg`} role="status" aria-live="polite"></p>
 </form>
@@ -199,8 +211,23 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
     min-height: 52px;
     margin-top: 14px;
   }
-  .ef--gate {
+  .ef--gate .ef__row {
     max-width: 480px;
+  }
+  .ef__submit--inline {
+    width: auto;
+    margin-top: 0;
+    min-height: 54px;
+    padding: 0 26px;
+    white-space: nowrap;
+  }
+  @media (max-width: 519px) {
+    .ef--gate .ef__row {
+      flex-direction: column;
+    }
+    .ef__submit--inline {
+      width: 100%;
+    }
   }
   .ef__msg {
     margin-top: 10px;

@@ -69,3 +69,8 @@ test('first free section gets a Quick Start badge before its h2; none when freeS
   const none = run([el('h2')], 0) as unknown as { children: { tagName: string }[] }[];
   assert.equal(none[0].children[0].tagName, 'h2');
 });
+
+test('no badge when the first section is already titled "Quick Start"', () => {
+  const out = run([el('h2', 'Quick Start'), el('h2', 'STEP 1. x')]) as unknown as { children: { tagName: string }[] }[];
+  assert.equal(out[0].children[0].tagName, 'h2');
+});

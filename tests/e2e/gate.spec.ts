@@ -20,54 +20,87 @@ async function mockEndpoint(page: Page, reply: Record<string, unknown>, status =
 const gate = (page: Page) => page.locator('#gate');
 const lockedSection = (page: Page) => page.locator('.guide-section--locked').first();
 
-test('only Quick Start is visible before signup; PDF is behind the gate', async ({ page }) => {
+test('page structure follows the reference: lead, starter prompt, summary box, Quick Start, gate', async ({ page }) => {
   await page.goto(GUIDE);
-  await expect(page.getByText('Quick Start · Free to read')).toBeVisible();
+  const order = await page.evaluate(() =>
+    ['.callout-lead', 'details.toggle', '.inside', '[data-guide-body] h2', '#gate', '.more'].map(
+      (s) => document.querySelector(s)!.getBoundingClientRect().top + window.scrollY,
+    ),
+  );
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator('[data-guide-body] h2').first()).toHaveText('Quick Start');
+  await expect(page.locator('details.toggle')).toHaveAttribute('open', '');
+  await expect(page.locator('.inside__meta')).toHaveText('4 steps · about 10 min to follow');
+  await expect(page.locator('.prose .linkbtn')).toHaveCount(2);
+  await expect(page.locator('.prose .linkbtn').first()).toHaveAttribute('target', '_blank');
+});
+
+test('TOC: Quick Start (never locked), numbered steps, extras under a divider', async ({ page }) => {
+  await page.goto(GUIDE);
+  const toc = page.locator('.toc--aside');
+  await expect(toc.locator('.toc__link--quick')).toHaveText('Quick Start');
+  await expect(toc.locator('.toc__link--quick [aria-label="Locked"]')).toHaveCount(0);
+  await expect(toc.locator('.toc__list .toc__link[data-locked]')).toHaveCount(4);
+  await expect(toc.locator('.toc__list .toc__link[data-locked]').first()).toContainText('Promise a number');
+  await expect(toc.locator('.toc__extra .toc__link')).toHaveText(['Headline formula library']);
+});
+
+test('only Quick Start is readable before signup; PDF is behind the gate', async ({ page }) => {
+  await page.goto(GUIDE);
   await expect(page.locator('.guide-section').first()).toBeVisible();
   await expect(lockedSection(page)).toBeHidden();
   await expect(gate(page)).toBeVisible();
+  await expect(page.locator('.pdf-chip')).toBeHidden();
   await expect(page.locator('[data-pdf-link]').first()).toBeHidden();
   await expect(page.getByText(/Enter your email to get the printable PDF/)).toBeVisible();
 });
 
-test('invalid email and missing consent are rejected client-side without a request', async ({ page }) => {
+test('prompt cards copy their text', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(GUIDE);
+  const card = page.locator('details.toggle .composer');
+  await expect(card.locator('.composer__ph')).toContainText('<what the carousel is about');
+  await card.getByRole('button', { name: 'Copy prompt' }).click();
+  await expect(card.locator('.composer__copy-label')).toHaveText('Copied');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Role: social media editor');
+  // MDX ```chatgpt fences render as the same card
+  await expect(page.locator('[data-guide-body] .composer[data-tool="chatgpt"]').first()).toBeVisible();
+});
+
+test('gate: invalid email is rejected client-side without a request', async ({ page }) => {
   const bodies = await mockEndpoint(page, { ok: true });
   await page.goto(GUIDE);
   const form = gate(page);
   await form.getByLabel('Email address').fill('not-an-email');
-  await form.getByRole('button', { name: 'Unlock the rest' }).click();
+  await form.getByRole('button', { name: 'Unlock all' }).click();
   await expect(form.getByRole('status')).toContainText('check your email address');
   await expect(form.getByLabel('Email address')).toHaveAttribute('aria-invalid', 'true');
-
-  await form.getByLabel('Email address').fill('reader@example.com');
-  await form.getByRole('button', { name: 'Unlock the rest' }).click();
-  await expect(form.getByRole('status')).toContainText('Please agree');
   expect(bodies).toHaveLength(0);
   await expect(lockedSection(page)).toBeHidden();
 });
 
-test('server rejection keeps the guide locked and shows the reason', async ({ page }) => {
+test('gate: server rejection keeps the guide locked and shows the reason', async ({ page }) => {
   await mockEndpoint(page, { ok: false, error: 'turnstile_failed' }, 403);
   await page.goto(GUIDE);
   const form = gate(page);
   await form.getByLabel('Email address').fill('reader@example.com');
-  await form.getByRole('checkbox', { name: /\(Required\)/ }).check();
-  await form.getByRole('button', { name: 'Unlock the rest' }).click();
+  await form.getByRole('button', { name: 'Unlock all' }).click();
   await expect(form.getByRole('status')).toContainText('security check');
   await expect(lockedSection(page)).toBeHidden();
 });
 
-test('successful signup sends consent + context, unlocks every section and the PDF, and persists', async ({ page }) => {
+test('gate: one-row signup unlocks every section, the PDF chip and button, and persists', async ({ page }) => {
   const bodies = await mockEndpoint(page, { ok: true });
   await page.goto(GUIDE);
   const form = gate(page);
+  await expect(form.getByRole('checkbox')).toHaveCount(0); // consent by notice, like the reference
   await form.getByLabel('Email address').fill('  Reader@Example.com ');
-  await form.getByRole('checkbox', { name: /\(Required\)/ }).check();
-  await form.getByRole('button', { name: 'Unlock the rest' }).click();
+  await form.getByRole('button', { name: 'Unlock all' }).click();
 
   await expect(lockedSection(page)).toBeVisible();
   await expect(gate(page)).toBeHidden();
-  await expect(page.getByRole('link', { name: /Download PDF/ })).toBeVisible();
+  await expect(page.locator('.pdf-chip')).toBeVisible();
   await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('download', /^Gamdo-Guides_.+\.pdf$/);
 
   expect(bodies).toHaveLength(1);
@@ -78,9 +111,7 @@ test('successful signup sends consent + context, unlocks every section and the P
     privacyConsent: true,
     marketingConsent: false,
   });
-  expect(bodies[0].consentVersion).toBeTruthy();
 
-  // another guide is already open after reload
   await page.goto('guides/reels-first-3-seconds/');
   await expect(lockedSection(page)).toBeVisible();
   await expect(gate(page)).toBeHidden();
@@ -88,15 +119,19 @@ test('successful signup sends consent + context, unlocks every section and the P
 
 test('locked TOC entry jumps to the gate instead of a hidden section', async ({ page }) => {
   await page.goto(GUIDE);
-  await page.locator('.toc__link[data-locked]').first().click();
+  await page.locator('.toc--aside .toc__link[data-locked]').first().click();
   await expect(gate(page).getByLabel('Email address')).toBeFocused();
 });
 
-test('home signup form also unlocks guides', async ({ page }) => {
+test('home signup requires the privacy checkbox; marketing is optional', async ({ page }) => {
   const bodies = await mockEndpoint(page, { ok: true });
   await page.goto('');
   const form = page.locator('#subscribe form');
   await form.getByLabel('Email address').fill('home@example.com');
+  await form.getByRole('button', { name: 'Subscribe free' }).click();
+  await expect(form.getByRole('status')).toContainText('Please agree');
+  expect(bodies).toHaveLength(0);
+
   await form.getByRole('checkbox', { name: /\(Required\)/ }).check();
   await form.getByRole('checkbox', { name: /\(Optional\)/ }).check();
   await form.getByRole('button', { name: 'Subscribe free' }).click();

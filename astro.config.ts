@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeGuideSections } from './src/lib/rehype-guide-sections.ts';
+import { rehypeGuideBlocks } from './src/lib/rehype-guide-blocks.ts';
 
 /**
  * Deploy target is decided by env, so the same build works at a domain root
@@ -24,7 +25,7 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: false,
     // remark/rehype pipeline (Astro 7 default is Sätteri); MDX inherits it.
-    processor: unified({ rehypePlugins: [rehypeGuideSections] }),
+    processor: unified({ rehypePlugins: [rehypeGuideBlocks, rehypeGuideSections] }),
   },
   fonts: [
     {

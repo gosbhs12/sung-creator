@@ -1,0 +1,172 @@
+---
+/**
+ * Guide TOC (reference: guide-toc). Rendered twice: as the desktop sidebar and,
+ * on mobile, inside the "What you'll be able to do" box.
+ *   Quick Start (star, never locked) · numbered STEPs (lock) · divider · extras (lock)
+ */
+import Icon from './Icon.astro';
+import type { Outline } from '../lib/guide-structure';
+
+interface Props {
+  outline: Outline;
+  free: number;
+  variant: 'aside' | 'inside';
+}
+const { outline: o, free, variant } = Astro.props;
+const locked = (index: number) => index > free;
+const anyLocked = [o.quick, ...o.steps, ...o.extras].some((i) => i && locked(i.index));
+---
+
+<nav class:list={['toc', `toc--${variant}`]} aria-label="Steps in this guide">
+  {variant === 'aside' && <p class="toc__title display">Steps at a glance</p>}
+  <ol class="toc__list" role="list">
+    {o.quick && (
+      <li>
+        <a class="toc__link toc__link--quick" href={`#${o.quick.slug}`}>
+          <span class="toc__num">
+            <Icon name="spark" size={16} />
+          </span>
+          <span class="toc__label">Quick Start</span>
+        </a>
+      </li>
+    )}
+    {o.steps.map((s) => (
+      <li>
+        <a class="toc__link" href={`#${s.slug}`} data-locked={locked(s.index) ? '' : undefined}>
+          <span class="toc__num">{s.num}</span>
+          <span class="toc__label">
+            <span class="sr-only">Step {s.num}. </span>
+            {s.title}
+          </span>
+          {locked(s.index) && <Icon name="lock" size={14} class="toc__lock" label="Locked" />}
+        </a>
+      </li>
+    ))}
+  </ol>
+  {o.extras.length > 0 && (
+    <ul class="toc__extra" role="list">
+      {o.extras.map((x) => (
+        <li>
+          <a class="toc__link" href={`#${x.slug}`} data-locked={locked(x.index) ? '' : undefined}>
+            <span class="toc__label">{x.title}</span>
+            {locked(x.index) && <Icon name="lock" size={14} class="toc__lock" label="Locked" />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+  {anyLocked && (
+    <p class="toc__hint">
+      {variant === 'aside'
+        ? 'Locked steps open when you enter your email.'
+        : 'Steps with a lock open as soon as you enter your email below.'}
+    </p>
+  )}
+</nav>
+
+<style>
+  .toc__title {
+    margin: 0 12px 16px;
+    font-size: 15px;
+  }
+  .toc__list,
+  .toc__extra {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc__extra {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-line);
+  }
+  .toc__link {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    align-items: start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-muted);
+    font-size: 13.5px;
+    line-height: 1.5;
+    transition:
+      color var(--dur-fast),
+      background-color var(--dur-fast);
+  }
+  .toc__extra .toc__link {
+    grid-template-columns: 1fr auto;
+  }
+  .toc__link:hover,
+  .toc__link[aria-current] {
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+  }
+  .toc__link--quick {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 900;
+  }
+  .toc__link--quick .toc__num {
+    color: var(--color-accent);
+  }
+  .toc__num {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+  .toc__link :global(.toc__lock) {
+    margin-top: 3px;
+  }
+  :global(html.is-unlocked) .toc__link :global(.toc__lock),
+  :global(html.is-unlocked) .toc__hint {
+    display: none;
+  }
+  .toc__hint {
+    margin: 12px 12px 0;
+    color: var(--color-text-subtle);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* inside-box variant (mobile): bigger rows, separators, no card hover */
+  .toc--inside {
+    margin-top: 14px;
+  }
+  .toc--inside .toc__link {
+    grid-template-columns: 28px 1fr auto;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-line);
+    border-radius: 0;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .toc--inside .toc__extra .toc__link {
+    grid-template-columns: 1fr auto;
+  }
+  .toc--inside .toc__num {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--color-text);
+    border-radius: 50%;
+    font-size: 13px;
+  }
+  .toc--inside .toc__link--quick .toc__num {
+    border-color: var(--color-accent);
+  }
+  .toc--inside .toc__link:hover,
+  .toc--inside .toc__link[aria-current] {
+    background: none;
+  }
+  .toc--inside .toc__extra {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .toc--inside .toc__hint {
+    margin: 10px 0 0;
+  }
+</style>

@@ -57,3 +57,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          # Pages sometimes sits in "syncing_files" for >10 min (the default); give it 20.
+          timeout: 1200000

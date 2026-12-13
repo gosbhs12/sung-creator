@@ -29,7 +29,9 @@ test('mobile menu opens, closes with Escape, and returns focus', async ({ page }
 test('guide TOC sits inside the summary box above the body on mobile', async ({ page }) => {
   await page.goto('guides/card-news-hook-titles/');
   const inside = await page.locator('.inside').boundingBox();
-  const toc = await page.locator('.toc').boundingBox();
+  await expect(page.locator('.toc--aside')).toBeHidden();
+  await expect(page.locator('.toc--inside')).toBeVisible();
+  const toc = await page.locator('.toc--inside').boundingBox();
   const body = await page.locator('[data-guide-body]').boundingBox();
   expect(toc!.y).toBeGreaterThan(inside!.y);
   expect(body!.y).toBeGreaterThan(toc!.y);

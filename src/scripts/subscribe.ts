@@ -56,6 +56,8 @@ async function mountTurnstile(form: HTMLFormElement) {
       theme: 'light',
       size: 'flexible',
       action: form.dataset.source ?? 'signup',
+      // gate keeps the reference's one-row layout: the widget only appears if a challenge is needed
+      appearance: form.dataset.consentMode === 'notice' ? 'interaction-only' : 'always',
       callback: (token: string) => tokens.set(form, token),
       'expired-callback': () => tokens.delete(form),
       'error-callback': () => tokens.delete(form),
@@ -90,7 +92,8 @@ async function onSubmit(e: SubmitEvent) {
   const fd = new FormData(form);
   const input = {
     email: String(fd.get('email') ?? ''),
-    privacyConsent: fd.get('privacyConsent') === 'on',
+    // gate form: consent by notice shown under the form; signup form: explicit checkbox
+    privacyConsent: form.dataset.consentMode === 'notice' || fd.get('privacyConsent') === 'on',
     marketingConsent: fd.get('marketingConsent') === 'on',
     honeypot: String(fd.get('website') ?? ''),
     turnstileToken: tokens.get(form) ?? '',

@@ -4,6 +4,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmailForm from '../../components/EmailForm.astro';
 import DownloadButton from '../../components/DownloadButton.astro';
 import Icon from '../../components/Icon.astro';
+import GuideToc from '../../components/GuideToc.astro';
+import Composer from '../../components/Composer.astro';
+import { outline } from '../../lib/guide-structure';
+import { formatFileSize } from '../../lib/pdf';
 import { getPublishedGuides, formatDate, displayDate, type Guide } from '../../lib/guides';
 import { withBase, absoluteUrl } from '../../lib/paths';
 import { TOOLS, TOPICS } from '../../content/schema';
@@ -22,8 +26,18 @@ const { guide } = Astro.props;
 const { data } = guide;
 const { Content, headings } = await render(guide);
 const sections = headings.filter((h) => h.depth === 2);
+const o = outline(sections);
 const free = data.freeSections;
 const lockedCount = Math.max(0, sections.length - free);
+const lead = data.lead ?? data.summary;
+const leadSplit = lead.match(/^(.+?[.!?])\s+(.+)$/s);
+const [leadFirst, leadRest] = leadSplit ? [leadSplit[1], leadSplit[2]] : [lead, ''];
+const insideMeta = [
+  o.steps.length ? `${o.steps.length} steps` : null,
+  o.totalMinutes ? `about ${o.totalMinutes} min to follow` : null,
+]
+  .filter(Boolean)
+  .join(' · ');
 const site = Astro.site!.toString();
 
 const jsonLd = {
@@ -33,7 +47,7 @@ const jsonLd = {
   description: data.summary,
   datePublished: formatDate(data.publishDate),
   dateModified: formatDate(data.updatedDate ?? data.publishDate),
-  inLanguage: 'ko',
+  inLanguage: 'en',
   mainEntityOfPage: absoluteUrl(`/guides/${guide.slug}/`, site),
   author: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
   publisher: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
@@ -57,11 +71,15 @@ const jsonLd = {
   <aside class="promo" aria-label={`About ${SITE.brand}`}>
     <div class="wrap promo__row">
       <div>
-        <span class="kicker">{SITE.brand}</span>
-        <p class="promo__title display">Make this guide’s content in Gamdo AI</p>
+        <div class="promo__kickers">
+          <span class="kicker">{SITE.brand}</span>
+          <span class="badge">Free to start</span>
+        </div>
+        <p class="promo__title display">Make this guide’s posts in Gamdo AI</p>
         <p class="promo__body">
-          Turn one topic into carousels and short videos, then schedule them to Instagram and TikTok.
+          Turn <b>one topic</b> into <b>carousels and short videos</b>, then schedule them to Instagram and TikTok.
         </p>
+        <span class="pen-note">no design skills needed!</span>
       </div>
       <a class="btn btn--cream" href={SITE.productUrl} rel="noopener">
         {SITE.productCta}
@@ -72,24 +90,8 @@ const jsonLd = {
   <article class="article">
     <div class:list={['layout', { 'layout--toc': sections.length > 0 }]}>
       {sections.length > 0 && (
-        <aside class="toc" aria-labelledby="toc-title">
-          <nav class="toc__nav">
-            <p class="toc__title display" id="toc-title">
-              Steps at a glance
-            </p>
-            <ol class="toc__list" role="list">
-              {sections.map((h, i) => (
-                <li>
-                  <a class="toc__link" href={`#${h.slug}`} data-locked={i >= free ? '' : undefined}>
-                    <span class="toc__num">{i + 1}</span>
-                    <span class="toc__label">{h.text}</span>
-                    {i >= free && <Icon name="lock" size={14} class="toc__lock" label="Locked" />}
-                  </a>
-                </li>
-              ))}
-            </ol>
-            {lockedCount > 0 && <p class="toc__hint">Locked steps open when you enter your email.</p>}
-          </nav>
+        <aside class="toc-aside">
+          <GuideToc outline={o} free={free} variant="aside" />
         </aside>
       )}
 
@@ -101,19 +103,52 @@ const jsonLd = {
               <span class="tag">{TOOLS[t]}</span>
             ))}
             {data.topics.map((t) => (
-              <span class="tag tag--topic">{TOPICS[t]}</span>
+              <span class="tag">{TOPICS[t]}</span>
             ))}
             <span>{guide.minutes} min read</span>
-            {sections.length > 0 && <span>{sections.length} steps</span>}
+            {o.steps.length > 0 && <span>{o.steps.length} steps</span>}
+            {sections.length > 0 && <span>{sections.length} sections</span>}
             <time datetime={formatDate(data.publishDate)}>Published {displayDate(data.publishDate)}</time>
+            <a
+              class="pdf-chip"
+              href={withBase(data.pdf.file)}
+              download
+              aria-label={`PDF, ${formatFileSize(data.pdf.sizeKB)}`}
+            >
+              <Icon name="download" size={14} /> PDF
+            </a>
           </div>
         </header>
 
-        <section class="inside" aria-labelledby="inside-title">
-          <p class="inside__title display" id="inside-title">
-            What you’ll be able to do
+        <div class="callout-lead">
+          <p>
+            <span class="callout-lead__first">{leadFirst}</span>
+            {leadRest && ' '}
+            {leadRest && <span class="callout-lead__rest">{leadRest}</span>}
           </p>
+        </div>
+
+        {data.starter && (
+          <details class="toggle" open>
+            <summary>
+              <Icon name="bolt" size={18} class="toggle__bolt" />
+              <span>Copy-paste starter prompt: {data.starter.title}</span>
+              <Icon name="chevron" size={18} class="toggle__chev" />
+            </summary>
+            {data.starter.intro && <p class="toggle__intro">{data.starter.intro}</p>}
+            <Composer tool={data.starter.tool} prompt={data.starter.prompt} />
+          </details>
+        )}
+
+        <section class="inside" aria-labelledby="inside-title">
+          <div class="inside__head">
+            <p class="inside__title display" id="inside-title">
+              What you’ll be able to do
+            </p>
+            {insideMeta && <p class="inside__meta">{insideMeta}</p>}
+          </div>
           <p class="inside__summary">{data.inside ?? data.summary}</p>
+          {sections.length > 0 && <GuideToc outline={o} free={free} variant="inside" />}
         </section>
 
         <div class="prose" data-guide-body>
@@ -124,17 +159,22 @@ const jsonLd = {
           <section class="gate rv" id="gate" aria-labelledby="gate-title">
             <p class="gate__eyebrow">Want the rest?</p>
             <h2 class="gate__title display" id="gate-title">
-              Enter your email to unlock the rest.
+              One email unlocks every step.
             </h2>
             <p class="gate__why">
-              Get the remaining{' '}
+              Read the remaining{' '}
               <b>
-                {lockedCount} {lockedCount === 1 ? 'step' : 'steps'}
-              </b>
-              , every other Gamdo guide, and the printable PDF. We’ll email you when a new guide goes live.
+                {lockedCount} {lockedCount === 1 ? 'section' : 'sections'}
+              </b>{' '}
+              and every other guide on this site for free, and get the <b>printable PDF</b> too. New guides land in your
+              inbox as they go live.
             </p>
-            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="Unlock the rest" />
-            <p class="gate__note">Marketing emails only if you opt in. Unsubscribe from any email in one click.</p>
+            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="Unlock all" />
+            <p class="gate__note">No spam — only new guides and tips. Unsubscribe from any email in one click.</p>
+            <p class="gate__note">
+              We use your email only to send these guides and keep it until you unsubscribe.{' '}
+              <a href={withBase('/privacy/')}>Privacy Policy</a>
+            </p>
           </section>
         )}
 
@@ -142,7 +182,7 @@ const jsonLd = {
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
-            More guides
+            All guides
           </a>
         </div>
       </div>
@@ -151,6 +191,9 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
+  import { bindCopyButtons } from '../../scripts/copy';
+  bindCopyButtons();
+
   // TOC: send clicks on locked steps to the gate; highlight the section in view.
   const gateInput = document.querySelector<HTMLInputElement>('#gate input[type="email"]');
   document.querySelectorAll<HTMLAnchorElement>('.toc__link[data-locked]').forEach((a) => {
@@ -162,15 +205,17 @@ const jsonLd = {
     });
   });
 
-  const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>('.toc__link').forEach((a) => links.set(a.hash.slice(1), a));
-  if ('IntersectionObserver' in window && links.size) {
+  // Each heading has two TOC links (sidebar + mobile box); mark both.
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc__link'));
+  if ('IntersectionObserver' in window && tocLinks.length) {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          links.forEach((a) => a.removeAttribute('aria-current'));
-          links.get(e.target.id)?.setAttribute('aria-current', 'location');
+          for (const a of tocLinks) {
+            if (decodeURIComponent(a.hash.slice(1)) === e.target.id) a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+          }
         }
       },
       { rootMargin: '-20% 0px -70% 0px' },
@@ -186,7 +231,7 @@ const jsonLd = {
 </script>
 
 <style>
-  /* promo band */
+  /* promo band (reference: chband) */
   .promo {
     padding: 20px 0;
     background: var(--color-accent);
@@ -199,9 +244,23 @@ const jsonLd = {
     justify-content: space-between;
     gap: 24px;
   }
-  .promo .kicker {
+  .promo__kickers {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
+  }
+  .promo .kicker {
     padding: 4px 10px;
+  }
+  .badge {
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--color-inverse);
+    color: var(--color-inverse-text);
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 12px;
   }
   .promo__title {
     font-size: 23px;
@@ -211,8 +270,12 @@ const jsonLd = {
     margin-top: 4px;
     font-size: var(--text-sm);
   }
+  .promo .pen-note {
+    margin-top: 6px;
+    font-size: 20px;
+  }
 
-  /* layout */
+  /* layout: 268 | 704 | 268 */
   .article {
     padding: 56px 0 92px;
   }
@@ -228,57 +291,13 @@ const jsonLd = {
     max-width: 1344px;
     justify-content: center;
   }
-
-  /* toc */
-  .toc__nav {
+  .toc-aside > :global(.toc) {
     position: sticky;
     top: calc(var(--nav-h) + 24px);
     padding: 4px;
   }
-  .toc__title {
-    margin: 0 12px 16px;
-    font-size: 15px;
-  }
-  .toc__link {
-    display: grid;
-    grid-template-columns: 18px 1fr auto;
-    align-items: start;
-    gap: 10px;
-    padding: 12px;
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    font-size: 13.5px;
-    line-height: 1.5;
-    transition:
-      color var(--dur-fast),
-      background-color var(--dur-fast);
-  }
-  .toc__link:hover,
-  .toc__link[aria-current] {
-    color: var(--color-text);
-    background: var(--color-surface-muted);
-  }
-  .toc__num {
-    color: var(--color-text);
-    font-weight: 700;
-  }
-  .toc__link :global(.toc__lock) {
-    margin-top: 3px;
-  }
-  :global(html.is-unlocked) .toc__link :global(.toc__lock),
-  :global(html.is-unlocked) .toc__hint {
-    display: none;
-  }
-  .toc__hint {
-    margin: 12px 12px 0;
-    color: var(--color-text-subtle);
-    font-size: 12px;
-  }
 
-  /* reader */
-  .head .h2 {
-    word-break: keep-all;
-  }
+  /* head + meta */
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -296,13 +315,24 @@ const jsonLd = {
     font-weight: 700;
     font-size: var(--text-meta);
   }
-  .tag--topic {
-    border-color: transparent;
-    background: var(--color-accent-tint);
-    color: var(--color-accent-hover);
+  .pdf-chip {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-weight: 800;
+    font-size: var(--text-meta);
   }
+  :global(html.is-unlocked) .pdf-chip {
+    display: inline-flex;
+  }
+
+  /* inside box */
   .inside {
-    margin-top: 36px;
+    margin-top: 24px;
     padding: 18px;
     border: 1px solid var(--color-line-accent);
     border-radius: var(--radius-lg);
@@ -310,8 +340,22 @@ const jsonLd = {
     font-size: var(--text-prose);
     line-height: var(--leading-prose);
   }
+  .inside__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
   .inside__title {
     font-size: 17px;
+  }
+  .inside__meta {
+    color: var(--color-text-subtle);
+    font-size: 13.5px;
+  }
+  .inside > :global(.toc--inside) {
+    display: none;
   }
 
   /* gate */
@@ -348,9 +392,13 @@ const jsonLd = {
     color: var(--color-accent);
   }
   .gate__note {
-    margin-top: 10px;
+    margin-top: 6px;
     color: var(--color-text-subtle);
     font-size: var(--text-meta);
+  }
+  .gate__note a {
+    color: var(--color-text);
+    text-decoration: underline;
   }
   @media (prefers-reduced-motion: no-preference) {
     .gate:global(.in) {
@@ -384,58 +432,13 @@ const jsonLd = {
       padding-top: 24px;
     }
     .layout--toc {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
+      display: block;
     }
-    .toc {
-      order: 2;
-      margin-top: -1px;
-    }
-    .reader {
-      display: contents;
-    }
-    .head {
-      order: 0;
-    }
-    .inside {
-      order: 1;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      border-bottom: 0;
-    }
-    .toc__nav {
-      position: static;
-      padding: 0 18px 14px;
-      border: 1px solid var(--color-line-accent);
-      border-top: 0;
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-      background: var(--color-surface-muted);
-    }
-    .toc__title {
+    .toc-aside {
       display: none;
     }
-    .toc__link {
-      padding: 12px 0;
-      border-top: 1px solid var(--color-line);
-      border-radius: 0;
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 16px;
-      color: var(--color-text);
-    }
-    .toc__link:hover,
-    .toc__link[aria-current] {
-      background: none;
-    }
-    .toc__hint {
-      margin: 8px 0 0;
-    }
-    .prose,
-    .gate,
-    .reader > :global(.dl),
-    .more {
-      order: 3;
+    .inside > :global(.toc--inside) {
+      display: block;
     }
     .gate {
       padding: 24px 21px;

@@ -40,6 +40,22 @@ export const guideFields = z.object({
   title: z.string().min(1).max(80),
   summary: z.string().min(1).max(160, 'summary는 160자 이내 (160 characters max)'),
   inside: z.string().max(200).optional(),
+  /** Opening callout: first sentence is bolded, the rest underlined. Falls back to summary. */
+  lead: z.string().max(400).optional(),
+  /** ⚡ copy-paste starter prompt shown (open) above the summary box. */
+  starter: z
+    .object({
+      title: z.string().max(120),
+      intro: z.string().max(300).optional(),
+      tool: z.enum(['chatgpt', 'claude', 'gamdo', 'prompt']).default('prompt'),
+      prompt: z.string().min(1),
+    })
+    .optional(),
+  /** Official links shown as cards under "## Quick Start". */
+  links: z
+    .array(z.object({ title: z.string().max(40), url: z.url(), sub: z.string().max(60).optional() }))
+    .max(4)
+    .optional(),
   publishDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
   tools: z.array(z.enum(keys(TOOLS))).min(1),

@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { isPublished, buildNow } from './publish';
 import { guideSlug, readingMinutes } from './text';
 import { withBase } from './paths';
+import { outlineFromBody } from './guide-structure';
 import { TOOLS, TOPICS, type ToolKey, type TopicKey } from '../content/schema';
 
 export type Guide = CollectionEntry<'guides'> & {
@@ -9,6 +10,7 @@ export type Guide = CollectionEntry<'guides'> & {
   url: string;
   minutes: number;
   sectionCount: number;
+  stepCount: number;
 };
 
 function enrich(entry: CollectionEntry<'guides'>): Guide {
@@ -20,6 +22,7 @@ function enrich(entry: CollectionEntry<'guides'>): Guide {
     url: withBase(`/guides/${slug}/`),
     minutes: readingMinutes(body),
     sectionCount: (body.match(/^## /gm) ?? []).length,
+    stepCount: outlineFromBody(body).steps.length,
   };
 }
 

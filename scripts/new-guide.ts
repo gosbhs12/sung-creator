@@ -61,11 +61,23 @@ writeFileSync(
   `---
 title: ${yamlString(title)}
 summary: "One or two sentences shown on cards and in search results (max 160 characters)"
-inside: "What the reader will be able to do — one sentence for the box at the top of the guide"
+lead: "Opening box. First sentence = the reader's problem (shown bold). The rest = what this guide gives them."
+inside: "What the reader will be able to do — one sentence for the summary box"
 publishDate: ${date}
 tools: [gamdo]          # gamdo, instagram, tiktok, chatgpt, claude, canva
 topics: [card-news]     # card-news, short-form, scheduling, planning, copywriting, growth
-freeSections: 1         # 이메일 없이 볼 수 있는 앞쪽 섹션 수
+freeSections: 1         # 이메일 없이 볼 수 있는 앞쪽 섹션 수 (Quick Start = 1)
+starter:                # ⚡ 시작 프롬프트 (없으면 이 블록을 지운다)
+  title: "what the prompt gets you, in a few words"
+  intro: "One line on where to paste it."
+  tool: chatgpt         # chatgpt, claude, gamdo, prompt
+  prompt: |
+    Role: ...
+    Input: <the part the reader replaces>
+    Task: ...
+links:                  # Quick Start 아래 링크 카드 (최대 4개, 없으면 지운다)
+  - title: "Gamdo AI"
+    url: "https://gamdo.my"
 pdf:
   file: /pdfs/${slug}.pdf
   sizeKB: 0             # pnpm validate 가 자동으로 채웁니다
@@ -74,11 +86,21 @@ draft: false
 
 ## Quick Start
 
-Everyone can read this first section without an email. Keep it to what someone can do in five minutes. Each \`## Heading\` becomes one step in the table of contents.
+Everyone can read this section without an email. Keep it to what someone can do in five minutes.
 
-## Step two
+\`\`\`chatgpt
+A short prompt the reader can paste right away. <placeholders> get highlighted.
+\`\`\`
 
-From the second section on, readers need to enter their email.
+## STEP 1. First step title: 3 min
+
+From here on, readers need to enter their email. Write each step as "STEP n. Title: N min".
+
+## STEP 2. Second step title: 5 min
+
+...
+
+## Extra section (cheat sheet, library, resources)
 `,
 );
 

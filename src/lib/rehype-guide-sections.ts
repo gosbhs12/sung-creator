@@ -10,6 +10,9 @@ type VFile = { data?: { astro?: { frontmatter?: Record<string, unknown> } } };
 
 export const LOCKED_CLASS = 'guide-section--locked';
 
+const textOf = (n: Node & { value?: string }): string =>
+  n.type === 'text' ? (n.value ?? '') : (n.children ?? []).map(textOf).join('');
+
 export function rehypeGuideSections() {
   return (tree: Node, file?: VFile) => {
     if (!tree.children) return;
@@ -25,7 +28,8 @@ export function rehypeGuideSections() {
         if (index > free) className.push(LOCKED_CLASS);
         if (index === free) className.push('guide-section--fade');
         const children: Node[] = [node];
-        if (index === 1 && free >= 1) {
+        const titledQuick = /^quick\s*start$/i.test(textOf(node).trim());
+        if (index === 1 && free >= 1 && !titledQuick) {
           children.unshift({
             type: 'element',
             tagName: 'p',
