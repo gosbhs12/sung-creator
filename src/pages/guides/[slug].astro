@@ -58,7 +58,7 @@ const jsonLd = {
     <div class="wrap promo__row">
       <div>
         <span class="kicker">{SITE.brand}</span>
-        <p class="promo__title display">이 가이드, 감도 AI로 하면 5분이면 끝나요</p>
+        <p class="promo__title display">이 가이드 내용, 감도 AI에서 바로 만들어 보세요</p>
         <p class="promo__body">주제 한 줄로 카드뉴스와 숏폼을 만들고 Instagram·TikTok에 예약까지.</p>
       </div>
       <a class="btn btn--cream" href={SITE.productUrl} rel="noopener">
@@ -73,7 +73,7 @@ const jsonLd = {
         <aside class="toc" aria-labelledby="toc-title">
           <nav class="toc__nav">
             <p class="toc__title display" id="toc-title">
-              이 가이드의 순서
+              단계 한눈에 보기
             </p>
             <ol class="toc__list" role="list">
               {sections.map((h, i) => (
@@ -86,7 +86,7 @@ const jsonLd = {
                 </li>
               ))}
             </ol>
-            {lockedCount > 0 && <p class="toc__hint">잠긴 단계는 이메일 등록 후 열립니다.</p>}
+            {lockedCount > 0 && <p class="toc__hint">자물쇠 단계는 이메일을 남기면 열려요.</p>}
           </nav>
         </aside>
       )}
@@ -101,15 +101,15 @@ const jsonLd = {
             {data.topics.map((t) => (
               <span class="tag tag--topic">{TOPICS[t]}</span>
             ))}
-            <span>읽는 데 {guide.minutes}분</span>
-            {sections.length > 0 && <span>섹션 {sections.length}개</span>}
+            <span>약 {guide.minutes}분</span>
+            {sections.length > 0 && <span>{sections.length}단계</span>}
             <time datetime={formatDate(data.publishDate)}>{formatDate(data.publishDate)} 공개</time>
           </div>
         </header>
 
         <section class="inside" aria-labelledby="inside-title">
           <p class="inside__title display" id="inside-title">
-            이 자료에 담긴 것
+            이 가이드로 할 수 있는 것
           </p>
           <p class="inside__summary">{data.inside ?? data.summary}</p>
         </section>
@@ -120,16 +120,16 @@ const jsonLd = {
 
         {lockedCount > 0 && (
           <section class="gate rv" id="gate" aria-labelledby="gate-title">
-            <p class="gate__eyebrow">계속 읽기</p>
+            <p class="gate__eyebrow">나머지 단계</p>
             <h2 class="gate__title display" id="gate-title">
-              이메일 하나면, 전부 무료입니다.
+              이메일만 남기면 나머지가 열려요.
             </h2>
             <p class="gate__why">
-              남은 <b>{lockedCount}개 섹션</b>과 이 사이트의 모든 가이드를 무료로 열람하고, 인쇄용 PDF로도 받을 수
-              있어요. 새 가이드가 올라오면 메일로 알려 드립니다.
+              남은 <b>{lockedCount}개 단계</b>와 감도 가이드 전체를 바로 볼 수 있고, PDF도 함께 받을 수 있어요. 새
+              가이드가 나오면 메일로 알려 드려요.
             </p>
-            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="전부 열기" />
-            <p class="gate__note">스팸 없이 가이드 소식만 보내요. 메일 하단에서 언제든 한 번에 해지할 수 있어요.</p>
+            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="나머지 열기" />
+            <p class="gate__note">광고 메일은 따로 동의한 경우에만 보내요. 해지는 메일 하단 링크 한 번이면 돼요.</p>
           </section>
         )}
 
@@ -137,7 +137,7 @@ const jsonLd = {
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
-            가이드 전체 보기
+            다른 가이드 보기
           </a>
         </div>
       </div>

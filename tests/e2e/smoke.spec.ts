@@ -95,7 +95,7 @@ test('guide list filters by tool/topic and search, with an empty state', async (
   await expect(page.locator('[data-lib-count]')).toHaveText('1');
 
   await page.getByRole('group', { name: '주제 필터' }).getByRole('button', { name: '전체' }).click();
-  await page.getByPlaceholder('제목이나 키워드로 찾기').fill('존재하지않는검색어');
+  await page.getByPlaceholder(/찾는 주제를 입력하세요/).fill('존재하지않는검색어');
   await expect(rows).toHaveCount(0);
   await expect(page.locator('[data-lib-empty]')).toBeVisible();
 });

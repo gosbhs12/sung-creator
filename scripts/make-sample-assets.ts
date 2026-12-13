@@ -85,7 +85,7 @@ for (const e of readGuideEntries()) {
   await page.setContent(
     `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body>
      <div class="brand">GAMDO GUIDES · 감도 가이드</div><h1>${esc(d.title)}</h1>
-     <div class="inside"><b>이 자료에 담긴 것</b><br>${esc(d.inside ?? d.summary)}</div>
+     <div class="inside"><b>이 가이드로 할 수 있는 것</b><br>${esc(d.inside ?? d.summary)}</div>
      ${mdToHtml(body)}<footer>감도 가이드 · gamdo.my</footer></body></html>`,
   );
   await page.pdf({ path: out, format: 'A4', printBackground: true });

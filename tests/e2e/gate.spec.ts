@@ -35,12 +35,12 @@ test('invalid email and missing consent are rejected client-side without a reque
   await page.goto(GUIDE);
   const form = gate(page);
   await form.getByLabel('이메일 주소').fill('not-an-email');
-  await form.getByRole('button', { name: '전부 열기' }).click();
+  await form.getByRole('button', { name: '나머지 열기' }).click();
   await expect(form.getByRole('status')).toContainText('이메일 주소를 다시 확인');
   await expect(form.getByLabel('이메일 주소')).toHaveAttribute('aria-invalid', 'true');
 
   await form.getByLabel('이메일 주소').fill('reader@example.com');
-  await form.getByRole('button', { name: '전부 열기' }).click();
+  await form.getByRole('button', { name: '나머지 열기' }).click();
   await expect(form.getByRole('status')).toContainText('개인정보 수집·이용에 동의');
   expect(bodies).toHaveLength(0);
   await expect(lockedSection(page)).toBeHidden();
@@ -52,7 +52,7 @@ test('server rejection keeps the guide locked and shows the reason', async ({ pa
   const form = gate(page);
   await form.getByLabel('이메일 주소').fill('reader@example.com');
   await form.getByRole('checkbox', { name: /개인정보 수집·이용 동의/ }).check();
-  await form.getByRole('button', { name: '전부 열기' }).click();
+  await form.getByRole('button', { name: '나머지 열기' }).click();
   await expect(form.getByRole('status')).toContainText('보안 확인');
   await expect(lockedSection(page)).toBeHidden();
 });
@@ -63,7 +63,7 @@ test('successful signup sends consent + context, unlocks every section and the P
   const form = gate(page);
   await form.getByLabel('이메일 주소').fill('  Reader@Example.com ');
   await form.getByRole('checkbox', { name: /개인정보 수집·이용 동의/ }).check();
-  await form.getByRole('button', { name: '전부 열기' }).click();
+  await form.getByRole('button', { name: '나머지 열기' }).click();
 
   await expect(lockedSection(page)).toBeVisible();
   await expect(gate(page)).toBeHidden();
@@ -99,7 +99,7 @@ test('home signup form also unlocks guides', async ({ page }) => {
   await form.getByLabel('이메일 주소').fill('home@example.com');
   await form.getByRole('checkbox', { name: /개인정보 수집·이용 동의/ }).check();
   await form.getByRole('checkbox', { name: /광고성 정보 수신 동의/ }).check();
-  await form.getByRole('button', { name: /무료로 구독/ }).click();
+  await form.getByRole('button', { name: '무료로 구독하기' }).click();
   await expect(form.getByRole('status')).toContainText('등록됐어요');
   expect(bodies[0]).toMatchObject({ email: 'home@example.com', source: 'home', marketingConsent: true });
   await page.goto(GUIDE);

@@ -13,7 +13,7 @@ const stats = [
   { num: String(guides.length), unit: '편', label: '지금 열람할 수 있는 가이드' },
   { num: '1', unit: '편', label: '매일 아침 새로 공개' },
   { num: '100', unit: '%', label: '무료 · PDF까지 그대로' },
-  { num: '0', unit: '원', label: '결제 없이 이메일 하나면 끝' },
+  { num: '0', unit: '원', label: '이메일만 남기면 전부 열람' },
 ];
 ---
 
@@ -45,7 +45,7 @@ const stats = [
         </p>
         <div class="hero__ctas">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            무료 가이드 보기
+            가이드 둘러보기
           </a>
           <a class="btn btn--line" href={withBase('/#subscribe')}>
             새 가이드 받아보기
@@ -83,7 +83,7 @@ const stats = [
     <div class="wrap flood__grid">
       <div class="flood__copy">
         <div class="kickers">
-          <span class="kicker">매일 아침 7시</span>
+          <span class="kicker">매일 새 가이드</span>
           <span class="badge">무료</span>
         </div>
         <h2 class="h2" id="subscribe-title">
@@ -113,8 +113,8 @@ const stats = [
       </div>
       <div class="flood__card rv">
         <p class="flood__card-title display">감도 가이드 구독</p>
-        <p class="flood__card-why">이메일 하나면 모든 가이드가 열립니다.</p>
-        <EmailForm variant="signup" source="home" submitLabel="무료로 구독하고 전부 열기" />
+        <p class="flood__card-why">등록하는 순간 모든 가이드와 PDF가 열려요.</p>
+        <EmailForm variant="signup" source="home" submitLabel="무료로 구독하기" />
       </div>
     </div>
   </section>
@@ -134,7 +134,7 @@ const stats = [
               <span class="eg-card__title">{g.data.title}</span>
               <span class="eg-card__desc">{g.data.summary}</span>
               <span class="eg-card__link">
-                가이드 보기 <Icon name="arrow-right" size={14} />
+                읽어 보기 <Icon name="arrow-right" size={14} />
               </span>
             </a>
           ))}
@@ -147,7 +147,7 @@ const stats = [
       {guides.length > 0 && (
         <div class="eg-all">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            가이드 전체 보기 <Icon name="arrow-right" size={16} />
+            모든 가이드 보기 <Icon name="arrow-right" size={16} />
           </a>
         </div>
       )}

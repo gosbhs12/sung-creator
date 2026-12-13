@@ -21,12 +21,12 @@ const groups = [
     <div class="wrap">
       <span class="kicker">Free Guides</span>
       <h1 class="h1">
-        매일 쌓이는 SNS 노하우, <span class="u-box">전부 무료</span>
+        오늘 올릴 콘텐츠, <span class="u-box">여기서 시작</span>
       </h1>
       <p class="lib-hero__body">
-        결제 없이 이메일 하나면 모든 가이드와 PDF가 열립니다.
+        카드뉴스·숏폼·예약 발행까지 감도 팀이 실제로 쓰는 방법만 모았어요.
         <br />
-        복사해서 그대로 쓰세요.
+        이메일만 남기면 PDF까지 모두 받을 수 있어요.
       </p>
       <span class="pen-note">매일 아침 한 편씩 늘어나요</span>
     </div>
@@ -37,7 +37,7 @@ const groups = [
       <label class="lib-search">
         <span class="sr-only">가이드 검색</span>
         <Icon name="search" size={18} class="lib-search__icon" />
-        <input type="search" placeholder="제목이나 키워드로 찾기" data-lib-search autocomplete="off" />
+        <input type="search" placeholder="찾는 주제를 입력하세요 (예: 릴스, 캡션)" data-lib-search autocomplete="off" />
       </label>
       {groups.map((g) => (
         <div class="lib-group" role="group" aria-label={`${g.label} 필터`} data-lib-group={g.key}>

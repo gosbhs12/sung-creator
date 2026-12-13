@@ -61,7 +61,7 @@ writeFileSync(
   `---
 title: ${yamlString(title)}
 summary: "카드와 검색 결과에 보이는 한두 문장 요약 (160자 이내)"
-inside: "이 자료에 담긴 것 — 상세 페이지 맨 위 박스에 들어갈 한 문장"
+inside: "이 가이드로 할 수 있는 것 — 상세 페이지 맨 위 박스에 들어갈 한 문장"
 publishDate: ${date}
 tools: [gamdo]          # gamdo, instagram, tiktok, chatgpt, claude, canva
 topics: [card-news]     # card-news, short-form, scheduling, planning, copywriting, growth

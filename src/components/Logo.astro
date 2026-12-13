@@ -11,7 +11,7 @@ const { inverse = false } = Astro.props;
 ---
 
 <a class:list={['brand', { 'brand--inverse': inverse }]} href={withBase('/')} aria-label={`${SITE.name} 홈`}>
-  <Image src={mark} alt="" width={28} height={25} loading="eager" />
+  <Image src={mark} alt="" width={28} height={25} densities={[1, 2, 3]} loading="eager" />
   <span>
     {SITE.name}
     <span class="dot" aria-hidden="true">
