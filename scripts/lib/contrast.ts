@@ -2,7 +2,11 @@
 
 function expand(hex: string): string {
   const h = hex.trim().replace('#', '').toLowerCase();
-  if (h.length === 3) return h.split('').map((c) => c + c).join('');
+  if (h.length === 3)
+    return h
+      .split('')
+      .map((c) => c + c)
+      .join('');
   if (h.length !== 6) throw new Error(`Unsupported colour: ${hex}`);
   return h;
 }

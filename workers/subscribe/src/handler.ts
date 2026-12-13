@@ -77,7 +77,8 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   const origin = req.headers.get('Origin');
   const cors = corsHeaders(origin, env);
 
-  if (req.method === 'OPTIONS') return new Response(null, { status: Object.keys(cors).length ? 204 : 403, headers: cors });
+  if (req.method === 'OPTIONS')
+    return new Response(null, { status: Object.keys(cors).length ? 204 : 403, headers: cors });
   if (req.method !== 'POST') return reply(405, { ok: false, error: 'method_not_allowed' }, cors);
   if (!Object.keys(cors).length) return reply(403, { ok: false, error: 'origin_not_allowed' }, cors);
 
@@ -102,7 +103,11 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   if (ip) form.set('remoteip', ip);
   let verdict: { success?: boolean; hostname?: string };
   try {
-    const vr = await deps.fetch(SITEVERIFY, { method: 'POST', body: form.toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    const vr = await deps.fetch(SITEVERIFY, {
+      method: 'POST',
+      body: form.toString(),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    });
     verdict = (await vr.json()) as typeof verdict;
   } catch {
     return reply(502, { ok: false, error: 'turnstile_unavailable' }, cors);

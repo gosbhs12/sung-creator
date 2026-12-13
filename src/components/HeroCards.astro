@@ -13,15 +13,13 @@ const loop = [...CARDS, ...CARDS];
   <span class="doodle">매일 이렇게 만들어요</span>
   <div class="cards__viewport">
     <div class="cards__track">
-      {
-        loop.map((c) => (
-          <div class:list={['card', `card--${c.tone}`]}>
-            <span class="card__kicker">{c.kicker}</span>
-            <span class="card__title">{c.title}</span>
-            <span class="card__meta">{c.meta}</span>
-          </div>
-        ))
-      }
+      {loop.map((c) => (
+        <div class:list={['card', `card--${c.tone}`]}>
+          <span class="card__kicker">{c.kicker}</span>
+          <span class="card__title">{c.title}</span>
+          <span class="card__meta">{c.meta}</span>
+        </div>
+      ))}
     </div>
   </div>
   <span class="sticker">감도 AI로 만들었어요</span>

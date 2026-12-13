@@ -12,7 +12,7 @@
     "build": "astro build && tsx scripts/postbuild.ts",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "astro check && eslint . && prettier --check .",
+    "check": "astro check && eslint . && prettier --check . && tsx scripts/check-raw-colors.ts",
     "format": "prettier --write .",
     "validate": "tsx scripts/validate-content.ts",
     "new:guide": "tsx scripts/new-guide.ts",

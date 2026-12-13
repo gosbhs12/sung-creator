@@ -51,3 +51,4 @@ dist/
 .dev.vars
 test-results/
 playwright-report/
+.e2e/

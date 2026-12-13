@@ -130,7 +130,8 @@ async function onSubmit(e: SubmitEvent) {
     if (result.error === 'invalid_email') emailEl.setAttribute('aria-invalid', 'true');
     return;
   }
-  if (!result.stored) console.warn('[subscribe] PUBLIC_SUBSCRIBE_ENDPOINT is not set; email was not stored (dev mode).');
+  if (!result.stored)
+    console.warn('[subscribe] PUBLIC_SUBSCRIBE_ENDPOINT is not set; email was not stored (dev mode).');
 
   form.reset();
   setMessage(form, 'ok', '등록됐어요! 이제 모든 가이드와 PDF가 열렸습니다.');

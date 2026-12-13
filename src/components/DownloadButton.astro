@@ -18,7 +18,9 @@ const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages}쪽` : null].
   <!-- shown after unlock -->
   <div class="dl__open">
     <div class="dl__info">
-      <span class="dl__icon" aria-hidden="true"><Icon name="file" size={22} /></span>
+      <span class="dl__icon" aria-hidden="true">
+        <Icon name="file" size={22} />
+      </span>
       <span>
         <b class="display">인쇄용 PDF</b>
         <small>{meta}</small>

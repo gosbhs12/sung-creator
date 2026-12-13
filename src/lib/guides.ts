@@ -41,9 +41,7 @@ export function topicLabel(k: TopicKey): string {
 /** Facet counts in the fixed order of the taxonomy, zero-count facets dropped. */
 export function facetCounts(guides: Guide[]) {
   const count = <K extends string>(keys: K[], pick: (g: Guide) => K[]) =>
-    keys
-      .map((k) => ({ key: k, count: guides.filter((g) => pick(g).includes(k)).length }))
-      .filter((f) => f.count > 0);
+    keys.map((k) => ({ key: k, count: guides.filter((g) => pick(g).includes(k)).length })).filter((f) => f.count > 0);
   return {
     tools: count(Object.keys(TOOLS) as ToolKey[], (g) => g.data.tools).map((f) => ({ ...f, label: TOOLS[f.key] })),
     topics: count(Object.keys(TOPICS) as TopicKey[], (g) => g.data.topics).map((f) => ({ ...f, label: TOPICS[f.key] })),

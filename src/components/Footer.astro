@@ -11,20 +11,22 @@ const year = new Date().getFullYear();
     <div class="foot__row">
       <Logo inverse />
       <nav class="foot__links" aria-label="바닥글 메뉴">
-        {
-          NAV.map((l) => (
-            <a href={withBase(l.href)} class:list={{ strong: l.href === '/privacy/' }}>
-              {l.label}
-            </a>
-          ))
-        }
-        <a href={SITE.productUrl} rel="noopener">{SITE.brand}</a>
+        {NAV.map((l) => (
+          <a href={withBase(l.href)} class:list={{ strong: l.href === '/privacy/' }}>
+            {l.label}
+          </a>
+        ))}
+        <a href={SITE.productUrl} rel="noopener">
+          {SITE.brand}
+        </a>
         <a href={withBase('/rss.xml')}>RSS</a>
       </nav>
     </div>
     <p class="foot__about">{SITE.description}</p>
     <div class="foot__fine">
-      <span>© {year} {SITE.brand} · {SITE.name}</span>
+      <span>
+        © {year} {SITE.brand} · {SITE.name}
+      </span>
       <span>가이드와 PDF는 개인 학습 용도로 자유롭게 쓰실 수 있어요.</span>
     </div>
   </div>

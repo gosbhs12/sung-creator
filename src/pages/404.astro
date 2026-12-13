@@ -6,11 +6,19 @@ import { withBase } from '../lib/paths';
 <BaseLayout title="페이지를 찾을 수 없어요" description="요청하신 페이지가 없거나 아직 공개되지 않았어요." noindex>
   <section class="nf wrap">
     <span class="eyebrow">404</span>
-    <h1 class="h1">이 페이지는<br />아직 <span class="u">없어요</span>.</h1>
+    <h1 class="h1">
+      이 페이지는
+      <br />
+      아직 <span class="u">없어요</span>.
+    </h1>
     <p>주소가 바뀌었거나, 아직 공개되지 않은 가이드일 수 있어요. 가이드는 공개일 아침에 열립니다.</p>
     <div class="nf__ctas">
-      <a class="btn btn--red" href={withBase('/guides/')}>가이드 목록 보기</a>
-      <a class="btn btn--line" href={withBase('/')}>홈으로</a>
+      <a class="btn btn--red" href={withBase('/guides/')}>
+        가이드 목록 보기
+      </a>
+      <a class="btn btn--line" href={withBase('/')}>
+        홈으로
+      </a>
     </div>
   </section>
 </BaseLayout>

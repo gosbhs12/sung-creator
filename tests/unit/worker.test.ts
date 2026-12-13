@@ -59,7 +59,11 @@ function setup(over: Partial<Env> = {}, verify: Row = { success: true, hostname:
   };
   const deps: Deps = {
     fetch: async (url, init) => {
-      calls.push({ url: String(url), body: String(init?.body ?? ''), headers: (init?.headers ?? {}) as Record<string, string> });
+      calls.push({
+        url: String(url),
+        body: String(init?.body ?? ''),
+        headers: (init?.headers ?? {}) as Record<string, string>,
+      });
       if (String(url).includes('siteverify')) return new Response(JSON.stringify(verify));
       return new Response('{}');
     },
@@ -83,7 +87,11 @@ const body = (over: Row = {}) =>
   });
 
 const post = (b: string, origin = ORIGIN) =>
-  new Request('https://api.example/subscribe', { method: 'POST', body: b, headers: { Origin: origin, 'Content-Type': 'text/plain;charset=utf-8', 'CF-Connecting-IP': '1.2.3.4' } });
+  new Request('https://api.example/subscribe', {
+    method: 'POST',
+    body: b,
+    headers: { Origin: origin, 'Content-Type': 'text/plain;charset=utf-8', 'CF-Connecting-IP': '1.2.3.4' },
+  });
 
 const json = async (r: Response) => (await r.json()) as Row;
 
@@ -129,7 +137,11 @@ test('returning subscriber is updated, rerify gets subscriber.returned', async (
 
 test('preflight OPTIONS from allowed origin', async () => {
   const s = setup();
-  const res = await handle(new Request('https://api.example/subscribe', { method: 'OPTIONS', headers: { Origin: ORIGIN } }), s.env, s.deps);
+  const res = await handle(
+    new Request('https://api.example/subscribe', { method: 'OPTIONS', headers: { Origin: ORIGIN } }),
+    s.env,
+    s.deps,
+  );
   assert.equal(res.status, 204);
   assert.equal(res.headers.get('Access-Control-Allow-Origin'), ORIGIN);
 });
@@ -144,7 +156,10 @@ test('rejects unknown origin', async () => {
 test('rejects invalid email and missing consent before calling Turnstile', async () => {
   const s = setup();
   assert.equal((await json(await handle(post(body({ email: 'nope' })), s.env, s.deps))).error, 'invalid_email');
-  assert.equal((await json(await handle(post(body({ privacyConsent: false })), s.env, s.deps))).error, 'consent_required');
+  assert.equal(
+    (await json(await handle(post(body({ privacyConsent: false })), s.env, s.deps))).error,
+    'consent_required',
+  );
   assert.equal(s.calls.length, 0);
 });
 

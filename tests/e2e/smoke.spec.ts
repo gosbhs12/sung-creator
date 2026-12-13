@@ -1,0 +1,109 @@
+import { test, expect, type APIRequestContext } from '@playwright/test';
+
+// PUBLISH_NOW = 2026-12-14 KST (see scripts/e2e-serve.ts)
+const PUBLISHED = ['card-news-hook-titles', 'reels-first-3-seconds', 'weekly-content-calendar'];
+const SCHEDULED = ['caption-first-line', 'best-time-to-post'];
+
+/** Absolute URL for a path relative to the project's base (never start with '/'). */
+const at = (baseURL: string, rel: string) => new URL(rel, baseURL).toString();
+
+async function sitemapUrls(request: APIRequestContext, baseURL: string): Promise<string[]> {
+  const index = await (await request.get(at(baseURL, 'sitemap-index.xml'))).text();
+  const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const urls: string[] = [];
+  for (const m of maps) {
+    const xml = await (await request.get(m)).text();
+    urls.push(...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]));
+  }
+  return urls;
+}
+
+test('every sitemap page returns 200 and lives under the base path', async ({ request, baseURL }) => {
+  const urls = await sitemapUrls(request, baseURL!);
+  expect(urls.length).toBeGreaterThanOrEqual(5);
+  for (const u of urls) {
+    expect(u.startsWith(baseURL!), `${u} should start with ${baseURL}`).toBe(true);
+    expect((await request.get(u)).status(), u).toBe(200);
+  }
+  for (const slug of PUBLISHED) expect(urls).toContain(at(baseURL!, `guides/${slug}/`));
+  for (const slug of SCHEDULED) expect(urls.some((u) => u.includes(slug))).toBe(false);
+});
+
+test('no broken internal links, images, scripts or styles on any page', async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  const checked = new Map<string, number>();
+  for (const url of await sitemapUrls(request, baseURL!)) {
+    await page.goto(url);
+    const refs = await page.$$eval('a[href], img[src], link[href], script[src]', (els) =>
+      els.map((e) => (e as HTMLAnchorElement).href || (e as HTMLImageElement).src),
+    );
+    for (const ref of refs) {
+      const u = new URL(ref);
+      if (u.origin !== origin) continue;
+      u.hash = '';
+      const key = u.toString();
+      if (!checked.has(key)) checked.set(key, (await request.get(key)).status());
+      expect(checked.get(key), `${key} (linked from ${url})`).toBe(200);
+      expect(u.pathname.startsWith(new URL(baseURL!).pathname), `${key} must include base path`).toBe(true);
+    }
+  }
+  expect(checked.size).toBeGreaterThan(10);
+});
+
+test('PDFs of published guides are real PDFs; scheduled ones are not deployed', async ({ request, baseURL }) => {
+  for (const slug of PUBLISHED) {
+    const res = await request.get(at(baseURL!, `pdfs/${slug}.pdf`));
+    expect(res.status(), slug).toBe(200);
+    expect(res.headers()['content-type']).toContain('application/pdf');
+    expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
+  }
+  for (const slug of SCHEDULED) {
+    expect((await request.get(at(baseURL!, `pdfs/${slug}.pdf`))).status(), slug).toBe(404);
+    expect((await request.get(at(baseURL!, `guides/${slug}/`))).status(), slug).toBe(404);
+  }
+});
+
+test('RSS, robots and canonical/OG use absolute URLs with the base path', async ({ page, request, baseURL }) => {
+  const rss = await (await request.get(at(baseURL!, 'rss.xml'))).text();
+  expect(rss).toContain(at(baseURL!, `guides/${PUBLISHED[0]}/`));
+  for (const slug of SCHEDULED) expect(rss).not.toContain(slug);
+
+  const robots = await (await request.get(at(baseURL!, 'robots.txt'))).text();
+  expect(robots).toContain(`Sitemap: ${at(baseURL!, 'sitemap-index.xml')}`);
+
+  await page.goto(`guides/${PUBLISHED[0]}/`);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', at(baseURL!, `guides/${PUBLISHED[0]}/`));
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https?:\/\/.+\.png$/);
+  const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(ld['@type']).toBe('Article');
+  expect(ld.hasPart.cssSelector).toBe('.guide-section--locked');
+});
+
+test('unknown path shows the 404 page', async ({ page }) => {
+  const res = await page.goto('does-not-exist/');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('없어요');
+});
+
+test('guide list filters by tool/topic and search, with an empty state', async ({ page }) => {
+  await page.goto('guides/');
+  const rows = page.locator('[data-guide]:visible');
+  await expect(rows).toHaveCount(PUBLISHED.length);
+
+  await page.getByRole('group', { name: '주제 필터' }).getByRole('button', { name: /숏폼/ }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator('[data-lib-count]')).toHaveText('1');
+
+  await page.getByRole('group', { name: '주제 필터' }).getByRole('button', { name: '전체' }).click();
+  await page.getByPlaceholder('제목이나 키워드로 찾기').fill('존재하지않는검색어');
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('[data-lib-empty]')).toBeVisible();
+});
+
+test('keyboard: skip link moves focus to main content', async ({ page }) => {
+  await page.goto('');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main#main')).toBeFocused();
+});

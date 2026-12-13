@@ -10,7 +10,7 @@
     // Hostnames Turnstile must report back. Must match the widget's hostname list.
     "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost",
     // rerify endpoint that sends the welcome / new-guide mail. Leave empty to only store.
-    "RERIFY_WEBHOOK_URL": ""
+    "RERIFY_WEBHOOK_URL": "",
   },
   // Secrets (never in this file):
   //   npx wrangler@4 secret put TURNSTILE_SECRET
@@ -19,7 +19,7 @@
     {
       "binding": "DB",
       "database_name": "gamdo-guides",
-      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create"
-    }
-  ]
+      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create",
+    },
+  ],
 }

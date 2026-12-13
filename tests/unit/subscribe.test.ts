@@ -28,7 +28,11 @@ test('checkForm: email, required consent, honeypot, turnstile', () => {
 });
 
 test('buildPayload normalises email and records consent + context', () => {
-  const p = buildPayload(okInput, { source: 'guide', slug: 'x', consentVersion: 'v1', page: '/guides/x/' }, new Date('2026-12-14T00:00:00Z'));
+  const p = buildPayload(
+    okInput,
+    { source: 'guide', slug: 'x', consentVersion: 'v1', page: '/guides/x/' },
+    new Date('2026-12-14T00:00:00Z'),
+  );
   assert.deepEqual(p, {
     email: 'a@b.co',
     source: 'guide',
@@ -64,7 +68,11 @@ test('postSubscribe: sends text/plain JSON (no preflight) and reads {ok:true}', 
 });
 
 test('postSubscribe: server rejection keeps the error code', async () => {
-  const r = await postSubscribe('https://s', payload, async () => new Response(JSON.stringify({ ok: false, error: 'turnstile_failed' }), { status: 403 }));
+  const r = await postSubscribe(
+    'https://s',
+    payload,
+    async () => new Response(JSON.stringify({ ok: false, error: 'turnstile_failed' }), { status: 403 }),
+  );
   assert.deepEqual(r, { ok: false, error: 'turnstile_failed' });
 });
 

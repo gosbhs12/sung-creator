@@ -13,12 +13,21 @@ const groups = [
 ] as const;
 ---
 
-<BaseLayout title="무료 가이드" description={`${SITE.name} 전체 목록. 카드뉴스·숏폼·예약 발행을 바로 따라 하는 무료 가이드와 PDF.`}>
+<BaseLayout
+  title="무료 가이드"
+  description={`${SITE.name} 전체 목록. 카드뉴스·숏폼·예약 발행을 바로 따라 하는 무료 가이드와 PDF.`}
+>
   <section class="lib-hero">
     <div class="wrap">
       <span class="kicker">Free Guides</span>
-      <h1 class="h1">매일 쌓이는 SNS 노하우, <span class="u-box">전부 무료</span></h1>
-      <p class="lib-hero__body">결제 없이 이메일 하나면 모든 가이드와 PDF가 열립니다.<br />복사해서 그대로 쓰세요.</p>
+      <h1 class="h1">
+        매일 쌓이는 SNS 노하우, <span class="u-box">전부 무료</span>
+      </h1>
+      <p class="lib-hero__body">
+        결제 없이 이메일 하나면 모든 가이드와 PDF가 열립니다.
+        <br />
+        복사해서 그대로 쓰세요.
+      </p>
       <span class="pen-note">매일 아침 한 편씩 늘어나요</span>
     </div>
   </section>
@@ -30,37 +39,41 @@ const groups = [
         <Icon name="search" size={18} class="lib-search__icon" />
         <input type="search" placeholder="제목이나 키워드로 찾기" data-lib-search autocomplete="off" />
       </label>
-      {
-        groups.map((g) => (
-          <div class="lib-group" role="group" aria-label={`${g.label} 필터`} data-lib-group={g.key}>
-            <span class="lib-group__label" aria-hidden="true">
-              {g.label}
-            </span>
-            <div class="lib-chips">
-              <button class="chip" type="button" aria-pressed="true" data-value="">
-                전체
+      {groups.map((g) => (
+        <div class="lib-group" role="group" aria-label={`${g.label} 필터`} data-lib-group={g.key}>
+          <span class="lib-group__label" aria-hidden="true">
+            {g.label}
+          </span>
+          <div class="lib-chips">
+            <button class="chip" type="button" aria-pressed="true" data-value="">
+              전체
+            </button>
+            {g.items.map((f) => (
+              <button class="chip" type="button" aria-pressed="false" data-value={f.key}>
+                {f.label}
+                <span class="chip__count">{f.count}</span>
               </button>
-              {g.items.map((f) => (
-                <button class="chip" type="button" aria-pressed="false" data-value={f.key}>
-                  {f.label}
-                  <span class="chip__count">{f.count}</span>
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-        ))
-      }
+        </div>
+      ))}
     </div>
   </div>
 
   <section class="section guides-list" aria-label="가이드 목록">
     <div class="wrap">
-      <p class="lib-count" aria-live="polite"><b data-lib-count>{guides.length}</b>편</p>
+      <p class="lib-count" aria-live="polite">
+        <b data-lib-count>{guides.length}</b>편
+      </p>
       <div class="guide-list" data-lib-list>
-        {guides.map((g, i) => <GuideRow guide={g} index={i} />)}
+        {guides.map((g, i) => (
+          <GuideRow guide={g} index={i} />
+        ))}
       </div>
       <p class="lib-empty" data-lib-empty hidden={guides.length > 0}>
-        {guides.length === 0 ? '첫 가이드를 준비하고 있어요. 곧 공개됩니다.' : '조건에 맞는 가이드가 없어요. 필터를 바꾸거나 검색어를 지워 보세요.'}
+        {guides.length === 0
+          ? '첫 가이드를 준비하고 있어요. 곧 공개됩니다.'
+          : '조건에 맞는 가이드가 없어요. 필터를 바꾸거나 검색어를 지워 보세요.'}
       </p>
     </div>
   </section>

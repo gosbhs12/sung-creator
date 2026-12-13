@@ -27,7 +27,10 @@ const title = positionals.join(' ').trim();
 if (!title) fail('제목을 넣어 주세요. 예) pnpm new:guide "릴스 첫 3초 만드는 법" --slug reels-first-3s');
 
 const slug = values.slug ?? slugify(title);
-if (!slug) fail(`제목에 영문이 없어 주소(slug)를 만들 수 없습니다. --slug 로 지정하세요.\n  예) pnpm new:guide "${title}" --slug card-news-basics`);
+if (!slug)
+  fail(
+    `제목에 영문이 없어 주소(slug)를 만들 수 없습니다. --slug 로 지정하세요.\n  예) pnpm new:guide "${title}" --slug card-news-basics`,
+  );
 if (!SLUG_RE.test(slug)) fail(`slug "${slug}"는 영문 소문자·숫자·하이픈만 쓸 수 있습니다.`);
 
 const entries = readGuideEntries();
@@ -46,7 +49,8 @@ const lastScheduled = entries
   .sort()
   .at(-1);
 const date = values.date ?? (lastScheduled && lastScheduled >= today ? nextDay(lastScheduled) : today);
-if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) fail(`--date "${date}"는 YYYY-MM-DD 형식이어야 합니다.`);
+if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
+  fail(`--date "${date}"는 YYYY-MM-DD 형식이어야 합니다.`);
 
 const file = join(GUIDES_DIR, `${date}-${slug}.mdx`);
 if (existsSync(file)) fail(`${file}이 이미 있습니다.`);

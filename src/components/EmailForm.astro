@@ -25,7 +25,9 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   data-consent-version={CONSENT_VERSION}
   novalidate
 >
-  <label class="ef__label" for={`${uid}-email`}>이메일 주소</label>
+  <label class="ef__label" for={`${uid}-email`}>
+    이메일 주소
+  </label>
   <div class="ef__row">
     <input
       id={`${uid}-email`}
@@ -42,34 +44,57 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
 
   <!-- honeypot: humans never see or fill this -->
   <div hidden aria-hidden="true">
-    <label>웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    <label>
+      웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </label>
   </div>
 
   <fieldset class="ef__consent">
     <legend class="sr-only">동의 항목</legend>
-    <label class="ef__check">
-      <input type="checkbox" name="privacyConsent" required />
-      <span>
-        <b><em>(필수)</em> 개인정보 수집·이용 동의</b>
-        <small>
+    <div class="ef__check">
+      <input
+        id={`${uid}-privacy`}
+        type="checkbox"
+        name="privacyConsent"
+        required
+        aria-describedby={`${uid}-privacy-desc`}
+      />
+      <div>
+        <label for={`${uid}-privacy`}>
+          <b>
+            <em>(필수)</em> 개인정보 수집·이용 동의
+          </b>
+        </label>
+        <small id={`${uid}-privacy-desc`}>
           이메일 주소를 가이드 열람 제공과 새 가이드 안내에 쓰고, 구독을 해지하거나 삭제를 요청할 때까지 보관합니다.
           <a href={withBase('/privacy/')}>개인정보 처리방침</a>
         </small>
-      </span>
-    </label>
-    <label class="ef__check">
-      <input type="checkbox" name="marketingConsent" />
-      <span>
-        <b>(선택) 광고성 정보 수신 동의</b>
-        <small>감도 AI의 할인·이벤트 소식을 이메일로 받습니다. 언제든 거부할 수 있어요.</small>
-      </span>
-    </label>
+      </div>
+    </div>
+    <div class="ef__check">
+      <input
+        id={`${uid}-marketing`}
+        type="checkbox"
+        name="marketingConsent"
+        aria-describedby={`${uid}-marketing-desc`}
+      />
+      <div>
+        <label for={`${uid}-marketing`}>
+          <b>(선택) 광고성 정보 수신 동의</b>
+        </label>
+        <small id={`${uid}-marketing-desc`}>
+          감도 AI의 할인·이벤트 소식을 이메일로 받습니다. 언제든 거부할 수 있어요.
+        </small>
+      </div>
+    </div>
   </fieldset>
 
   <!-- Cloudflare Turnstile renders here (lazy; only when PUBLIC_TURNSTILE_SITE_KEY is set) -->
   <div class="ef__turnstile" data-turnstile hidden></div>
 
-  <button class="btn btn--red ef__submit" type="submit">{submitLabel}</button>
+  <button class="btn btn--red ef__submit" type="submit">
+    {submitLabel}
+  </button>
 
   <p class="ef__msg" id={`${uid}-msg`} role="status" aria-live="polite"></p>
 </form>
@@ -129,6 +154,8 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
     grid-template-columns: 22px 1fr;
     gap: 10px;
     padding: 12px 0;
+  }
+  .ef__check label {
     cursor: pointer;
   }
   .ef__check + .ef__check {

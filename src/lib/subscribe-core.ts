@@ -26,8 +26,7 @@ export type Payload = {
 };
 
 export type CheckResult =
-  | { ok: true }
-  | { ok: false; field: 'email' | 'privacyConsent' | 'honeypot' | 'turnstile'; message: string };
+  { ok: true } | { ok: false; field: 'email' | 'privacyConsent' | 'honeypot' | 'turnstile'; message: string };
 
 // local@domain.tld — no spaces, one @, no empty labels, TLD ≥ 2 letters.
 const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
@@ -41,7 +40,8 @@ export function checkForm(input: FormInput, opts: { requireTurnstile?: boolean }
   if (input.honeypot) return { ok: false, field: 'honeypot', message: '' };
   if (!isValidEmail(input.email)) return { ok: false, field: 'email', message: errorMessage('invalid_email') };
   if (!input.privacyConsent) return { ok: false, field: 'privacyConsent', message: errorMessage('consent_required') };
-  if (opts.requireTurnstile && !input.turnstileToken) return { ok: false, field: 'turnstile', message: errorMessage('turnstile_missing') };
+  if (opts.requireTurnstile && !input.turnstileToken)
+    return { ok: false, field: 'turnstile', message: errorMessage('turnstile_missing') };
   return { ok: true };
 }
 

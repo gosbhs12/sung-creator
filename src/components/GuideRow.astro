@@ -9,7 +9,9 @@ interface Props {
 }
 const { guide, index } = Astro.props;
 const { title, summary, tools, topics } = guide.data;
-const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map((t) => TOPICS[t])].join(' ').toLowerCase();
+const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map((t) => TOPICS[t])]
+  .join(' ')
+  .toLowerCase();
 ---
 
 <a
@@ -27,9 +29,13 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
     </span>
     <span class="row__title">{title}</span>
     <span class="row__desc">{summary}</span>
-    <span class="row__meta">읽는 데 {guide.minutes}분{guide.sectionCount > 0 && ` · STEP ${guide.sectionCount}개`} · PDF</span>
+    <span class="row__meta">
+      읽는 데 {guide.minutes}분{guide.sectionCount > 0 && ` · STEP ${guide.sectionCount}개`} · PDF
+    </span>
   </span>
-  <span class="row__arrow" aria-hidden="true"><Icon name="arrow-right" size={20} /></span>
+  <span class="row__arrow" aria-hidden="true">
+    <Icon name="arrow-right" size={20} />
+  </span>
 </a>
 
 <style>

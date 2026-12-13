@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
 import { rehypeGuideSections } from './src/lib/rehype-guide-sections.ts';
 
 /**
@@ -10,17 +11,20 @@ import { rehypeGuideSections } from './src/lib/rehype-guide-sections.ts';
  */
 const site = process.env.PUBLIC_SITE_URL || 'http://localhost:4321';
 const base = process.env.PUBLIC_BASE_PATH || '/';
+const outDir = process.env.OUT_DIR || './dist';
 
 export default defineConfig({
   site,
   base,
   output: 'static',
+  outDir,
   trailingSlash: 'always',
   build: { format: 'directory' },
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/404') })],
   markdown: {
     syntaxHighlight: false,
-    rehypePlugins: [rehypeGuideSections],
+    // remark/rehype pipeline (Astro 7 default is Sätteri); MDX inherits it.
+    processor: unified({ rehypePlugins: [rehypeGuideSections] }),
   },
   fonts: [
     {

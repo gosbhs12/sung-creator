@@ -35,8 +35,9 @@
   --color-scrim: color-mix(in srgb, var(--color-inverse) 42%, transparent);
 
   /* ---- typography ---- */
-  --font-body: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
-    'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-body:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Noto Sans KR', sans-serif;
   --font-display: var(--font-paperlogy), var(--font-body);
   --font-pen: var(--font-nanum-pen), var(--font-body);
 

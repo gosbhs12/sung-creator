@@ -17,7 +17,10 @@ const withOg = process.argv.includes('--og');
 const c = parseTokens(readFileSync('src/styles/tokens.css', 'utf8'));
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const inline = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const inline = (s: string) =>
+  esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
 
 /** Minimal markdown → HTML for sample PDFs (headings, lists, tables, code, paragraphs). */
 function mdToHtml(md: string): string {
@@ -35,7 +38,10 @@ function mdToHtml(md: string): string {
       const rows: string[] = [];
       for (; i < lines.length && lines[i].startsWith('|'); i++) {
         if (/^\|[-\s|]+\|$/.test(lines[i])) continue;
-        const cells = lines[i].split('|').slice(1, -1).map((x) => `<td>${inline(x.trim())}</td>`);
+        const cells = lines[i]
+          .split('|')
+          .slice(1, -1)
+          .map((x) => `<td>${inline(x.trim())}</td>`);
         rows.push(`<tr>${cells.join('')}</tr>`);
       }
       i--;
@@ -43,7 +49,8 @@ function mdToHtml(md: string): string {
     } else if (/^(-|\d+\.) /.test(l)) {
       const ordered = /^\d+\./.test(l);
       const items: string[] = [];
-      for (; i < lines.length && /^(-|\d+\.) /.test(lines[i]); i++) items.push(`<li>${inline(lines[i].replace(/^(-|\d+\.) /, ''))}</li>`);
+      for (; i < lines.length && /^(-|\d+\.) /.test(lines[i]); i++)
+        items.push(`<li>${inline(lines[i].replace(/^(-|\d+\.) /, ''))}</li>`);
       i--;
       out.push(ordered ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`);
     } else if (l.trim()) out.push(`<p>${inline(l)}</p>`);

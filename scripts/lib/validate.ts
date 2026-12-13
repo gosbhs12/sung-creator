@@ -59,13 +59,17 @@ export async function validateGuides(
 
     const pubDate = g.publishDate.toISOString().slice(0, 10);
     if (pubDate !== fileDate) {
-      warnings.push(`${where}: 파일 이름 날짜(${fileDate})와 publishDate(${pubDate})가 다릅니다. 공개는 publishDate 기준입니다.`);
+      warnings.push(
+        `${where}: 파일 이름 날짜(${fileDate})와 publishDate(${pubDate})가 다릅니다. 공개는 publishDate 기준입니다.`,
+      );
     }
     if (!g.draft) dates.set(pubDate, [...(dates.get(pubDate) ?? []), where]);
 
     const pdfName = basename(g.pdf.file, '.pdf');
     if (pdfName !== slug) {
-      errors.push(`${where}: pdf.file(${g.pdf.file})의 이름이 slug "${slug}"와 다릅니다. /pdfs/${slug}.pdf 로 맞추세요.`);
+      errors.push(
+        `${where}: pdf.file(${g.pdf.file})의 이름이 slug "${slug}"와 다릅니다. /pdfs/${slug}.pdf 로 맞추세요.`,
+      );
       continue;
     }
 
@@ -81,16 +85,24 @@ export async function validateGuides(
     }
     const actualKB = Math.round(bytes / 1024);
     const pages = await pdfPageCount(pdfPath);
-    if (pages === undefined) warnings.push(`${where}: PDF 페이지 수를 읽지 못했습니다(손상되었거나 암호화된 파일일 수 있음).`);
+    if (pages === undefined)
+      warnings.push(`${where}: PDF 페이지 수를 읽지 못했습니다(손상되었거나 암호화된 파일일 수 있음).`);
     const sizeOff = Math.abs(g.pdf.sizeKB - actualKB) > 1;
     const pagesOff = pages !== undefined && g.pdf.pages !== pages;
-    if (sizeOff) errors.push(`${where}: pdf.sizeKB(${g.pdf.sizeKB})가 실제 용량(${actualKB})과 다릅니다. \`pnpm validate\`로 자동 기록하세요.`);
-    else if (pagesOff) warnings.push(`${where}: pdf.pages(${g.pdf.pages ?? '없음'})가 실제(${pages})와 다릅니다. \`pnpm validate\`로 자동 기록됩니다.`);
+    if (sizeOff)
+      errors.push(
+        `${where}: pdf.sizeKB(${g.pdf.sizeKB})가 실제 용량(${actualKB})과 다릅니다. \`pnpm validate\`로 자동 기록하세요.`,
+      );
+    else if (pagesOff)
+      warnings.push(
+        `${where}: pdf.pages(${g.pdf.pages ?? '없음'})가 실제(${pages})와 다릅니다. \`pnpm validate\`로 자동 기록됩니다.`,
+      );
     if (sizeOff || pagesOff) fixes.push({ file: e.file, sizeKB: actualKB, pages });
   }
 
   for (const [date, files] of dates) {
-    if (files.length > 1) warnings.push(`같은 날(${date})에 공개되는 가이드가 ${files.length}개입니다: ${files.join(', ')}`);
+    if (files.length > 1)
+      warnings.push(`같은 날(${date})에 공개되는 가이드가 ${files.length}개입니다: ${files.join(', ')}`);
   }
 
   return { errors, warnings, fixes };

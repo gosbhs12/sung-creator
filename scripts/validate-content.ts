@@ -35,4 +35,6 @@ if (result.errors.length) {
   console.error(`\n가이드 ${entries.length}개 중 오류 ${result.errors.length}건. 위 메시지를 고친 뒤 다시 실행하세요.`);
   process.exit(1);
 }
-console.log(`✔ 가이드 ${entries.length}개 검증 통과${result.warnings.length ? ` (경고 ${result.warnings.length}건)` : ''}`);
+console.log(
+  `✔ 가이드 ${entries.length}개 검증 통과${result.warnings.length ? ` (경고 ${result.warnings.length}건)` : ''}`,
+);

@@ -61,42 +61,72 @@ test('valid input has no errors or warnings', async () => {
 });
 test('missing PDF is an error', async () => {
   const r = await run([entry('2026-12-15-gamma')]);
-  assert.ok(r.errors.some((e) => e.includes('PDF 파일이 없습니다')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('PDF 파일이 없습니다')),
+    r.errors.join('\n'),
+  );
 });
 test('pdf.file name must match slug', async () => {
   const r = await run([entry('2026-12-15-alpha', { pdf: { file: '/pdfs/beta.pdf', sizeKB: pdfKB } })]);
-  assert.ok(r.errors.some((e) => e.includes('slug')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('slug')),
+    r.errors.join('\n'),
+  );
 });
 test('PDF over the size limit is an error', async () => {
   const r = await run([entry('2026-12-15-big')], 0.0001);
-  assert.ok(r.errors.some((e) => e.includes('MB')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('MB')),
+    r.errors.join('\n'),
+  );
 });
 test('sizeKB mismatch is an error and reported as fixable', async () => {
   const r = await run([entry('2026-12-15-alpha', { pdf: { file: '/pdfs/alpha.pdf', sizeKB: pdfKB + 50 } })]);
-  assert.ok(r.errors.some((e) => e.includes('sizeKB')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('sizeKB')),
+    r.errors.join('\n'),
+  );
   assert.equal(r.fixes[0]?.sizeKB, pdfKB);
   assert.equal(r.fixes[0]?.pages, 2);
 });
 test('duplicate slug is an error', async () => {
   const r = await run([entry('2026-12-15-alpha'), entry('2026-12-16-alpha')]);
-  assert.ok(r.errors.some((e) => e.includes('중복')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('중복')),
+    r.errors.join('\n'),
+  );
 });
 test('two guides on the same date is a warning only', async () => {
   const r = await run([entry('2026-12-15-alpha'), entry('2026-12-15-beta')]);
   assert.deepEqual(r.errors, []);
-  assert.ok(r.warnings.some((w) => w.includes('같은 날')), r.warnings.join('\n'));
+  assert.ok(
+    r.warnings.some((w) => w.includes('같은 날')),
+    r.warnings.join('\n'),
+  );
 });
 test('schema violations are errors (summary over 160 chars, unknown topic)', async () => {
   const r = await run([entry('2026-12-15-alpha', { summary: '가'.repeat(161), topics: ['nope'] })]);
-  assert.ok(r.errors.some((e) => e.includes('summary')), r.errors.join('\n'));
-  assert.ok(r.errors.some((e) => e.includes('topics')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('summary')),
+    r.errors.join('\n'),
+  );
+  assert.ok(
+    r.errors.some((e) => e.includes('topics')),
+    r.errors.join('\n'),
+  );
 });
 test('file name must be YYYY-MM-DD-slug', async () => {
   const r = await run([entry('alpha')]);
-  assert.ok(r.errors.some((e) => e.includes('YYYY-MM-DD')), r.errors.join('\n'));
+  assert.ok(
+    r.errors.some((e) => e.includes('YYYY-MM-DD')),
+    r.errors.join('\n'),
+  );
 });
 test('file date differing from publishDate is a warning', async () => {
   const r = await run([entry('2026-12-15-alpha', { publishDate: '2026-12-20' })]);
   assert.deepEqual(r.errors, []);
-  assert.ok(r.warnings.some((w) => w.includes('publishDate')), r.warnings.join('\n'));
+  assert.ok(
+    r.warnings.some((w) => w.includes('publishDate')),
+    r.warnings.join('\n'),
+  );
 });
