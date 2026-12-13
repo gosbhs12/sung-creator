@@ -63,7 +63,7 @@ async function mountTurnstile(form: HTMLFormElement) {
     widgets.set(form, id);
   } catch {
     widgets.delete(form);
-    setMessage(form, 'error', '보안 확인을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.');
+    setMessage(form, 'error', 'The security check could not load. Please refresh the page and try again.');
   }
 }
 
@@ -114,7 +114,7 @@ async function onSubmit(e: SubmitEvent) {
   }
 
   submit?.setAttribute('aria-disabled', 'true');
-  setMessage(form, '', '확인하는 중…');
+  setMessage(form, '', 'Checking…');
   const payload = buildPayload(input, {
     source: form.dataset.source ?? 'unknown',
     slug: form.dataset.slug,
@@ -134,7 +134,7 @@ async function onSubmit(e: SubmitEvent) {
     console.warn('[subscribe] PUBLIC_SUBSCRIBE_ENDPOINT is not set; email was not stored (dev mode).');
 
   form.reset();
-  setMessage(form, 'ok', '등록됐어요! 이제 모든 가이드와 PDF가 열렸습니다.');
+  setMessage(form, 'ok', "You're in! Every guide and PDF is now unlocked.");
   markUnlocked();
 }
 

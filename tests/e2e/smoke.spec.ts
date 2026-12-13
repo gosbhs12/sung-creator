@@ -82,7 +82,7 @@ test('RSS, robots and canonical/OG use absolute URLs with the base path', async 
 test('unknown path shows the 404 page', async ({ page }) => {
   const res = await page.goto('does-not-exist/');
   expect(res?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('없어요');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('This page');
 });
 
 test('guide list filters by tool/topic and search, with an empty state', async ({ page }) => {
@@ -90,12 +90,15 @@ test('guide list filters by tool/topic and search, with an empty state', async (
   const rows = page.locator('[data-guide]:visible');
   await expect(rows).toHaveCount(PUBLISHED.length);
 
-  await page.getByRole('group', { name: '주제 필터' }).getByRole('button', { name: /숏폼/ }).click();
+  await page
+    .getByRole('group', { name: 'Filter by topics' })
+    .getByRole('button', { name: /Short-form video/ })
+    .click();
   await expect(rows).toHaveCount(1);
   await expect(page.locator('[data-lib-count]')).toHaveText('1');
 
-  await page.getByRole('group', { name: '주제 필터' }).getByRole('button', { name: '전체' }).click();
-  await page.getByPlaceholder(/찾는 주제를 입력하세요/).fill('존재하지않는검색어');
+  await page.getByRole('group', { name: 'Filter by topics' }).getByRole('button', { name: 'All' }).click();
+  await page.getByPlaceholder(/Search a topic/).fill('zzz-no-such-guide');
   await expect(rows).toHaveCount(0);
   await expect(page.locator('[data-lib-empty]')).toBeVisible();
 });
@@ -103,7 +106,14 @@ test('guide list filters by tool/topic and search, with an empty state', async (
 test('keyboard: skip link moves focus to main content', async ({ page }) => {
   await page.goto('');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('main#main')).toBeFocused();
+});
+
+test('site is English: html lang, og:locale, dates', async ({ page }) => {
+  await page.goto('guides/card-news-hook-titles/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+  await expect(page.locator('time')).toHaveText('Published Dec 12, 2026');
 });

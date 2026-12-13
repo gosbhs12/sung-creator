@@ -11,7 +11,9 @@ interface Props {
 }
 const { title, slug, pdf } = Astro.props;
 const href = withBase(pdf.file);
-const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages}쪽` : null].filter(Boolean).join(' · ');
+const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages} ${pdf.pages === 1 ? 'page' : 'pages'}` : null]
+  .filter(Boolean)
+  .join(' · ');
 ---
 
 <div class="dl">
@@ -22,23 +24,23 @@ const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages}쪽` : null].
         <Icon name="file" size={22} />
       </span>
       <span>
-        <b class="display">인쇄용 PDF</b>
+        <b class="display">Printable PDF</b>
         <small>{meta}</small>
       </span>
     </div>
     <div class="dl__actions">
       <a class="btn btn--red" href={href} download={pdfDownloadName(title, slug)} data-pdf-link>
-        <Icon name="download" size={18} /> PDF 내려받기
+        <Icon name="download" size={18} /> Download PDF
       </a>
       <a class="btn btn--line" href={href} target="_blank" rel="noopener" data-pdf-link>
-        <Icon name="eye" size={18} /> 새 탭에서 보기<span class="sr-only">(새 창에서 열림)</span>
+        <Icon name="eye" size={18} /> Open in new tab<span class="sr-only">(opens in a new window)</span>
       </a>
     </div>
   </div>
   <!-- shown while locked -->
   <a class="dl__locked" href="#gate">
     <Icon name="lock" size={18} />
-    <span>이메일을 등록하면 인쇄용 PDF({meta})를 받을 수 있어요</span>
+    <span>Enter your email to get the printable PDF ({meta})</span>
   </a>
 </div>
 

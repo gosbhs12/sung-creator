@@ -10,10 +10,10 @@ import { SITE } from '../site.config';
 const guides = await getPublishedGuides();
 const latest = guides.slice(0, 6);
 const stats = [
-  { num: String(guides.length), unit: '편', label: '지금 열람할 수 있는 가이드' },
-  { num: '1', unit: '편', label: '매일 아침 새로 공개' },
-  { num: '100', unit: '%', label: '무료 · PDF까지 그대로' },
-  { num: '0', unit: '원', label: '이메일만 남기면 전부 열람' },
+  { num: String(guides.length), unit: '', label: 'guides you can read now' },
+  { num: '1', unit: '/day', label: 'new guide every morning' },
+  { num: '100', unit: '%', label: 'free, PDFs included' },
+  { num: '$0', unit: '', label: 'all it takes is your email' },
 ];
 ---
 
@@ -33,28 +33,28 @@ const stats = [
       <div class="hero__copy">
         <span class="eyebrow">Gamdo Guides</span>
         <h1 class="h1">
-          SNS 운영,
+          Social media,
           <br />
-          오늘은 <span class="u">하나만</span>
+          one <span class="u">guide</span>
           <br />
-          덜어 드릴게요.
+          at a time.
         </h1>
         <p class="hero__sub">
-          카드뉴스·숏폼·예약 발행까지 <b>감도 팀이 매일 쓰는 방법</b>을 하루 한 편씩 정리합니다.{' '}
-          <span class="u-line">그대로 따라 하면</span> 오늘 올릴 콘텐츠가 나와요.
+          Carousels, short-form video and scheduled posts — <b>the methods the Gamdo team uses every day</b>, written up
+          one guide a day. <span class="u-line">Follow along</span> and today’s post is ready.
         </p>
         <div class="hero__ctas">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            가이드 둘러보기
+            Browse guides
           </a>
           <a class="btn btn--line" href={withBase('/#subscribe')}>
-            새 가이드 받아보기
+            Get new guides
           </a>
         </div>
         <a class="pill" href={SITE.productUrl} rel="noopener">
           <Icon name="spark" size={16} />
           <span>
-            주제 한 줄이면 카드뉴스가 완성되는 <b>{SITE.brand}</b>
+            One topic in, a finished carousel out — <b>{SITE.brand}</b>
           </span>
           <Icon name="arrow-up-right" size={16} />
         </a>
@@ -65,7 +65,7 @@ const stats = [
     </div>
   </section>
 
-  <section class="stats" aria-label="가이드 한눈에 보기">
+  <section class="stats" aria-label="Gamdo Guides at a glance">
     <div class="wrap stats__grid">
       {stats.map((s) => (
         <div class="stat">
@@ -83,38 +83,38 @@ const stats = [
     <div class="wrap flood__grid">
       <div class="flood__copy">
         <div class="kickers">
-          <span class="kicker">매일 새 가이드</span>
-          <span class="badge">무료</span>
+          <span class="kicker">New guide daily</span>
+          <span class="badge">Free</span>
         </div>
         <h2 class="h2" id="subscribe-title">
-          새 가이드를
+          Get new guides
           <br />
-          가장 먼저 받아보세요
+          before anyone else
         </h2>
         <p class="flood__body">
-          매일 한 편씩 공개되는 가이드를 이메일로 알려 드려요. 한 번 등록하면 <b>지금까지 나온 모든 가이드와 PDF</b>가
-          바로 열립니다.
+          We email you each guide as it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
+          right away.
         </p>
         <ul class="flood__list" role="list">
           <li>
             <Icon name="check" size={18} />
-            복사해서 바로 쓰는 프롬프트와 템플릿
+            Prompts and templates you can copy as-is
           </li>
           <li>
             <Icon name="check" size={18} />
-            인쇄해 두고 보는 PDF 체크리스트
+            Printable PDF checklists
           </li>
           <li>
             <Icon name="check" size={18} />
-            광고 없이, 언제든 한 번에 해지
+            No spam, one-click unsubscribe
           </li>
         </ul>
-        <span class="pen-note">스팸은 절대 안 보내요!</span>
+        <span class="pen-note">no spam, ever — promise!</span>
       </div>
       <div class="flood__card rv">
-        <p class="flood__card-title display">감도 가이드 구독</p>
-        <p class="flood__card-why">등록하는 순간 모든 가이드와 PDF가 열려요.</p>
-        <EmailForm variant="signup" source="home" submitLabel="무료로 구독하기" />
+        <p class="flood__card-title display">Subscribe to Gamdo Guides</p>
+        <p class="flood__card-why">Every guide and PDF unlocks the moment you sign up.</p>
+        <EmailForm variant="signup" source="home" submitLabel="Subscribe free" />
       </div>
     </div>
   </section>
@@ -123,9 +123,9 @@ const stats = [
     <div class="wrap">
       <div class="eg-head">
         <h2 class="h2" id="latest-title">
-          최신 가이드
+          Latest guides
         </h2>
-        <p>매일 한 편, 복사해서 바로 쓰는 SNS 운영 자료입니다.</p>
+        <p>One a day — social media playbooks you can copy straight into your week.</p>
       </div>
       {latest.length > 0 ? (
         <div class="eg-grid rv">
@@ -134,20 +134,20 @@ const stats = [
               <span class="eg-card__title">{g.data.title}</span>
               <span class="eg-card__desc">{g.data.summary}</span>
               <span class="eg-card__link">
-                읽어 보기 <Icon name="arrow-right" size={14} />
+                Read guide <Icon name="arrow-right" size={14} />
               </span>
             </a>
           ))}
         </div>
       ) : (
         <p class="empty" data-empty>
-          첫 가이드를 준비하고 있어요. 구독해 두시면 공개되는 날 바로 알려 드릴게요.
+          The first guide is on its way. Subscribe and we’ll tell you the day it’s out.
         </p>
       )}
       {guides.length > 0 && (
         <div class="eg-all">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            모든 가이드 보기 <Icon name="arrow-right" size={16} />
+            All guides <Icon name="arrow-right" size={16} />
           </a>
         </div>
       )}

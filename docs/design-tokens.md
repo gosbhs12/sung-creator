@@ -58,4 +58,4 @@ lazyowen 측정값을 그대로 옮겼다(`docs/reference-audit.md` §3). 840px 
 | `--text-h4` | 30 | 23 |
 | `--text-h5` | 23 | 17.5 |
 
-폰트: 제목 **Paperlogy 900/700**(OFL, 눈누 CDN에서 받아 `src/assets/fonts/`에 자체 호스팅), 본문 **Pretendard**(gamdo.my 본문 폰트, OFL, npm `pretendard` dynamic subset), 손글씨 **Nanum Pen Script**(OFL, `@fontsource`). lazyowen 폰트 파일은 쓰지 않는다.
+폰트: 제목 **Paperlogy 900/700**(OFL, 눈누 CDN에서 받아 `src/assets/fonts/`에 자체 호스팅), 본문 **Pretendard**(gamdo.my 본문 폰트, OFL, npm `pretendard` dynamic subset), 손글씨 **Caveat**(OFL, fontsource — 영어 사이트로 바꾸며 Nanum Pen Script에서 교체). lazyowen 폰트 파일은 쓰지 않는다.

@@ -43,10 +43,10 @@ test('drafts are never published', () => {
 });
 
 // ---- pdf ----
-test('pdfDownloadName keeps Korean, strips filesystem-unsafe characters', () => {
-  assert.equal(pdfDownloadName('온보딩 체크리스트', 'onboarding'), '감도가이드_온보딩-체크리스트.pdf');
-  assert.equal(pdfDownloadName('A/B: 테스트?', 'ab'), '감도가이드_AB-테스트.pdf');
-  assert.equal(pdfDownloadName('???', 'x'), '감도가이드_x.pdf');
+test('pdfDownloadName strips filesystem-unsafe characters and keeps it readable', () => {
+  assert.equal(pdfDownloadName('Onboarding checklist', 'onboarding'), 'Gamdo-Guides_Onboarding-checklist.pdf');
+  assert.equal(pdfDownloadName('A/B: Test?', 'ab'), 'Gamdo-Guides_AB-Test.pdf');
+  assert.equal(pdfDownloadName('???', 'x'), 'Gamdo-Guides_x.pdf');
 });
 test('formatFileSize', () => {
   assert.equal(formatFileSize(812), '812 KB');
@@ -60,7 +60,8 @@ test('guideSlug strips the date prefix and extension', () => {
   assert.equal(guideSlug('2026-12-15-my-slug.mdx'), 'my-slug');
   assert.equal(guideSlug('no-date'), 'no-date');
 });
-test('readingMinutes: ~500 Korean chars per minute, min 1', () => {
+test('readingMinutes: ~220 English words per minute, min 1', () => {
   assert.equal(readingMinutes(''), 1);
-  assert.equal(readingMinutes('가'.repeat(1500)), 3);
+  assert.equal(readingMinutes('word '.repeat(660)), 3);
+  assert.equal(readingMinutes('word '.repeat(100)), 1);
 });

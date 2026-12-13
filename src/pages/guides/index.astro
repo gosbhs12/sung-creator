@@ -8,45 +8,45 @@ import { SITE } from '../../site.config';
 const guides = await getPublishedGuides();
 const facets = facetCounts(guides);
 const groups = [
-  { key: 'tools', label: '도구', items: facets.tools },
-  { key: 'topics', label: '주제', items: facets.topics },
+  { key: 'tools', label: 'Tools', items: facets.tools },
+  { key: 'topics', label: 'Topics', items: facets.topics },
 ] as const;
 ---
 
 <BaseLayout
-  title="무료 가이드"
-  description={`${SITE.name} 전체 목록. 카드뉴스·숏폼·예약 발행을 바로 따라 하는 무료 가이드와 PDF.`}
+  title="Free guides"
+  description={`All ${SITE.name}: free, step-by-step guides and PDFs for carousels, short-form video and scheduled posting.`}
 >
   <section class="lib-hero">
     <div class="wrap">
       <span class="kicker">Free Guides</span>
       <h1 class="h1">
-        오늘 올릴 콘텐츠, <span class="u-box">여기서 시작</span>
+        Today’s post <span class="u-box">starts here</span>
       </h1>
       <p class="lib-hero__body">
-        카드뉴스·숏폼·예약 발행까지 감도 팀이 실제로 쓰는 방법만 모았어요.
+        Carousels, short-form video and scheduling — only the methods the Gamdo team actually uses.
         <br />
-        이메일만 남기면 PDF까지 모두 받을 수 있어요.
+        Leave your email and every guide and PDF is yours.
       </p>
-      <span class="pen-note">매일 아침 한 편씩 늘어나요</span>
+      <span class="pen-note">one new guide every morning</span>
     </div>
   </section>
 
   <div class="lib-bar">
     <div class="wrap">
       <label class="lib-search">
-        <span class="sr-only">가이드 검색</span>
+        <span class="sr-only">Search guides</span>
         <Icon name="search" size={18} class="lib-search__icon" />
-        <input type="search" placeholder="찾는 주제를 입력하세요 (예: 릴스, 캡션)" data-lib-search autocomplete="off" />
+        <input type="search" placeholder="Search a topic (e.g. reels, captions)" data-lib-search autocomplete="off" />
       </label>
       {groups.map((g) => (
-        <div class="lib-group" role="group" aria-label={`${g.label} 필터`} data-lib-group={g.key}>
+        <div class="lib-group" role="group" aria-label={`Filter by ${g.label.toLowerCase()}`} data-lib-group={g.key}>
           <span class="lib-group__label" aria-hidden="true">
             {g.label}
           </span>
           <div class="lib-chips">
             <button class="chip" type="button" aria-pressed="true" data-value="">
-              전체
+              All
             </button>
             {g.items.map((f) => (
               <button class="chip" type="button" aria-pressed="false" data-value={f.key}>
@@ -60,10 +60,10 @@ const groups = [
     </div>
   </div>
 
-  <section class="section guides-list" aria-label="가이드 목록">
+  <section class="section guides-list" aria-label="Guide list">
     <div class="wrap">
       <p class="lib-count" aria-live="polite">
-        <b data-lib-count>{guides.length}</b>편
+        <b data-lib-count>{guides.length}</b> guides
       </p>
       <div class="guide-list" data-lib-list>
         {guides.map((g, i) => (
@@ -72,8 +72,8 @@ const groups = [
       </div>
       <p class="lib-empty" data-lib-empty hidden={guides.length > 0}>
         {guides.length === 0
-          ? '첫 가이드를 준비하고 있어요. 곧 공개됩니다.'
-          : '조건에 맞는 가이드가 없어요. 필터를 바꾸거나 검색어를 지워 보세요.'}
+          ? 'The first guide is on its way. Check back soon.'
+          : 'No guides match. Try another filter or clear the search.'}
       </p>
     </div>
   </section>

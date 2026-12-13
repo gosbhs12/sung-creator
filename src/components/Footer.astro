@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
   <div class="wrap">
     <div class="foot__row">
       <Logo inverse />
-      <nav class="foot__links" aria-label="바닥글 메뉴">
+      <nav class="foot__links" aria-label="Footer">
         {NAV.map((l) => (
           <a href={withBase(l.href)} class:list={{ strong: l.href === '/privacy/' }}>
             {l.label}
@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
       <span>
         © {year} {SITE.brand} · {SITE.name}
       </span>
-      <span>가이드와 PDF는 개인 학습 용도로 자유롭게 쓰실 수 있어요.</span>
+      <span>Guides and PDFs are free to use for your own learning.</span>
     </div>
   </div>
 </footer>

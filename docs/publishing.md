@@ -2,6 +2,8 @@
 
 가이드 1개 + PDF 1개를 올리는 순서. 처음 한 번만 준비하고, 이후 매일 5분이면 된다.
 
+> 사이트는 영어다. 제목·요약·본문·PDF를 영어로 쓴다. 영어 제목이면 `--slug` 없이도 주소가 자동으로 만들어진다.
+
 ## 처음 한 번만
 
 1. 컴퓨터에 Node.js 24와 pnpm을 설치한다.
@@ -37,7 +39,7 @@ PDF 파일 이름을 slug와 똑같이 바꿔서 `public/pdfs/` 폴더에 넣는
 | `summary` | 목록 카드와 검색 결과에 보이는 요약. 160자 이내 |
 | `inside` | 상세 페이지 맨 위 "이 가이드로 할 수 있는 것" 한 문장 |
 | `tools` | `gamdo`, `instagram`, `tiktok`, `chatgpt`, `claude`, `canva` 중에서 |
-| `topics` | `card-news`, `short-form`, `scheduling`, `planning`, `copywriting`, `growth` 중에서 |
+| `topics` | `card-news`(Carousels), `short-form`, `scheduling`, `planning`, `copywriting`, `growth` 중에서 |
 | `freeSections` | 이메일 없이 보이는 앞쪽 섹션 수. 보통 1(Quick Start만) |
 | `draft` | `true`로 두면 날짜가 와도 공개하지 않는다 |
 

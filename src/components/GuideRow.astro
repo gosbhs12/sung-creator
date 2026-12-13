@@ -30,7 +30,7 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
     <span class="row__title">{title}</span>
     <span class="row__desc">{summary}</span>
     <span class="row__meta">
-      약 {guide.minutes}분{guide.sectionCount > 0 && ` · ${guide.sectionCount}단계`} · PDF 포함
+      {guide.minutes} min read{guide.sectionCount > 0 && ` · ${guide.sectionCount} steps`} · PDF included
     </span>
   </span>
   <span class="row__arrow" aria-hidden="true">

@@ -7,6 +7,7 @@
 
 | 영역 | 레퍼런스 | Gamdo | 이유 |
 |---|---|---|---|
+| 언어 | 한국어 | 영어 | 사용자 요청(2026-12-14) |
 | 컬러 | 크림 `#fffae7` + 빨강 `#d02e2e` | 크림 `#faf5ea` + 진홍 `#b40023` | Gamdo 팔레트 (`docs/design-tokens.md`) |
 | 본문 폰트 | Paperlogy 400 | Pretendard | gamdo.my 본문 폰트. 제목은 둘 다 Paperlogy 900 |
 | 로고·브랜드 | 텍스트 로고 | 감 아이콘 + "감도 가이드." | Gamdo 자산 |

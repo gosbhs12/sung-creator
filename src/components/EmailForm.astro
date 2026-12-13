@@ -26,7 +26,7 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   novalidate
 >
   <label class="ef__label" for={`${uid}-email`}>
-    이메일 주소
+    Email address
   </label>
   <div class="ef__row">
     <input
@@ -45,12 +45,12 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
   <!-- honeypot: humans never see or fill this -->
   <div hidden aria-hidden="true">
     <label>
-      웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off" />
+      Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
     </label>
   </div>
 
   <fieldset class="ef__consent">
-    <legend class="sr-only">동의 항목</legend>
+    <legend class="sr-only">Consent</legend>
     <div class="ef__check">
       <input
         id={`${uid}-privacy`}
@@ -62,12 +62,12 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
       <div>
         <label for={`${uid}-privacy`}>
           <b>
-            <em>(필수)</em> 개인정보 수집·이용 동의
+            <em>(Required)</em> I agree to the collection and use of my email
           </b>
         </label>
         <small id={`${uid}-privacy-desc`}>
-          이메일 주소를 가이드 열람 제공과 새 가이드 안내에 쓰고, 구독을 해지하거나 삭제를 요청할 때까지 보관합니다.
-          <a href={withBase('/privacy/')}>개인정보 처리방침</a>
+          We use your email to unlock the guides and to tell you about new ones, and keep it until you unsubscribe or
+          ask us to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
         </small>
       </div>
     </div>
@@ -80,11 +80,9 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
       />
       <div>
         <label for={`${uid}-marketing`}>
-          <b>(선택) 광고성 정보 수신 동의</b>
+          <b>(Optional) Send me marketing emails</b>
         </label>
-        <small id={`${uid}-marketing-desc`}>
-          감도 AI의 할인·이벤트 소식을 이메일로 받습니다. 언제든 거부할 수 있어요.
-        </small>
+        <small id={`${uid}-marketing-desc`}>Offers and news about Gamdo AI. You can opt out at any time.</small>
       </div>
     </div>
   </fieldset>

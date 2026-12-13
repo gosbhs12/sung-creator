@@ -1,6 +1,6 @@
-export const PDF_NAME_PREFIX = '감도가이드';
+export const PDF_NAME_PREFIX = 'Gamdo-Guides';
 
-/** Human-readable download filename, e.g. '감도가이드_온보딩-체크리스트.pdf'. */
+/** Human-readable download filename, e.g. 'Gamdo-Guides_Onboarding-checklist.pdf'. */
 export function pdfDownloadName(title: string, slug: string): string {
   const cleaned = title
     .normalize('NFC')

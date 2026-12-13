@@ -3,79 +3,86 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, CONSENT_VERSION } from '../site.config';
 
 /**
- * DRAFT — needs legal review before launch. Business details are left as [확인 필요]
+ * DRAFT — needs legal review before launch. Business details are left as [TBD]
  * on purpose (docs/open-questions.md Q4). Do not invent them.
  */
-const TBD = '[확인 필요]';
+const TBD = '[TBD]';
 ---
 
-<BaseLayout title="개인정보 처리방침" description={`${SITE.name} 개인정보 처리방침`}>
+<BaseLayout title="Privacy Policy" description={`How ${SITE.name} collects and uses your email address.`}>
   <div class="wrap section">
     <article class="prose policy">
-      <h1 class="h2">개인정보 처리방침</h1>
+      <h1 class="h2">Privacy Policy</h1>
       <p class="policy__meta">
-        시행일 {CONSENT_VERSION} · 동의 문구 버전 {CONSENT_VERSION}
+        Effective {CONSENT_VERSION} · consent wording version {CONSENT_VERSION}
       </p>
 
       <p>
-        {SITE.brand}(이하 “회사”)는 {SITE.name} 이용자의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 처리합니다.
+        {SITE.brand} (“we”) runs {SITE.name}. This policy explains what we collect when you unlock a guide or subscribe,
+        and what we do with it.
       </p>
 
-      <h2>1. 수집하는 항목과 방법</h2>
+      <h2>1. What we collect</h2>
       <ul>
-        <li>필수: 이메일 주소</li>
-        <li>자동 기록: 동의 여부와 동의 일시, 동의 문구 버전, 신청한 페이지, 자동 가입 방지 확인 결과</li>
-        <li>방법: 가이드 열람 신청 및 구독 신청 양식</li>
+        <li>Required: your email address</li>
+        <li>
+          Recorded automatically: whether you agreed to each consent item and when, the consent wording version, the
+          page you signed up on, and the result of the automated bot check
+        </li>
+        <li>How: the guide unlock form and the subscribe form</li>
       </ul>
 
-      <h2>2. 이용 목적</h2>
+      <h2>2. Why we use it</h2>
       <ul>
-        <li>가이드 본문과 PDF 열람 제공</li>
-        <li>새 가이드 공개 안내 메일 발송</li>
-        <li>(선택 동의 시) 감도 AI의 할인·이벤트 등 광고성 정보 발송</li>
+        <li>To unlock the full guides and PDFs for you</li>
+        <li>To email you when a new guide is published</li>
+        <li>Only if you opted in: to send offers and news about Gamdo AI</li>
       </ul>
 
-      <h2>3. 보유 및 이용 기간</h2>
+      <h2>3. How long we keep it</h2>
       <p>
-        구독을 해지하거나 삭제를 요청할 때까지 보관하며, 요청 즉시 지체 없이 파기합니다. 관계 법령에 따라 보존이 필요한
-        경우 그 기간 동안 보관합니다.
+        Until you unsubscribe or ask us to delete it. We then delete it without delay, unless a law requires us to keep
+        it for longer.
       </p>
 
-      <h2>4. 처리 위탁 및 국외 이전</h2>
-      <p>원활한 서비스 제공을 위해 아래와 같이 처리를 위탁하며, 일부는 국외에서 처리됩니다.</p>
+      <h2>4. Service providers and international transfers</h2>
+      <p>We use the following providers to run the service. Some of them process data outside your country.</p>
       <ul>
         <li>
-          Cloudflare, Inc. — 신청 접수 서버(Workers), 데이터 저장(D1), 자동 가입 방지(Turnstile). 이전 국가: 미국 등
-          Cloudflare 데이터센터 소재국
+          Cloudflare, Inc. — signup server (Workers), data storage (D1), bot protection (Turnstile). Location: United
+          States and other countries with Cloudflare data centers
         </li>
-        <li>rerify ({TBD}) — 안내 메일 발송</li>
-        <li>이전 일시 및 방법: 신청 시점에 네트워크를 통해 전송</li>
-        <li>이전 항목: 1항의 수집 항목(Turnstile은 봇 판별을 위해 접속 정보를 처리할 수 있음)</li>
-        <li>이용 목적 및 보유 기간: 2항·3항과 같음</li>
+        <li>rerify ({TBD}) — sending emails</li>
+        <li>When and how: sent over the network at the moment you sign up</li>
+        <li>What: the items in section 1 (Turnstile may process connection data to tell humans from bots)</li>
+        <li>Purpose and retention: as in sections 2 and 3</li>
       </ul>
-      <p>국외 이전을 원하지 않으시면 신청하지 않으실 수 있으며, 이 경우 잠긴 가이드 본문과 PDF 열람이 제한됩니다.</p>
-
-      <h2>5. 정보주체의 권리</h2>
       <p>
-        언제든 개인정보 열람·정정·삭제·처리정지와 동의 철회를 요청할 수 있습니다. 아래 연락처로 요청하시면 지체 없이
-        처리합니다.
+        If you do not want your data transferred, you can choose not to sign up. The locked parts of the guides and the
+        PDFs will then stay unavailable.
       </p>
 
-      <h2>6. 광고성 정보 수신</h2>
+      <h2>5. Your rights</h2>
       <p>
-        광고성 정보는 별도로 동의한 경우에만 보내며, 메일 하단의 수신 거부 안내 또는 아래 연락처로 언제든 철회할 수
-        있습니다.
+        You can ask to access, correct or delete your data, to restrict its use, or to withdraw your consent at any
+        time. Contact us using the details below and we will act on it without delay.
       </p>
 
-      <h2>7. 개인정보 보호책임자</h2>
+      <h2>6. Marketing emails</h2>
+      <p>
+        We send marketing emails only if you opted in separately. Every such email has an unsubscribe link, and you can
+        also withdraw by contacting us.
+      </p>
+
+      <h2>7. Contact</h2>
       <ul>
-        <li>상호: {TBD}</li>
-        <li>책임자: {TBD}</li>
-        <li>연락처: {TBD}</li>
+        <li>Company: {TBD}</li>
+        <li>Privacy officer: {TBD}</li>
+        <li>Email: {TBD}</li>
       </ul>
 
-      <h2>8. 변경 고지</h2>
-      <p>이 방침이 바뀌면 시행 7일 전부터 이 페이지에 알립니다.</p>
+      <h2>8. Changes</h2>
+      <p>We will post any change to this policy on this page at least 7 days before it takes effect.</p>
     </article>
   </div>
 </BaseLayout>

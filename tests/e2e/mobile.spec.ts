@@ -8,14 +8,22 @@ for (const path of ['', 'guides/', 'guides/card-news-hook-titles/', 'privacy/', 
   });
 }
 
+test('header fits: menu button is on screen and does not overlap the brand', async ({ page }) => {
+  await page.goto('');
+  const toggle = await page.getByRole('button', { name: 'Open menu' }).boundingBox();
+  const brand = await page.locator('.nav .brand').boundingBox();
+  expect(toggle!.x + toggle!.width).toBeLessThanOrEqual(390);
+  expect(brand!.x + brand!.width).toBeLessThan(toggle!.x);
+});
+
 test('mobile menu opens, closes with Escape, and returns focus', async ({ page }) => {
   await page.goto('');
-  const toggle = page.getByRole('button', { name: '메뉴 열기' });
+  const toggle = page.getByRole('button', { name: 'Open menu' });
   await toggle.click();
-  await expect(page.getByRole('navigation', { name: '모바일 메뉴' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Mobile menu' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('navigation', { name: '모바일 메뉴' })).toBeHidden();
-  await expect(page.getByRole('button', { name: '메뉴 열기' })).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Mobile menu' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused();
 });
 
 test('guide TOC sits inside the summary box above the body on mobile', async ({ page }) => {

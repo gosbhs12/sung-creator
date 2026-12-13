@@ -60,7 +60,7 @@ function mdToHtml(md: string): string {
 
 const css = `
 @page { size: A4; margin: 18mm 16mm; }
-body { font-family: 'Apple SD Gothic Neo','Noto Sans KR',sans-serif; color:${c.text}; font-size:11pt; line-height:1.75; word-break:keep-all; }
+body { font-family: 'Helvetica Neue',Arial,sans-serif; color:${c.text}; font-size:11pt; line-height:1.75; word-break:keep-all; }
 .brand { color:${c.accent}; font-weight:800; letter-spacing:.12em; font-size:9pt; }
 h1 { font-size:24pt; line-height:1.25; margin:6pt 0 10pt; }
 .inside { background:${c['surface-muted']}; border-radius:8pt; padding:10pt 12pt; margin:0 0 14pt; }
@@ -84,9 +84,9 @@ for (const e of readGuideEntries()) {
   const d = e.data as { title: string; inside?: string; summary: string };
   await page.setContent(
     `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body>
-     <div class="brand">GAMDO GUIDES · 감도 가이드</div><h1>${esc(d.title)}</h1>
-     <div class="inside"><b>이 가이드로 할 수 있는 것</b><br>${esc(d.inside ?? d.summary)}</div>
-     ${mdToHtml(body)}<footer>감도 가이드 · gamdo.my</footer></body></html>`,
+     <div class="brand">GAMDO GUIDES</div><h1>${esc(d.title)}</h1>
+     <div class="inside"><b>What you’ll be able to do</b><br>${esc(d.inside ?? d.summary)}</div>
+     ${mdToHtml(body)}<footer>Gamdo Guides · gamdo.my</footer></body></html>`,
   );
   await page.pdf({ path: out, format: 'A4', printBackground: true });
   console.log(`✔ ${out}`);
@@ -97,7 +97,7 @@ if (withOg) {
   const logo = readFileSync('src/assets/brand/logo-mark.png').toString('base64');
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
-    body{margin:0;width:1200px;height:630px;background:${c.bg};font-family:'Apple SD Gothic Neo',sans-serif;color:${c.text};display:flex;flex-direction:column;justify-content:center;padding:0 96px;box-sizing:border-box;position:relative;overflow:hidden}
+    body{margin:0;width:1200px;height:630px;background:${c.bg};font-family:'Helvetica Neue',Arial,sans-serif;color:${c.text};display:flex;flex-direction:column;justify-content:center;padding:0 96px;box-sizing:border-box;position:relative;overflow:hidden}
     .band{position:absolute;right:-60px;top:0;bottom:0;width:380px;background:${c.accent};transform:skewX(-8deg)}
     .brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800}
     .brand img{width:54px}
@@ -105,9 +105,9 @@ if (withOg) {
     h1 span{color:${c.accent}}
     p{font-size:28px;color:${c['text-muted']};margin:0}
   </style></head><body><div class="band"></div>
-  <div class="brand"><img src="data:image/png;base64,${logo}">감도 가이드</div>
-  <h1>SNS 운영,<br>매일 <span>한 편씩</span> 무료로</h1>
-  <p>카드뉴스 · 숏폼 · 예약 발행 가이드와 PDF</p></body></html>`);
+  <div class="brand"><img src="data:image/png;base64,${logo}">Gamdo Guides</div>
+  <h1>Social media,<br><span>one guide</span> a day</h1>
+  <p>Free guides and PDFs for carousels, short-form video and scheduling</p></body></html>`);
   await page.screenshot({ path: 'public/og/default.png' });
   console.log('✔ public/og/default.png');
 }

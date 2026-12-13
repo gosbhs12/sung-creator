@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import EmailForm from '../../components/EmailForm.astro';
 import DownloadButton from '../../components/DownloadButton.astro';
 import Icon from '../../components/Icon.astro';
-import { getPublishedGuides, formatDate, type Guide } from '../../lib/guides';
+import { getPublishedGuides, formatDate, displayDate, type Guide } from '../../lib/guides';
 import { withBase, absoluteUrl } from '../../lib/paths';
 import { TOOLS, TOPICS } from '../../content/schema';
 import { LOCKED_CLASS } from '../../lib/rehype-guide-sections';
@@ -54,12 +54,14 @@ const jsonLd = {
   modified={data.updatedDate ?? data.publishDate}
   jsonLd={jsonLd}
 >
-  <aside class="promo" aria-label={`${SITE.brand} 소개`}>
+  <aside class="promo" aria-label={`About ${SITE.brand}`}>
     <div class="wrap promo__row">
       <div>
         <span class="kicker">{SITE.brand}</span>
-        <p class="promo__title display">이 가이드 내용, 감도 AI에서 바로 만들어 보세요</p>
-        <p class="promo__body">주제 한 줄로 카드뉴스와 숏폼을 만들고 Instagram·TikTok에 예약까지.</p>
+        <p class="promo__title display">Make this guide’s content in Gamdo AI</p>
+        <p class="promo__body">
+          Turn one topic into carousels and short videos, then schedule them to Instagram and TikTok.
+        </p>
       </div>
       <a class="btn btn--cream" href={SITE.productUrl} rel="noopener">
         {SITE.productCta}
@@ -73,7 +75,7 @@ const jsonLd = {
         <aside class="toc" aria-labelledby="toc-title">
           <nav class="toc__nav">
             <p class="toc__title display" id="toc-title">
-              단계 한눈에 보기
+              Steps at a glance
             </p>
             <ol class="toc__list" role="list">
               {sections.map((h, i) => (
@@ -81,12 +83,12 @@ const jsonLd = {
                   <a class="toc__link" href={`#${h.slug}`} data-locked={i >= free ? '' : undefined}>
                     <span class="toc__num">{i + 1}</span>
                     <span class="toc__label">{h.text}</span>
-                    {i >= free && <Icon name="lock" size={14} class="toc__lock" label="잠김" />}
+                    {i >= free && <Icon name="lock" size={14} class="toc__lock" label="Locked" />}
                   </a>
                 </li>
               ))}
             </ol>
-            {lockedCount > 0 && <p class="toc__hint">자물쇠 단계는 이메일을 남기면 열려요.</p>}
+            {lockedCount > 0 && <p class="toc__hint">Locked steps open when you enter your email.</p>}
           </nav>
         </aside>
       )}
@@ -101,15 +103,15 @@ const jsonLd = {
             {data.topics.map((t) => (
               <span class="tag tag--topic">{TOPICS[t]}</span>
             ))}
-            <span>약 {guide.minutes}분</span>
-            {sections.length > 0 && <span>{sections.length}단계</span>}
-            <time datetime={formatDate(data.publishDate)}>{formatDate(data.publishDate)} 공개</time>
+            <span>{guide.minutes} min read</span>
+            {sections.length > 0 && <span>{sections.length} steps</span>}
+            <time datetime={formatDate(data.publishDate)}>Published {displayDate(data.publishDate)}</time>
           </div>
         </header>
 
         <section class="inside" aria-labelledby="inside-title">
           <p class="inside__title display" id="inside-title">
-            이 가이드로 할 수 있는 것
+            What you’ll be able to do
           </p>
           <p class="inside__summary">{data.inside ?? data.summary}</p>
         </section>
@@ -120,16 +122,19 @@ const jsonLd = {
 
         {lockedCount > 0 && (
           <section class="gate rv" id="gate" aria-labelledby="gate-title">
-            <p class="gate__eyebrow">나머지 단계</p>
+            <p class="gate__eyebrow">Want the rest?</p>
             <h2 class="gate__title display" id="gate-title">
-              이메일만 남기면 나머지가 열려요.
+              Enter your email to unlock the rest.
             </h2>
             <p class="gate__why">
-              남은 <b>{lockedCount}개 단계</b>와 감도 가이드 전체를 바로 볼 수 있고, PDF도 함께 받을 수 있어요. 새
-              가이드가 나오면 메일로 알려 드려요.
+              Get the remaining{' '}
+              <b>
+                {lockedCount} {lockedCount === 1 ? 'step' : 'steps'}
+              </b>
+              , every other Gamdo guide, and the printable PDF. We’ll email you when a new guide goes live.
             </p>
-            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="나머지 열기" />
-            <p class="gate__note">광고 메일은 따로 동의한 경우에만 보내요. 해지는 메일 하단 링크 한 번이면 돼요.</p>
+            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="Unlock the rest" />
+            <p class="gate__note">Marketing emails only if you opt in. Unsubscribe from any email in one click.</p>
           </section>
         )}
 
@@ -137,7 +142,7 @@ const jsonLd = {
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
-            다른 가이드 보기
+            More guides
           </a>
         </div>
       </div>

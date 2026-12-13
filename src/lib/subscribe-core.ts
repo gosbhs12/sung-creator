@@ -85,13 +85,13 @@ export async function postSubscribe(endpoint: string, payload: Payload, fetchImp
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_email: '이메일 주소를 다시 확인해 주세요.',
-  consent_required: '(필수) 개인정보 수집·이용에 동의해야 열람할 수 있어요.',
-  turnstile_missing: '아래 보안 확인을 완료해 주세요.',
-  turnstile_failed: '보안 확인이 만료됐어요. 체크박스를 다시 눌러 주세요.',
-  rate_limited: '요청이 너무 많아요. 잠시 뒤에 다시 시도해 주세요.',
+  invalid_email: 'Please check your email address.',
+  consent_required: 'Please agree to the (required) collection and use of your email to unlock the guides.',
+  turnstile_missing: 'Please complete the security check below.',
+  turnstile_failed: 'The security check expired. Please tick the box again.',
+  rate_limited: 'Too many requests. Please try again in a moment.',
 };
 
 export function errorMessage(code: string): string {
-  return MESSAGES[code] ?? '잠시 연결이 불안정해요. 조금 뒤에 다시 시도해 주세요.';
+  return MESSAGES[code] ?? 'Something went wrong on our side. Please try again in a moment.';
 }

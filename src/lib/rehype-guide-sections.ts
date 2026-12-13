@@ -30,7 +30,7 @@ export function rehypeGuideSections() {
             type: 'element',
             tagName: 'p',
             properties: { className: ['guide-badge'] },
-            children: [{ type: 'text', value: 'Quick Start · 무료 공개' } as Node],
+            children: [{ type: 'text', value: 'Quick Start · Free to read' } as Node],
           });
         }
         current = {

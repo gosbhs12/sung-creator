@@ -15,7 +15,7 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
 <header class="nav" data-nav>
   <div class="wrap nav__row">
     <Logo />
-    <nav class="nav__links" aria-label="주 메뉴">
+    <nav class="nav__links" aria-label="Main">
       {links.map((l) => (
         <a href={l.url} aria-current={l.active ? 'page' : undefined}>
           {l.label}
@@ -23,15 +23,15 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
       ))}
     </nav>
     <a class="btn btn--red btn--sm nav__cta" href={SITE.productUrl} rel="noopener">
-      {SITE.brand} 시작하기
+      Try {SITE.brand}
     </a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-sheet" data-nav-toggle>
-      <span class="sr-only">메뉴 열기</span>
+      <span class="sr-only">Open menu</span>
       <Icon name="menu" size={24} />
     </button>
   </div>
   <div class="nav__sheet" id="nav-sheet" hidden data-nav-sheet>
-    <nav class="wrap" aria-label="모바일 메뉴">
+    <nav class="wrap" aria-label="Mobile menu">
       {links.map((l) => (
         <a href={l.url} aria-current={l.active ? 'page' : undefined}>
           {l.label}
@@ -50,7 +50,7 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
   if (toggle && sheet) {
     const setOpen = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.querySelector('.sr-only')!.textContent = open ? '메뉴 닫기' : '메뉴 열기';
+      toggle.querySelector('.sr-only')!.textContent = open ? 'Close menu' : 'Open menu';
       sheet.hidden = !open;
     };
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
@@ -164,7 +164,7 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
       display: inline-flex;
     }
   }
-  @media (max-width: 379px) {
+  @media (max-width: 479px) {
     .nav__cta {
       display: none;
     }

@@ -23,8 +23,7 @@ body {
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 h1,
 h2,
@@ -157,7 +156,7 @@ button {
 .pen-note {
   display: block;
   margin-top: 18px;
-  font-family: var(--font-pen);
+  font-family: var(--font-pen-stack);
   font-size: var(--text-pen);
   line-height: 1.7;
 }

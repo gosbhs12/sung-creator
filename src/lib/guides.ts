@@ -51,3 +51,10 @@ export function facetCounts(guides: Guide[]) {
 export function formatDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
+
+/** 'Dec 12, 2026' (UTC calendar date, matching the frontmatter). */
+export function displayDate(d: Date): string {
+  return new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(
+    d,
+  );
+}

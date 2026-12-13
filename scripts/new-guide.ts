@@ -60,8 +60,8 @@ writeFileSync(
   file,
   `---
 title: ${yamlString(title)}
-summary: "카드와 검색 결과에 보이는 한두 문장 요약 (160자 이내)"
-inside: "이 가이드로 할 수 있는 것 — 상세 페이지 맨 위 박스에 들어갈 한 문장"
+summary: "One or two sentences shown on cards and in search results (max 160 characters)"
+inside: "What the reader will be able to do — one sentence for the box at the top of the guide"
 publishDate: ${date}
 tools: [gamdo]          # gamdo, instagram, tiktok, chatgpt, claude, canva
 topics: [card-news]     # card-news, short-form, scheduling, planning, copywriting, growth
@@ -74,11 +74,11 @@ draft: false
 
 ## Quick Start
 
-이메일 없이 누구나 보는 첫 섹션입니다. 5분 안에 따라 할 수 있는 핵심만 쓰세요. \`## 제목\` 하나가 목차의 한 칸이 됩니다.
+Everyone can read this first section without an email. Keep it to what someone can do in five minutes. Each \`## Heading\` becomes one step in the table of contents.
 
-## 두 번째 단계
+## Step two
 
-두 번째 섹션부터는 이메일을 입력해야 열립니다.
+From the second section on, readers need to enter their email.
 `,
 );
 

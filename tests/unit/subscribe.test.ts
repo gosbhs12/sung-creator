@@ -85,8 +85,8 @@ test('postSubscribe: unreadable or failed request is an error, never a silent su
   assert.deepEqual(r2, { ok: false, error: 'http_502' });
 });
 
-test('errorMessage maps server codes to Korean copy', () => {
-  assert.match(errorMessage('invalid_email'), /이메일/);
-  assert.match(errorMessage('turnstile_failed'), /보안 확인/);
-  assert.match(errorMessage('whatever'), /다시 시도/);
+test('errorMessage maps server codes to English copy', () => {
+  assert.match(errorMessage('invalid_email'), /email address/i);
+  assert.match(errorMessage('turnstile_failed'), /security check/i);
+  assert.match(errorMessage('whatever'), /try again/i);
 });

@@ -11,7 +11,7 @@
 import { z } from 'astro/zod';
 
 export const TOOLS = {
-  gamdo: '감도 AI',
+  gamdo: 'Gamdo AI',
   instagram: 'Instagram',
   tiktok: 'TikTok',
   chatgpt: 'ChatGPT',
@@ -20,12 +20,12 @@ export const TOOLS = {
 } as const;
 
 export const TOPICS = {
-  'card-news': '카드뉴스',
-  'short-form': '숏폼',
-  scheduling: '예약·운영',
-  planning: '기획',
-  copywriting: '카피',
-  growth: '성장',
+  'card-news': 'Carousels',
+  'short-form': 'Short-form video',
+  scheduling: 'Scheduling',
+  planning: 'Planning',
+  copywriting: 'Copywriting',
+  growth: 'Growth',
 } as const;
 
 export type ToolKey = keyof typeof TOOLS;
@@ -38,7 +38,7 @@ export const ENTRY_ID_RE = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 export const guideFields = z.object({
   title: z.string().min(1).max(80),
-  summary: z.string().min(1).max(160, 'summary는 160자 이내'),
+  summary: z.string().min(1).max(160, 'summary는 160자 이내 (160 characters max)'),
   inside: z.string().max(200).optional(),
   publishDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),

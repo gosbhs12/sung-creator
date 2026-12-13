@@ -1,16 +1,16 @@
 ---
 /** Decorative card-news previews (pure CSS) — Gamdo's take on the reference's reel marquee. */
 const CARDS = [
-  { kicker: 'CARD NEWS', title: '첫 장에서\n멈추게 하는\n제목 공식', meta: '카드 6장', tone: 'accent' },
-  { kicker: 'REELS', title: '첫 3초에\n이탈을 막는\n오프닝 4가지', meta: '릴스 15초', tone: 'paper' },
-  { kicker: 'SCHEDULE', title: '화요일\n오전 11시에\n올리는 이유', meta: '화 11:00 예약', tone: 'ink' },
-  { kicker: 'COPY', title: '캡션 첫 줄만\n바꿔도\n댓글이 달라요', meta: '캡션 3줄', tone: 'paper' },
+  { kicker: 'CAROUSEL', title: 'First-slide\nheadlines\nthat stop\nthe scroll', meta: '6 slides', tone: 'accent' },
+  { kicker: 'REELS', title: '4 openings\nfor the first\n3 seconds', meta: '15s reel', tone: 'paper' },
+  { kicker: 'SCHEDULE', title: 'Find your\nbest time\nto post', meta: 'Tue 11:00', tone: 'ink' },
+  { kicker: 'COPY', title: 'Caption\nfirst lines\nthat get\ncomments', meta: '3-line caption', tone: 'paper' },
 ] as const;
 const loop = [...CARDS, ...CARDS];
 ---
 
 <div class="cards" aria-hidden="true">
-  <span class="doodle">매일 이렇게 만들어요</span>
+  <span class="doodle">made like this, every day</span>
   <div class="cards__viewport">
     <div class="cards__track">
       {loop.map((c) => (
@@ -22,7 +22,7 @@ const loop = [...CARDS, ...CARDS];
       ))}
     </div>
   </div>
-  <span class="sticker">감도 AI로 만들었어요</span>
+  <span class="sticker">Made with Gamdo AI</span>
 </div>
 
 <style>
@@ -112,7 +112,7 @@ const loop = [...CARDS, ...CARDS];
     left: 4px;
     z-index: 1;
     color: var(--color-accent);
-    font-family: var(--font-pen);
+    font-family: var(--font-pen-stack);
     font-size: 20px;
     transform: rotate(-4deg);
   }
