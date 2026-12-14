@@ -39,7 +39,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
     <div class="wrap">
       <span class="kicker">Contact</span>
       <h1 class="h1">
-        One email <span class="u-box">is enough</span>
+        One email <span class="u">is enough</span>
       </h1>
       <p class="contact-hero__body">
         Partnerships, interviews or a question about a guide. I read every message myself.
@@ -101,16 +101,21 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
 
 <style>
   .contact-hero {
-    padding: 84px 0 80px;
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
+    padding: 88px 0 72px;
+    background: var(--glow-top), var(--color-bg);
   }
   .contact-hero .kicker {
     margin-bottom: 20px;
   }
   .contact-hero__body {
-    max-width: 510px;
-    margin-top: 16px;
+    max-width: 540px;
+    margin-top: 18px;
+    color: var(--color-text-soft);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
+  .contact-hero + .section {
+    padding-top: 32px;
   }
   .contact-grid {
     display: grid;
@@ -137,9 +142,10 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
     grid-template-columns: 26px 1fr;
     gap: 14px;
     padding: 20px;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-surface);
+    box-shadow: var(--shadow-card);
   }
   .inq-icon {
     color: var(--color-accent-ink);
@@ -149,7 +155,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
     display: block;
     color: var(--color-accent-ink);
     font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
+    font-weight: var(--weight-bold);
     font-size: 17px;
   }
   .inq-row p {
@@ -175,26 +181,11 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
   }
   .contactbox {
     position: relative;
-    padding: 40px 30px 30px;
-    border: 1px solid var(--color-line);
+    padding: 32px 30px 30px;
+    border: 1px solid var(--color-line-accent);
     border-radius: var(--radius-card);
-    background: var(--color-surface-muted);
-  }
-  .contactbox::before {
-    /* masking-tape strip, same as the lead callout */
-    content: '';
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    width: 104px;
-    height: 26px;
-    transform: translateX(-50%) rotate(-2deg);
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--color-surface) 0 8px,
-      color-mix(in srgb, var(--color-surface) 55%, var(--color-border-strong)) 8px 16px
-    );
-    opacity: 0.9;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lift);
   }
   .contactbox__sub {
     margin: 8px 0 22px;
@@ -216,6 +207,9 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
   @media (max-width: 839px) {
     .contact-hero {
       padding: 56px 0;
+    }
+    .contact-hero + .section {
+      padding-top: 32px;
     }
     .contact-grid {
       grid-template-columns: minmax(0, 1fr);

@@ -1,5 +1,5 @@
 /**
- * WCAG AA contrast for every colour pair the site uses, in BOTH themes.
+ * WCAG AA contrast for every colour pair the site uses (light theme, locked).
  * Usage: pnpm contrast            (prints tables, exits 1 on any failure)
  *        pnpm contrast --write    (also writes docs/contrast-report.md and docs/swatches.html)
  */
@@ -12,7 +12,11 @@ type Pair = { fg: string; bg: string; min: 4.5 | 3; use: string };
 const PAIRS: Pair[] = [
   { fg: 'text', bg: 'bg', min: 4.5, use: 'body text' },
   { fg: 'text', bg: 'surface', min: 4.5, use: 'card text' },
-  { fg: 'text', bg: 'surface-muted', min: 4.5, use: 'band / summary box text' },
+  { fg: 'text', bg: 'surface-muted', min: 4.5, use: 'cream section text' },
+  { fg: 'text-soft', bg: 'bg', min: 4.5, use: 'lead paragraph' },
+  { fg: 'text-soft', bg: 'surface-muted', min: 4.5, use: 'lead on cream' },
+  { fg: 'text-soft', bg: 'accent-tint', min: 4.5, use: 'promo band body' },
+  { fg: 'text', bg: 'accent-tint', min: 4.5, use: 'promo band title' },
   { fg: 'text-muted', bg: 'bg', min: 4.5, use: 'secondary paragraph' },
   { fg: 'text-muted', bg: 'surface', min: 4.5, use: 'card description' },
   { fg: 'text-muted', bg: 'surface-muted', min: 4.5, use: 'alt card description' },
@@ -24,10 +28,8 @@ const PAIRS: Pair[] = [
   { fg: 'accent-ink', bg: 'surface-muted', min: 4.5, use: 'accent on bands' },
   { fg: 'accent-ink', bg: 'accent-tint', min: 4.5, use: 'topic tag' },
   { fg: 'link', bg: 'bg', min: 4.5, use: 'body link' },
-  { fg: 'accent-contrast', bg: 'accent', min: 4.5, use: 'button / red band text' },
+  { fg: 'accent-contrast', bg: 'accent', min: 4.5, use: 'primary button text' },
   { fg: 'accent-contrast', bg: 'accent-hover', min: 4.5, use: 'button hover' },
-  { fg: 'accent', bg: 'accent-contrast', min: 4.5, use: 'paper sticker, cream button' },
-  { fg: 'ink-fixed', bg: 'accent-contrast', min: 4.5, use: 'u-box highlight' },
   { fg: 'inverse-text', bg: 'inverse', min: 4.5, use: 'footer text' },
   { fg: 'inverse-muted', bg: 'inverse', min: 4.5, use: 'footer fine print' },
   { fg: 'success', bg: 'surface', min: 4.5, use: 'form success' },
@@ -38,6 +40,7 @@ const PAIRS: Pair[] = [
   { fg: 'border-strong', bg: 'surface', min: 3, use: 'boundary on card' },
   { fg: 'text', bg: 'surface', min: 3, use: 'input 2px boundary' },
   { fg: 'accent', bg: 'bg', min: 3, use: 'filled button vs page' },
+  { fg: 'accent', bg: 'surface-muted', min: 3, use: 'filled button vs cream section' },
 ];
 
 type Row = Pair & { theme: string; fgHex: string; bgHex: string; ratio: number; pass: boolean };

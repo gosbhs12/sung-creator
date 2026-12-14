@@ -11,29 +11,25 @@ interface Props {
   guides: Guide[];
 }
 const { guides } = Astro.props;
-const tones = ['accent', 'paper', 'ink', 'paper'] as const;
-const cards = guides.slice(0, 4).map((g, i) => ({
+const cards = guides.slice(0, 4).map((g) => ({
   url: g.url,
   kicker: TOPICS[g.data.topics[0]],
   title: g.data.title,
   meta: `${g.minutes} min read`,
-  tone: tones[i % tones.length],
 }));
 const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
 ---
 
 {cards.length > 0 && (
   <div class="cards">
-    <span class="doodle" aria-hidden="true">
-      my latest guides
-    </span>
+    <p class="cards__label">Latest guides</p>
     <div class="cards__viewport">
       <ul class:list={['cards__track', { 'cards__track--loop': loop.length > cards.length }]} role="list">
         {loop.map((c, i) => {
           const copy = i >= cards.length;
           return (
             <li aria-hidden={copy ? 'true' : undefined}>
-              <a class:list={['card', `card--${c.tone}`]} href={c.url} tabindex={copy ? -1 : undefined}>
+              <a class="card" href={c.url} tabindex={copy ? -1 : undefined}>
                 <span class="card__kicker">{c.kicker}</span>
                 <span class="card__title">{c.title}</span>
                 <span class="card__meta">{c.meta}</span>
@@ -43,21 +39,18 @@ const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
         })}
       </ul>
     </div>
-    <span class="sticker" aria-hidden="true">
-      new every morning
-    </span>
   </div>
 )}
 
 <style>
   .cards {
     position: relative;
-    padding: 34px 0 40px;
+    padding: 8px 0 0;
   }
   .cards__viewport {
     overflow: hidden;
-    mask-image: linear-gradient(90deg, transparent, var(--color-text) 10%, var(--color-text) 90%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, var(--color-text) 10%, var(--color-text) 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--color-text) 3%, var(--color-text) 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--color-text) 3%, var(--color-text) 94%, transparent);
   }
   .cards__track {
     display: flex;
@@ -65,7 +58,7 @@ const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
     margin: 0;
     list-style: none;
     width: max-content;
-    padding: 8px 0 14px;
+    padding: 10px 0 30px 14px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .cards__track--loop {
@@ -84,44 +77,32 @@ const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    width: 200px;
+    gap: 14px;
+    width: 220px;
     aspect-ratio: 4 / 5;
-    padding: 18px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-lift);
-    border: 1px solid var(--color-line);
-  }
-  .card:nth-child(odd) {
-    transform: rotate(-1.5deg);
-  }
-  .card:nth-child(even) {
-    transform: rotate(1.5deg);
-  }
-  .card--accent {
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
-  }
-  .card--paper {
     background: var(--color-surface);
     color: var(--color-text);
-  }
-  .card--ink {
-    background: var(--color-inverse);
-    color: var(--color-inverse-text);
-  }
-  .card__kicker {
-    font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    opacity: 0.85;
-  }
-  .card {
     text-decoration: none;
-    transition: transform var(--dur-base) var(--ease-out);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
   }
   .card:hover {
-    transform: translateY(-4px) rotate(0deg);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+  }
+  .card__kicker {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-tag);
   }
   .card__title {
     display: -webkit-box;
@@ -129,41 +110,20 @@ const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
     -webkit-box-orient: vertical;
     overflow: hidden;
     font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 21px;
-    line-height: 1.2;
+    font-weight: var(--weight-bold);
+    font-size: 20px;
+    line-height: 1.25;
     letter-spacing: -0.02em;
   }
   .card__meta {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, currentColor 14%, transparent);
-    font-weight: 700;
-    font-size: 12px;
+    color: var(--color-text-subtle);
+    font-weight: var(--weight-medium);
+    font-size: var(--text-xs);
   }
-  .doodle {
-    position: absolute;
-    top: 0;
-    left: 4px;
-    z-index: var(--z-raised);
-    color: var(--color-accent-ink);
-    font-family: var(--font-pen-stack);
-    font-size: 20px;
-    transform: rotate(-4deg);
-  }
-  .sticker {
-    position: absolute;
-    right: 0;
-    bottom: 6px;
-    padding: 8px 16px;
-    border-radius: var(--radius-control);
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
-    font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 13px;
-    box-shadow: 4px 4px 0 var(--color-inverse);
-    transform: rotate(6deg);
+  .cards__label {
+    margin: 0 0 6px 14px;
+    color: var(--color-text-muted);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-xs);
   }
 </style>

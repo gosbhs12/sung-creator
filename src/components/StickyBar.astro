@@ -27,8 +27,11 @@ import { CTA } from '../site.config';
     inset: auto 0 0;
     z-index: var(--z-bar);
     height: var(--sticky-h);
-    background: var(--color-inverse);
-    color: var(--color-inverse-text);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-nav-bg);
+    color: var(--color-text);
+    box-shadow: 0 -10px 30px -18px color-mix(in srgb, var(--color-shadow) 35%, transparent);
+    backdrop-filter: blur(10px);
   }
   .stickybar__row {
     display: flex;

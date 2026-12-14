@@ -13,13 +13,13 @@ Never invent handles, emails or audience numbers. Docs: `README.md`, `docs/`.
 - No em or en dashes anywhere, including guide content.
 - One CTA label per intent, from `CTA` in `src/site.config.ts`: `Subscribe free`, `Browse guides`, `Unlock all`.
 - No Gamdo branding anywhere on the site.
-- Every change must work in light and dark mode and at 390px.
+- Light theme only (no dark mode). Every change must work at 390px.
 
 ## Before you finish
 
 ```bash
 pnpm check        # types, lint, format, design rules
-pnpm contrast     # WCAG AA, both themes
+pnpm contrast     # WCAG AA (light)
 pnpm test:unit
 pnpm test:e2e     # root and /sung-creator/ builds
 ```

@@ -2,7 +2,6 @@
  * Mechanical design rules (DESIGN.md "Rules the build enforces").
  * Pure functions so they can be unit-tested; scripts/check-design.ts walks the files.
  */
-import { parseTokens } from './contrast.ts';
 
 export type Violation = { rule: string; file: string; line: number; text: string };
 
@@ -35,6 +34,13 @@ const RULES: Rule[] = [
     test: /font-family:(?!\s*(?:var\(--font-|inherit))/,
     skip: (f) => TOKEN_FILE.test(f),
   },
+  // light theme is locked (DESIGN.md): no dark-mode queries or theme switches in components
+  { id: 'light-only', test: /prefers-color-scheme|data-theme/, skip: (f) => /\.mdx?$/.test(f) },
+  // the hand-drawn layer (marker font, stickers, masking tape) was retired in v3
+  {
+    id: 'retired-decoration',
+    test: /pen-note|u-box|btn--cream|--font-pen|--shadow-sticker|rotate\(-?\d(?:\.\d+)?deg\)/,
+  },
   {
     id: 'hand-drawn-icon',
     test: /<path\s[^>]*\bd=["'][Mm]|\bd:\s*['"][Mm]/,
@@ -55,23 +61,18 @@ export function checkSource(file: string, src: string): Violation[] {
   return out;
 }
 
-/** tokens.css: the media-query dark block and the [data-theme='dark'] block must define the same values. */
+/** tokens.css: exactly one semantic theme block, and it is light. */
 export function checkTokens(css: string): Violation[] {
-  const media = /prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(\[data-theme='light'\]\)\s*\{([\s\S]*?)\}\s*\}/.exec(
-    css,
-  );
-  const attr = /\/\*\s*@theme dark\s*\*\/([\s\S]*?)\/\*\s*@end\s*\*\//.exec(css);
-  if (!media || !attr)
-    return [{ rule: 'dark-parity', file: 'tokens.css', line: 0, text: 'dark theme blocks not found' }];
-  const a = parseTokens(media[1]);
-  const b = parseTokens(attr[1]);
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys]
-    .filter((k) => a[k] !== b[k])
-    .map((k) => ({
-      rule: 'dark-parity',
-      file: 'src/styles/tokens.css',
-      line: 0,
-      text: `--color-${k}: media ${a[k] ?? '(missing)'} vs [data-theme] ${b[k] ?? '(missing)'}`,
-    }));
+  const blocks = [...css.matchAll(/\/\*\s*@theme\s+(\w+)\s*\*\//g)].map((m) => m[1]);
+  const bad = blocks.length !== 1 || blocks[0] !== 'light' || /prefers-color-scheme:\s*dark/.test(css);
+  return bad
+    ? [
+        {
+          rule: 'light-only',
+          file: 'src/styles/tokens.css',
+          line: 0,
+          text: `theme blocks: ${blocks.join(', ') || 'none'}`,
+        },
+      ]
+    : [];
 }

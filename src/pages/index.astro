@@ -36,7 +36,10 @@ const stats = PROFILE.stats.length
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <span class="eyebrow">{PROFILE.handle || 'Creator notes'}</span>
+        <span class="kicker hero__kicker">
+          <Icon name="spark" size={14} />
+          {PROFILE.handle || 'A new AI content guide every morning'}
+        </span>
         <h1 class="h1">
           Hi, I’m {PROFILE.name}.
           <br />I build with <span class="u">AI</span>.
@@ -79,12 +82,11 @@ const stats = PROFILE.stats.length
       <div class="flood__copy">
         <div class="kickers">
           <span class="kicker">New guide daily</span>
-          <span class="badge">Free</span>
         </div>
         <h2 class="h2" id="subscribe-title">
           Get my next guide
           <br />
-          before anyone else
+          <span class="u">before anyone else</span>
         </h2>
         <p class="flood__body">
           I email you each guide as it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
@@ -104,7 +106,6 @@ const stats = PROFILE.stats.length
             No spam, one-click unsubscribe
           </li>
         </ul>
-        <span class="pen-note">no spam, ever. promise!</span>
       </div>
       <div class="flood__card rv">
         <p class="flood__card-title display">Subscribe to {PROFILE.name}’s guides</p>
@@ -153,8 +154,9 @@ const stats = PROFILE.stats.length
 <style>
   /* hero */
   .hero {
-    padding: 92px 0 78px;
+    padding: 88px 0 96px;
     overflow: hidden;
+    background: var(--glow-top), var(--color-bg);
   }
   .hero__grid {
     display: grid;
@@ -165,9 +167,15 @@ const stats = PROFILE.stats.length
   .hero__sub {
     max-width: 525px;
     margin-top: 20px;
-    color: var(--color-text-muted);
+    color: var(--color-text-soft);
     font-size: var(--text-lead);
-    line-height: 1.7;
+    line-height: var(--leading-lead);
+  }
+  .hero__kicker {
+    margin-bottom: 22px;
+  }
+  .hero__kicker :global(svg) {
+    color: var(--color-accent-ink);
   }
   .hero__sub b {
     color: var(--color-text);
@@ -190,9 +198,9 @@ const stats = PROFILE.stats.length
 
   /* stats */
   .stats {
-    background: var(--color-surface-muted);
-    border-top: 1px solid var(--color-line);
-    border-bottom: 1px solid var(--color-line);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
   .stats__grid {
     display: grid;
@@ -223,8 +231,8 @@ const stats = PROFILE.stats.length
   /* flood (signup band) */
   .flood {
     padding: var(--section-y) 0;
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
+    background: var(--color-surface-muted);
+    color: var(--color-text);
   }
   .flood__grid {
     display: grid;
@@ -239,13 +247,7 @@ const stats = PROFILE.stats.length
     margin-bottom: 20px;
   }
   .badge {
-    padding: 6px 12px;
-    border-radius: var(--radius-control);
-    background: var(--color-inverse);
-    color: var(--color-inverse-text);
-    font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 12px;
+    display: none;
   }
   .flood__body {
     max-width: 510px;
@@ -264,10 +266,11 @@ const stats = PROFILE.stats.length
   }
   .flood__card {
     padding: 30px;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    background: var(--color-bg);
+    background: var(--color-surface);
     color: var(--color-text);
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-lift);
   }
   .flood__card-title {
     font-size: 23px;
@@ -292,21 +295,28 @@ const stats = PROFILE.stats.length
   }
   .eg-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    border-top: 1px solid var(--color-border-strong);
-    border-left: 1px solid var(--color-border-strong);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
   .eg-card {
     display: flex;
     flex-direction: column;
-    padding: 48px;
-    border-right: 1px solid var(--color-border-strong);
-    border-bottom: 1px solid var(--color-border-strong);
-    background: var(--color-bg);
-    transition: background-color var(--dur-base);
+    padding: 36px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+  /* odd count: the last card spans the row so the grid has no empty cell */
+  .eg-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .eg-card:hover {
-    background: var(--color-surface);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
   }
   .eg-card:hover .eg-card__link {
     gap: 10px;
@@ -333,9 +343,8 @@ const stats = PROFILE.stats.length
     margin-top: auto;
     color: var(--color-accent-ink);
     font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 12px;
-    letter-spacing: 0.14em;
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-sm);
     transition: gap var(--dur-base);
   }
   .eg-all {

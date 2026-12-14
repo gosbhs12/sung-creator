@@ -34,10 +34,15 @@ test('hand-drawn SVG paths are banned outside the icon module', () => {
   assert.deepEqual(rules('src/components/Icon.astro', '{paths.map((d) => <path d={d} />)}'), []);
 });
 
-test('the two dark-theme blocks must stay identical', () => {
-  const ok = `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --color-bg: #111111; } }
-/* @theme dark */ [data-theme='dark'] { --color-bg: #111111; } /* @end */`;
-  const bad = ok.replace("[data-theme='dark'] { --color-bg: #111111;", "[data-theme='dark'] { --color-bg: #222222;");
+test('tokens define exactly one theme, and it is light', () => {
+  const ok = `/* @theme light */ :root { --color-bg: #ffffff; } /* @end */`;
+  const dark = `${ok}\n/* @theme dark */ [data-theme='dark'] { --color-bg: #111111; } /* @end */`;
   assert.deepEqual(checkTokens(ok), []);
-  assert.equal(checkTokens(bad)[0]?.rule, 'dark-parity');
+  assert.equal(checkTokens(dark)[0]?.rule, 'light-only');
+});
+
+test('dark-mode queries and retired decorations are flagged in components', () => {
+  assert.deepEqual(rules('src/components/A.astro', '@media (prefers-color-scheme: dark) {'), ['light-only']);
+  assert.deepEqual(rules('src/components/A.astro', '<span class="pen-note">hi</span>'), ['retired-decoration']);
+  assert.deepEqual(rules('src/components/A.astro', 'transform: rotate(-2deg);'), ['retired-decoration']);
 });

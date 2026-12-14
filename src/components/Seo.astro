@@ -36,8 +36,7 @@ const ymd = (d: Date) => d.toISOString().slice(0, 10);
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex" />}
-<meta name="theme-color" media="(prefers-color-scheme: light)" content={SITE.themeColor.light} />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content={SITE.themeColor.dark} />
+<meta name="theme-color" content={SITE.themeColor} />
 
 <meta property="og:site_name" content={SITE.name} />
 <meta property="og:locale" content={SITE.locale} />

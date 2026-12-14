@@ -33,7 +33,7 @@ export const SITE = {
   locale: 'en_US',
   lang: 'en',
   // mirrors --color-bg per theme (tokens.css); meta tags cannot read CSS variables
-  themeColor: { light: '#fffdf8', dark: '#17110c' },
+  themeColor: '#fffdf8',
 } as const;
 
 /** One label per intent (DESIGN.md "Copy and layout rules"). */

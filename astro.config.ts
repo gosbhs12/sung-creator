@@ -27,44 +27,26 @@ export default defineConfig({
     // remark/rehype pipeline (Astro 7 default is Sätteri); MDX inherits it.
     processor: unified({ rehypePlugins: [rehypeGuideBlocks, rehypeGuideSections] }),
   },
-  // Type system v2 (DESIGN.md "Typography"): Bricolage Grotesque display, Geist text, Geist Mono for
-  // prompts, Caveat for the one handwritten note per section. Fetched at build, self-hosted in dist.
+  // Type (DESIGN.md "Typography"): Inter for everything, as on gamdo.my; JetBrains Mono for prompts.
+  // Fetched at build, self-hosted in dist.
   fonts: [
     {
       provider: fontProviders.google(),
-      name: 'Bricolage Grotesque',
-      cssVariable: '--font-bricolage',
-      weights: [700, 800],
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      weights: [400, 500, 600, 700],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
     {
       provider: fontProviders.google(),
-      name: 'Geist',
-      cssVariable: '--font-geist',
-      weights: [400, 500, 700],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Geist Mono',
-      cssVariable: '--font-geist-mono',
+      name: 'JetBrains Mono',
+      cssVariable: '--font-jetbrains',
       weights: [400],
       styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['monospace'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Caveat',
-      cssVariable: '--font-pen',
-      weights: [500],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['cursive'],
     },
   ],
 });

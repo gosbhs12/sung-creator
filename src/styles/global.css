@@ -127,52 +127,40 @@ button {
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
 }
+/* section label: sentence case, accent, semibold (gamdo.my) */
 .eyebrow {
   display: block;
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   color: var(--color-accent-ink);
-  font-family: var(--font-display);
-  font-weight: var(--weight-heavy);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
 }
+/* pill badge (gamdo.my "Built for solo businesses" chip) */
 .kicker {
-  /* fixed paper sticker: same in light and dark (sits on accent bands) */
-  display: inline-block;
-  padding: 8px 14px;
-  background: var(--color-accent-contrast);
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-weight: var(--weight-heavy);
-  font-size: var(--text-xs);
-  line-height: 1.7;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  box-shadow: var(--shadow-sticker);
-  transform: rotate(-2deg);
+  background: var(--color-surface-muted);
+  color: var(--color-text-soft);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-xs);
+  line-height: 1.6;
 }
-.pen-note {
-  display: block;
-  margin-top: 18px;
-  font-family: var(--font-pen-stack);
-  font-size: var(--text-pen);
-  line-height: 1.7;
-}
-/* accent word with a translucent marker band under it */
+/* accent words inside headings */
 .u {
   color: var(--color-accent-ink);
-  background: linear-gradient(transparent 62%, var(--color-highlight) 62%, var(--color-highlight) 90%, transparent 90%);
-  padding: 0 0.04em;
 }
-/* inverted box highlight (on accent bands) */
-.u-box {
-  display: inline-block;
-  padding: 0 0.18em;
-  background: var(--color-accent-contrast);
-  color: var(--color-ink-fixed);
-  transform: rotate(-1deg);
+/* lead paragraph under a heading */
+.lead {
+  color: var(--color-text-soft);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
 }
 
 /* ---------- buttons ---------- */
@@ -181,54 +169,50 @@ button {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 56px;
-  padding: 15px 26px;
-  border: 0;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
-  font-family: var(--font-display);
-  font-weight: var(--weight-heavy);
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
   font-size: var(--text-btn);
   line-height: 1.2;
   letter-spacing: var(--tracking-btn);
   text-align: center;
+  white-space: nowrap;
   transition:
-    transform var(--dur-fast),
-    box-shadow var(--dur-fast),
+    transform var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
     background-color var(--dur-fast),
+    border-color var(--dur-fast),
     color var(--dur-fast);
 }
 .btn--sm {
-  min-height: 48px;
-  padding: 11px 18px;
+  min-height: 44px;
+  padding: 0 20px;
   font-size: var(--text-chip);
 }
 .btn--red {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
+  box-shadow: var(--shadow-cta);
+}
+.btn--sm.btn--red {
+  box-shadow: var(--shadow-cta-sm);
 }
 .btn--red:hover {
   background: var(--color-accent-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  transform: translateY(-1px);
 }
 .btn--line {
-  background: transparent;
+  background: var(--color-surface);
+  border-color: var(--color-border);
   color: var(--color-text);
-  box-shadow: inset 0 0 0 2px var(--color-text);
+  box-shadow: var(--shadow-soft);
 }
 .btn--line:hover {
-  background: var(--color-text);
-  color: var(--color-bg);
-  transform: translateY(-2px);
-}
-.btn--cream {
-  /* fixed paper button on accent bands: brand accent on paper in both themes */
-  background: var(--color-accent-contrast);
-  color: var(--color-accent);
-}
-.btn--cream:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
+  border-color: var(--color-border-strong);
+  transform: translateY(-1px);
 }
 .btn:active {
   transform: scale(var(--press-scale));
@@ -379,35 +363,20 @@ button {
 /* ---------- guide blocks (reference: callout--lead, toggle, composer, linkbtns) ---------- */
 .callout-lead {
   position: relative;
-  margin: 36px 0 0;
-  padding: 30px 30px 26px;
+  margin: 32px 0 0;
+  padding: 26px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--shadow-card);
   font-size: var(--text-prose);
   line-height: var(--leading-prose);
 }
-.callout-lead::before {
-  /* masking-tape strip */
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  width: 96px;
-  height: 26px;
-  transform: translateX(-50%) rotate(-2deg);
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-surface-muted) 0 8px,
-    color-mix(in srgb, var(--color-surface-muted) 55%, var(--color-border-strong)) 8px 16px
-  );
-  opacity: 0.85;
-}
 .callout-lead__first {
-  font-family: var(--font-display);
-  font-weight: var(--weight-heavy);
+  font-weight: var(--weight-bold);
 }
 .callout-lead__rest {
-  background: linear-gradient(transparent 82%, var(--color-highlight) 82%);
+  color: var(--color-text-soft);
 }
 
 .toggle {
@@ -472,7 +441,8 @@ button {
   margin-left: auto;
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-soft);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);

@@ -28,10 +28,9 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     <div class="wrap">
       <span class="kicker">Free Guides</span>
       <h1 class="h1">
-        Today’s post <span class="u-box">starts here</span>
+        Today’s post <span class="u">starts here</span>
       </h1>
       <p class="lib-hero__body">Only methods I actually use. Leave your email and every guide and PDF is yours.</p>
-      <span class="pen-note">one new guide every morning</span>
     </div>
   </section>
 
@@ -234,17 +233,19 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
 
 <style>
   .lib-hero {
-    padding: 64px 0 58px;
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
+    padding: 72px 0 56px;
+    background: var(--glow-top), var(--color-bg);
     text-align: center;
   }
   .lib-hero .kicker {
     margin-bottom: 20px;
   }
   .lib-hero__body {
-    max-width: 520px;
-    margin: 16px auto 0;
+    max-width: 540px;
+    margin: 18px auto 0;
+    color: var(--color-text-soft);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
   }
 
   /* bar: static on desktop, sticky under the nav on mobile */
@@ -289,7 +290,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     gap: 6px;
     height: 44px;
     padding: 0 14px 0 12px;
-    border: 1px solid var(--color-text);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-control);
     background: var(--color-surface);
     color: var(--color-text);

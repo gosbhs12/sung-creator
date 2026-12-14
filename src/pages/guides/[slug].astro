@@ -73,15 +73,13 @@ const jsonLd = {
       <div>
         <div class="promo__kickers">
           <span class="kicker">New guide daily</span>
-          <span class="badge">Free</span>
         </div>
         <p class="promo__title display">Get the next guide in your inbox</p>
         <p class="promo__body">
           One <b>step-by-step guide</b> every morning, with <b>prompts you can copy</b> and a printable PDF.
         </p>
-        <span class="pen-note">no spam, one-click unsubscribe</span>
       </div>
-      <a class="btn btn--cream" href={withBase('/#subscribe')}>
+      <a class="btn btn--red" href={withBase('/#subscribe')}>
         {CTA.subscribe}
       </a>
     </div>
@@ -232,10 +230,9 @@ const jsonLd = {
 <style>
   /* promo band (reference: chband) */
   .promo {
-    padding: 20px 0;
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
-    border-bottom: 1px solid var(--color-accent-hover);
+    padding: 22px 0;
+    background: var(--color-accent-tint);
+    border-bottom: 1px solid var(--color-line-accent);
   }
   .promo__row {
     display: flex;
@@ -250,16 +247,10 @@ const jsonLd = {
     margin-bottom: 10px;
   }
   .promo .kicker {
-    padding: 4px 10px;
-  }
-  .badge {
-    padding: 5px 11px;
-    border-radius: var(--radius-control);
-    background: var(--color-inverse);
-    color: var(--color-inverse-text);
-    font-family: var(--font-display);
-    font-weight: var(--weight-heavy);
-    font-size: 12px;
+    padding: 3px 12px;
+    background: var(--color-surface);
+    border-color: var(--color-line-accent);
+    color: var(--color-accent-ink);
   }
   .promo__title {
     font-size: 23px;
@@ -267,11 +258,8 @@ const jsonLd = {
   }
   .promo__body {
     margin-top: 4px;
+    color: var(--color-text-soft);
     font-size: var(--text-sm);
-  }
-  .promo .pen-note {
-    margin-top: 6px;
-    font-size: 20px;
   }
 
   /* layout: 268 | 704 | 268 */
@@ -307,11 +295,12 @@ const jsonLd = {
     font-size: 13.5px;
   }
   .tag {
-    padding: 4px 10px;
-    border: 1px solid var(--color-border-strong);
+    padding: 4px 12px;
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-control);
-    color: var(--color-text);
-    font-weight: 700;
+    background: var(--color-surface-muted);
+    color: var(--color-text-soft);
+    font-weight: var(--weight-semibold);
     font-size: var(--text-meta);
   }
   .pdf-chip {
