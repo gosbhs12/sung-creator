@@ -59,6 +59,18 @@
   --color-inverse-muted: #a39787;
   --color-success: #047857;
   --color-shadow: #2e1c10;
+
+  /* terminal / Claude Code windows on guide pages (always dark, like the real apps) */
+  --color-term-bg: #221711; /* window body */
+  --color-term-bar: #34261e; /* title bar */
+  --color-term-line: #4a3a2f; /* borders inside the window */
+  --color-term-text: #f4ebdf; /* commands and prompts */
+  --color-term-muted: #b9aa99; /* window title, hints */
+  --color-term-prompt: #5bd17f; /* the $ before a command */
+  --color-term-claude: #e08a6a; /* Claude Code's > and accents */
+  --color-dot-close: #ff5f57;
+  --color-dot-min: #febc2e;
+  --color-dot-max: #28c840;
 }
 /* @end */
 

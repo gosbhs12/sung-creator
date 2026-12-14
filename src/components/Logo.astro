@@ -5,12 +5,16 @@ import { withBase } from '../lib/paths';
 
 interface Props {
   inverse?: boolean;
+  /** false renders the wordmark as plain text (guide focus mode: no way off the page) */
+  link?: boolean;
 }
-const { inverse = false } = Astro.props;
+const { inverse = false, link = true } = Astro.props;
+const Tag = link ? 'a' : 'span';
+const attrs = link ? { href: withBase('/'), 'aria-label': `${PROFILE.name} home` } : {};
 ---
 
 <!-- prettier-ignore -->
-<a class:list={['brand', { 'brand--inverse': inverse }]} href={withBase('/')} aria-label={`${PROFILE.name} home`}>{PROFILE.name}<span class="dot" aria-hidden="true">.</span></a>
+<Tag class:list={['brand', { 'brand--inverse': inverse }]} {...attrs}>{PROFILE.name}<span class="dot" aria-hidden="true">.</span></Tag>
 
 <style>
   .brand {

@@ -76,7 +76,10 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
           </label>
           <small id={`${uid}-privacy-desc`}>
             I use your email to unlock the guides and tell you about new ones. I keep it until you unsubscribe or ask me
-            to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
+            to delete it.
+            <a href={withBase('/privacy/')} target="_blank" rel="noopener">
+              Privacy Policy<span class="sr-only"> (opens in a new tab)</span>
+            </a>
           </small>
         </div>
       </div>

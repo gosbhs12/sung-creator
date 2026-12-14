@@ -23,7 +23,7 @@ const lockedSection = (page: Page) => page.locator('.guide-section--locked').fir
 test('page structure follows the reference: lead, starter prompt, summary box, Quick Start, gate', async ({ page }) => {
   await page.goto(GUIDE);
   const order = await page.evaluate(() =>
-    ['.callout-lead', 'details.toggle', '.inside', '[data-guide-body] h2', '#gate', '.more'].map(
+    ['.callout-lead', 'details.toggle', '.inside', '[data-guide-body] h2', '#gate', '#pdf'].map(
       (s) => document.querySelector(s)!.getBoundingClientRect().top + window.scrollY,
     ),
   );
@@ -173,4 +173,28 @@ test('unlocked before PDFs were gated (no pass): the gate returns for the PDF on
   await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('href', /\?t=fresh-pass&dl=1$/);
   await expect(gate(page)).toBeHidden();
   expect(bodies).toHaveLength(1);
+});
+
+test('terminal windows copy the commands without the "$" prompt', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('guides/claude-code-token-savers/');
+  const term = page.locator('.win[data-tool="terminal"]').first();
+  await expect(term.locator('.win__title')).toHaveText('Terminal');
+  await term.getByRole('button', { name: 'Copy command' }).click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.split('\n')[0]).toBe('claude plugin marketplace add DietrichGebert/ponytail');
+  expect(copied).not.toContain('$ ');
+  await expect(page.locator('.win[data-tool="claude-code"] .win__input').first()).toBeVisible();
+});
+
+test('guide focus mode: nothing on a guide page leads to another page of the site', async ({ page }) => {
+  await page.goto(GUIDE);
+  await expect(page.locator('.nav .brand')).not.toHaveAttribute('href', /./); // wordmark is plain text
+  await expect(page.locator('.nav__links, .nav__cta, .nav__toggle, .foot__links, .stickybar, .more')).toHaveCount(0);
+  await expect(page.locator('.promo__cta')).toHaveAttribute('href', '#gate');
+  // the only internal page link is the privacy policy, and it opens in a new tab
+  const internal = await page
+    .locator('a[href^="/"]')
+    .evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), target: a.getAttribute('target') })));
+  expect(internal.every((l) => /\/privacy\/$/.test(l.href ?? '') && l.target === '_blank')).toBe(true);
 });

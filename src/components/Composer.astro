@@ -1,5 +1,9 @@
 ---
-/** Prompt card. Same markup as the ```chatgpt fences rendered by rehype-guide-blocks. */
+/**
+ * Prompt card. Same markup as the fences rendered by rehype-guide-blocks:
+ * - terminal / claude-code: an app-style dark window (dots, title, copy; "$" or ">" drawn by CSS)
+ * - chatgpt / claude / prompt: a chat-style card with an input bar
+ */
 import Icon from './Icon.astro';
 
 interface Props {
@@ -10,30 +14,77 @@ const CAPTIONS = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
   prompt: 'Copy this prompt',
-  'claude-code': 'Type into Claude Code',
-  terminal: 'Run in your terminal',
 } as const;
+const WINDOW_TITLES = { terminal: 'Terminal', 'claude-code': 'Claude Code' } as const;
 const { tool, prompt } = Astro.props;
-const parts = prompt
-  .trimEnd()
-  .split(/(<[^<>\n]{1,120}>)/g)
-  .filter(Boolean);
+const text = prompt.trimEnd();
+const split = (s: string) => s.split(/(<[^<>\n]{1,120}>)/g).filter(Boolean);
+const isPh = (p: string) => /^<.*>$/.test(p);
+const lines = text.split('\n');
 ---
 
-<figure class="composer" data-tool={tool}>
-  <figcaption class="composer__cap">
-    <span class="composer__mark">
-      <Icon name={tool === 'terminal' ? 'terminal' : 'chat'} size={16} />
-    </span>
-    <span class="composer__caption">{CAPTIONS[tool]}</span>
-    <button type="button" class="composer__copy" data-copy aria-label="Copy prompt">
-      <Icon name="copy" size={14} />
-      <span class="composer__copy-label">Copy</span>
-    </button>
-  </figcaption>
-  <div class="composer__box">
-    <div class="composer__text">{parts.map((p) => (/^<.*>$/.test(p) ? <mark class="composer__ph">{p}</mark> : p))}</div>
-    {tool !== 'terminal' && (
+{tool === 'terminal' || tool === 'claude-code' ? (
+  <figure class="composer win" data-tool={tool}>
+    <figcaption class="win__bar">
+      <span class="win__dots" aria-hidden="true">
+        <i class="win__dot win__dot--close" />
+        <i class="win__dot win__dot--min" />
+        <i class="win__dot win__dot--max" />
+      </span>
+      <span class="win__title">{WINDOW_TITLES[tool]}</span>
+      <button
+        type="button"
+        class="composer__copy win__copy"
+        data-copy
+        aria-label={tool === 'terminal' ? 'Copy command' : 'Copy prompt'}
+      >
+        <Icon name="copy" size={14} />
+        <span class="composer__copy-label">Copy</span>
+      </button>
+    </figcaption>
+    <div class="win__body">
+      {tool === 'terminal' ? (
+        <div class="composer__text win__cmds">
+          {lines.map((line, i) => (
+            <>
+              <span class="win__line">
+                {split(line).map((p) => (isPh(p) ? <mark class="composer__ph">{p}</mark> : p))}
+              </span>
+              {i < lines.length - 1 ? '\n' : ''}
+            </>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div class="win__input">
+            <span class="win__caret" aria-hidden="true">
+              &gt;
+            </span>
+            <div class="composer__text win__input-text">
+              {split(text).map((p) => (isPh(p) ? <mark class="composer__ph">{p}</mark> : p))}
+            </div>
+          </div>
+          <p class="win__hint" aria-hidden="true">
+            Paste into Claude Code and press Enter
+          </p>
+        </>
+      )}
+    </div>
+  </figure>
+) : (
+  <figure class="composer" data-tool={tool}>
+    <figcaption class="composer__cap">
+      <span class="composer__mark">
+        <Icon name="chat" size={16} />
+      </span>
+      <span class="composer__caption">{CAPTIONS[tool]}</span>
+      <button type="button" class="composer__copy" data-copy aria-label="Copy prompt">
+        <Icon name="copy" size={14} />
+        <span class="composer__copy-label">Copy</span>
+      </button>
+    </figcaption>
+    <div class="composer__box">
+      <div class="composer__text">{split(text).map((p) => (isPh(p) ? <mark class="composer__ph">{p}</mark> : p))}</div>
       <div class="composer__bar" aria-hidden="true">
         <span class="composer__tools">
           <Icon name="plus" size={18} />
@@ -45,6 +96,6 @@ const parts = prompt
           </span>
         </span>
       </div>
-    )}
-  </div>
-</figure>
+    </div>
+  </figure>
+)}

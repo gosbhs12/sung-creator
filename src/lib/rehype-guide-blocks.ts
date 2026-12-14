@@ -21,8 +21,6 @@ const CAPTIONS: Record<string, string> = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
   prompt: 'Copy this prompt',
-  'claude-code': 'Type into Claude Code',
-  terminal: 'Run in your terminal',
 };
 
 const h = (tagName: string, properties: Record<string, unknown> = {}, children: HNode[] = []): HNode => ({
@@ -62,10 +60,63 @@ function promptChildren(value: string): HNode[] {
   return out;
 }
 
+/** Window titles for the app-styled cards (terminal commands, Claude Code prompts). */
+const WINDOW_TITLES: Record<string, string> = { terminal: 'Terminal', 'claude-code': 'Claude Code' };
+
+/**
+ * Terminal and Claude Code blocks look like the apps themselves: a dark window with the three
+ * window dots, a centered title and a copy button. Terminal lines get a "$" prompt and Claude Code
+ * text sits in its input box behind a ">"; both are drawn by CSS so they are never copied.
+ */
+function windowCard(tool: string, value: string): HNode {
+  const isTerminal = tool === 'terminal';
+  const lines = value.split('\n');
+  const text = isTerminal
+    ? h(
+        'div',
+        { className: ['composer__text', 'win__cmds'] },
+        lines.flatMap((line, i) => [
+          h('span', { className: ['win__line'] }, promptChildren(line)),
+          ...(i < lines.length - 1 ? [t('\n')] : []),
+        ]),
+      )
+    : h('div', { className: ['composer__text', 'win__input-text'] }, promptChildren(value));
+  return h('figure', { className: ['composer', 'win'], dataTool: tool }, [
+    h('figcaption', { className: ['win__bar'] }, [
+      h('span', { className: ['win__dots'], ariaHidden: 'true' }, [
+        h('i', { className: ['win__dot', 'win__dot--close'] }),
+        h('i', { className: ['win__dot', 'win__dot--min'] }),
+        h('i', { className: ['win__dot', 'win__dot--max'] }),
+      ]),
+      h('span', { className: ['win__title'] }, [t(WINDOW_TITLES[tool])]),
+      h(
+        'button',
+        {
+          type: 'button',
+          className: ['composer__copy', 'win__copy'],
+          dataCopy: '',
+          ariaLabel: isTerminal ? 'Copy command' : 'Copy prompt',
+        },
+        [icon('copy', 14), h('span', { className: ['composer__copy-label'] }, [t('Copy')])],
+      ),
+    ]),
+    isTerminal
+      ? h('div', { className: ['win__body'] }, [text])
+      : h('div', { className: ['win__body'] }, [
+          h('div', { className: ['win__input'] }, [
+            h('span', { className: ['win__caret'], ariaHidden: 'true' }, [t('>')]),
+            text,
+          ]),
+          h('p', { className: ['win__hint'], ariaHidden: 'true' }, [t('Paste into Claude Code and press Enter')]),
+        ]),
+  ]);
+}
+
 function composer(tool: string, value: string): HNode {
+  if (tool in WINDOW_TITLES) return windowCard(tool, value);
   return h('figure', { className: ['composer'], dataTool: tool }, [
     h('figcaption', { className: ['composer__cap'] }, [
-      h('span', { className: ['composer__mark'] }, [icon(tool === 'terminal' ? 'terminal' : 'chat')]),
+      h('span', { className: ['composer__mark'] }, [icon('chat')]),
       h('span', { className: ['composer__caption'] }, [t(CAPTIONS[tool])]),
       h('button', { type: 'button', className: ['composer__copy'], dataCopy: '', ariaLabel: 'Copy prompt' }, [
         icon('copy', 14),
@@ -74,7 +125,7 @@ function composer(tool: string, value: string): HNode {
     ]),
     h('div', { className: ['composer__box'] }, [
       h('div', { className: ['composer__text'] }, promptChildren(value)),
-      ...(tool === 'terminal' ? [] : [composerBar()]),
+      composerBar(),
     ]),
   ]);
 }
@@ -122,7 +173,8 @@ function transform(nodes: HNode[]): HNode[] {
     if (n.type === 'element' && n.tagName === 'pre' && n.children?.[0]?.tagName === 'code') {
       const cls = (n.children[0].properties?.className as string[] | undefined) ?? [];
       const lang = cls.find((c) => c.startsWith('language-'))?.slice('language-'.length);
-      if (lang && lang in CAPTIONS) return composer(lang, textOf(n.children[0]).replace(/\n+$/, ''));
+      if (lang && (lang in CAPTIONS || lang in WINDOW_TITLES))
+        return composer(lang, textOf(n.children[0]).replace(/\n+$/, ''));
     }
     if (n.children) n.children = transform(n.children);
     return n;

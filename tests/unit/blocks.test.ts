@@ -72,11 +72,21 @@ test('no Quick Start heading or no links → nothing inserted', () => {
   assert.equal(run([el('h2', [], [text('Quick Start')])]).length, 1);
 });
 
-test('```terminal and ```claude-code fences become cards; terminal has no chat bar', () => {
-  const [term] = run([codeBlock('terminal', 'npm install -g some-tool\n')]);
-  assert.equal(textOf(find(term, 'composer__caption')!), 'Run in your terminal');
+test('```terminal renders as a terminal window: title, copy, one line per command, text copies without "$"', () => {
+  const [term] = run([codeBlock('terminal', 'brew install rtk\nrtk init -g\n')]);
+  assert.ok(String(term.properties?.className).includes('win'));
+  assert.equal(textOf(find(term, 'win__title')!), 'Terminal');
+  assert.ok(find(term, 'win__dots'));
   assert.equal(find(term, 'composer__bar'), undefined);
-  const [cc] = run([codeBlock('claude-code', '/compact')]);
-  assert.equal(textOf(find(cc, 'composer__caption')!), 'Type into Claude Code');
-  assert.ok(find(cc, 'composer__bar'));
+  const body = find(term, 'composer__text')!;
+  assert.equal(textOf(body), 'brew install rtk\nrtk init -g'); // what the copy button copies
+  assert.equal((body.children ?? []).filter((c) => c.type === 'element').length, 2);
+});
+
+test('```claude-code renders as a Claude Code window with an input box', () => {
+  const [cc] = run([codeBlock('claude-code', '/compact keep <the API changes>')]);
+  assert.equal(textOf(find(cc, 'win__title')!), 'Claude Code');
+  assert.ok(find(cc, 'win__input'));
+  assert.equal(textOf(find(cc, 'composer__text')!), '/compact keep <the API changes>');
+  assert.ok(find(cc, 'composer__ph'));
 });

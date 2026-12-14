@@ -19,7 +19,10 @@ import { serveDir } from './lib/static-server.ts';
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, 'dist');
-const OUT = join(ROOT, 'docs/copy/english-copy.md');
+// --guide <slug>: only that guide page (its interface text and the guide itself) → docs/copy/guide-<slug>.md
+const guideArg = process.argv.indexOf('--guide');
+const ONLY = guideArg > -1 ? process.argv[guideArg + 1] : '';
+const OUT = join(ROOT, ONLY ? `docs/copy/guide-${ONLY}.md` : 'docs/copy/english-copy.md');
 if (!existsSync(join(DIST, 'index.html'))) {
   console.error('No build found. Run `pnpm build` first.');
   process.exit(1);
@@ -78,6 +81,7 @@ const plain = (t: string) =>
   t
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // markdown link → its text
     .replace(/\*\*|`/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -85,7 +89,7 @@ const plainGuides = plain(allGuideText);
 /** Text that comes from a guide (titles, summaries, body) is listed under Guides, not here. */
 const fromGuide = (t: string, strict = false) => {
   const p = plain(t);
-  return (strict ? p.length >= 4 : p.length >= 20) && plainGuides.includes(p.slice(0, 60));
+  return (strict ? p.length >= 3 : p.length >= 20) && plainGuides.includes(p.slice(0, 60));
 };
 
 const taxonomyLabels = new Set(
@@ -94,14 +98,20 @@ const taxonomyLabels = new Set(
   ),
 );
 
-const PAGES: [string, string][] = [
-  ['Home', '/'],
-  ['Guide list', '/guides/'],
-  ['Guide page (template, guide text excluded)', `/guides/${firstGuide}/`],
-  ['Contact', '/contact/'],
-  ['Privacy policy', '/privacy/'],
-  ['404', '/404.html'],
-];
+const PAGES: [string, string][] = ONLY
+  ? [['Guide page (everything around the guide text)', `/guides/${ONLY}/`]]
+  : [
+      ['Home', '/'],
+      ['Guide list', '/guides/'],
+      ['Guide page (template, guide text excluded)', `/guides/${firstGuide}/`],
+      ['Contact', '/contact/'],
+      ['Privacy policy', '/privacy/'],
+      ['404', '/404.html'],
+    ];
+if (ONLY && !existsSync(join(DIST, 'guides', ONLY, 'index.html'))) {
+  console.error(`No built page for guide "${ONLY}". Is it published (not a draft) and built?`);
+  process.exit(1);
+}
 
 type Item = { kind: string; text: string; fragments: string[]; region: string };
 const browser = await chromium.launch();
@@ -145,7 +155,7 @@ for (const [title, path] of PAGES) {
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       const p = n.parentElement;
-      if (!p || p.closest('script, style, noscript, svg, code, pre, .composer__text')) continue;
+      if (!p || p.closest('script, style, noscript, svg, pre, .composer__text, .print-brand')) continue;
       const b = blockOf(n);
       if (!b) continue;
       if (!groups.has(b)) groups.set(b, []);
@@ -200,7 +210,7 @@ for (const [title, path] of PAGES) {
     seen.add(key);
     keep.push({ ...it, text, id: '', src: sourceOf(it.fragments) });
   }
-  if (title === 'Home') shared = keep.filter((i) => i.region.startsWith('shared'));
+  if (title === 'Home' || ONLY) shared = keep.filter((i) => i.region.startsWith('shared'));
   sections.push({ title, items: keep.filter((i) => !i.region.startsWith('shared')) });
 }
 await browser.close();
@@ -211,7 +221,7 @@ const scriptMsgs: (Item & { id: string; src: string })[] = [];
 /* prompt-card captions (only some appear on the sample guide page) */
 const blocksSrc = readFileSync(join(ROOT, 'src/lib/rehype-guide-blocks.ts'), 'utf8');
 const captionBlock = /const CAPTIONS[^{]*\{([\s\S]*?)\}/.exec(blocksSrc)?.[1] ?? '';
-for (const m of captionBlock.matchAll(/:\s*'([^']+)'/g)) {
+for (const m of ONLY ? [] : captionBlock.matchAll(/:\s*'([^']+)'/g)) {
   if (seen.has(`caption|${m[1]}`)) continue;
   seen.add(`caption|${m[1]}`);
   scriptMsgs.push({
@@ -230,10 +240,40 @@ const labelsOf = (name: string) =>
   [
     ...(new RegExp(`export const ${name} = \\{([\\s\\S]*?)\\}`).exec(schemaSrc)?.[1] ?? '').matchAll(/:\s*'([^']+)'/g),
   ].map((m) => m[1]);
+const entriesOf = (name: string) =>
+  [
+    ...(new RegExp(`export const ${name} = \\{([\\s\\S]*?)\\}`).exec(schemaSrc)?.[1] ?? '').matchAll(
+      /'?([\w-]+)'?:\s*'([^']+)'/g,
+    ),
+  ].map((m) => ({ key: m[1], label: m[2] }));
+let usedKeys: Set<string> | null = null;
+if (ONLY) {
+  const src = readFileSync(
+    join(
+      ROOT,
+      'src/content/guides',
+      guideFiles.find((g) => g.endsWith(`-${ONLY}.mdx`))!,
+    ),
+    'utf8',
+  );
+  const list = (field: string) =>
+    (new RegExp(`^${field}: \\[([^\\]]*)\\]`, 'm').exec(src)?.[1] ?? '').split(',').map((x) => x.trim());
+  usedKeys = new Set([...list('tools'), ...list('topics')]);
+}
 const taxonomy = [
-  ...labelsOf('TOOLS').map((t) => ({ kind: 'tool label', text: t })),
-  ...labelsOf('TOPICS').map((t) => ({ kind: 'topic label', text: t })),
-].map((t) => ({ ...t, fragments: [t.text], region: 'page', id: '', src: 'src/content/schema.ts' }));
+  ...entriesOf('TOOLS').map((t) => ({ ...t, kind: 'tool label' })),
+  ...entriesOf('TOPICS').map((t) => ({ ...t, kind: 'topic label' })),
+]
+  .filter((t) => !usedKeys || usedKeys.has(t.key))
+  .map((t) => ({
+    kind: t.kind,
+    text: t.label,
+    fragments: [t.label],
+    region: 'page',
+    id: '',
+    src: 'src/content/schema.ts',
+  }));
+void labelsOf;
 
 /* script-only messages */
 for (const f of [
@@ -259,7 +299,7 @@ for (const f of [
 /* ---------- 2. guides ---------- */
 type GItem = { id: string; kind: string; text: string };
 const guides: { slug: string; file: string; title: string; items: GItem[] }[] = [];
-for (const f of guideFiles) {
+for (const f of ONLY ? guideFiles.filter((g) => g.endsWith(`-${ONLY}.mdx`)) : guideFiles) {
   const raw = readFileSync(join(ROOT, 'src/content/guides', f), 'utf8');
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(raw);
   if (!m) continue;
@@ -357,9 +397,9 @@ const commit = (() => {
 const uiCount = n;
 const gCount = guides.reduce((a, g) => a + g.items.length, 0);
 
-const md = `# English copy inventory
+const md = `# ${ONLY ? `English copy: ${guides[0]?.title ?? ONLY} (guide page)` : 'English copy inventory'}
 
-Every English string a visitor sees on the site, for a wording review. Generated by
+${ONLY ? `Every English string on the guide page /guides/${ONLY}/ (the page around the guide and the guide itself), for a wording review.` : 'Every English string a visitor sees on the site, for a wording review.'} Generated by
 \`scripts/extract-copy.ts\` from commit \`${commit}\` (${new Date().toISOString().slice(0, 10)}).
 ${uiCount} interface strings and ${gCount} guide strings across ${guides.length} guides.
 
@@ -389,7 +429,7 @@ vague, salesy or AI-written, and propose a rewrite written from scratch, not a w
 
 ## Site interface
 
-### Shared on every page (header, footer, bottom bar)
+${ONLY ? '### Header and footer on this page' : '### Shared on every page (header, footer, bottom bar)'}
 
 ${shared.map(uiBlock).join('\n')}
 ${sections.map((s) => `### ${s.title}\n\n${s.items.map(uiBlock).join('\n')}`).join('\n')}

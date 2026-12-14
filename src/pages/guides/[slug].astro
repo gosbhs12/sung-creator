@@ -62,6 +62,7 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
 ---
 
 <BaseLayout
+  focus={LAYOUT.guideFocus}
   title={data.title}
   description={data.summary}
   type="article"
@@ -83,7 +84,7 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
           </p>
           <span class="pen-note">unsubscribe in one click</span>
         </div>
-        <a class="btn btn--paper" href={withBase('/#subscribe')}>
+        <a class="btn btn--paper promo__cta" href={LAYOUT.guideFocus ? '#gate' : withBase('/#subscribe')}>
           {CTA.subscribe}
         </a>
       </div>
@@ -177,7 +178,9 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
             <p class="gate__note">No spam, just new guides and tips. Every email has a one-click unsubscribe link.</p>
             <p class="gate__note">
               I use your email only to send you these guides, and I keep it until you unsubscribe.{' '}
-              <a href={withBase('/privacy/')}>Privacy Policy</a>
+              <a href={withBase('/privacy/')} target="_blank" rel="noopener">
+                Privacy Policy<span class="sr-only"> (opens in a new tab)</span>
+              </a>
             </p>
           </section>
         )}
@@ -187,11 +190,13 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
           More free guides from {SITE.name}: {absoluteUrl('/guides/', site)}
         </p>
 
-        <div class="more">
-          <a class="btn btn--line" href={withBase('/guides/')}>
-            {CTA.browse}
-          </a>
-        </div>
+        {!LAYOUT.guideFocus && (
+          <div class="more">
+            <a class="btn btn--line" href={withBase('/guides/')}>
+              {CTA.browse}
+            </a>
+          </div>
+        )}
       </div>
     </div>
   </article>
@@ -253,6 +258,10 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
     align-items: center;
     gap: 8px;
     margin-bottom: 10px;
+  }
+  /* focus mode: the band's button jumps to the on-page gate, so hide it once unlocked */
+  :global(html.is-unlocked) .promo__cta[href='#gate'] {
+    display: none;
   }
   .promo .sticker {
     padding: 4px 10px;

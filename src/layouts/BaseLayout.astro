@@ -9,8 +9,11 @@ import StickyBar from '../components/StickyBar.astro';
 import Analytics from '../components/Analytics.astro';
 import { SITE, UNLOCK_STORAGE_KEY, DOWNLOAD_TOKEN_KEY, LAYOUT } from '../site.config';
 
-type Props = SeoProps;
-const props = Astro.props;
+type Props = SeoProps & {
+  /** guide focus mode (LAYOUT.guideFocus): only the page content, no navigation off the page */
+  focus?: boolean;
+};
+const { focus = false, ...props } = Astro.props;
 // Font faces from src/theme.config.ts (a role that shares the body family is not loaded twice)
 const faces = fontRolesToLoad().map((role) => ({
   // Astro types this prop from the fonts configured at build time, so a dynamic name needs a cast
@@ -51,12 +54,12 @@ const faces = fontRolesToLoad().map((role) => ({
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header />
+    <Header focus={focus} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
-    {LAYOUT.stickyBar && <StickyBar />}
+    <Footer focus={focus} />
+    {LAYOUT.stickyBar && !focus && <StickyBar />}
     <script>
       // Scroll-in reveal for .rv elements (CSS skips this under reduced motion).
       const els = document.querySelectorAll<HTMLElement>('.rv');

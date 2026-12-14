@@ -54,6 +54,7 @@ export const LAYOUT = {
   stickyBar: true, // bottom "new guide every morning" bar
   guidePromo: true, // red subscribe band at the top of each guide
   headerSocial: true, // social icons in the header (only shows once PROFILE.socials is filled)
+  guideFocus: true, // guide pages show only the guide: no links to other pages (header, footer, sticky bar)
 };
 
 export const NAV = [

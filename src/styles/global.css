@@ -450,12 +450,6 @@ button {
   display: inline-flex;
   color: var(--color-text);
 }
-/* command cards: monospace text, no chat bar */
-.composer[data-tool='terminal'] .composer__text {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  white-space: pre-wrap;
-}
 .composer__copy {
   display: inline-flex;
   align-items: center;
@@ -522,6 +516,122 @@ button {
   border-radius: 50%;
   background: var(--color-text);
   color: var(--color-surface);
+}
+
+/* ---------- app-style windows: terminal commands and Claude Code prompts ---------- */
+.win {
+  overflow: hidden;
+  border: 1px solid var(--color-term-line);
+  border-radius: var(--radius-card);
+  background: var(--color-term-bg);
+  color: var(--color-term-text);
+  box-shadow:
+    var(--shadow-soft),
+    0 14px 30px -18px color-mix(in srgb, var(--color-shadow) 55%, transparent);
+}
+.win__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--color-term-line);
+  background: var(--color-term-bar);
+}
+.win__dots {
+  display: inline-flex;
+  gap: 8px;
+}
+.win__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.win__dot--close {
+  background: var(--color-dot-close);
+}
+.win__dot--min {
+  background: var(--color-dot-min);
+}
+.win__dot--max {
+  background: var(--color-dot-max);
+}
+.win__title {
+  color: var(--color-term-muted);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+.win .win__copy {
+  justify-self: end;
+  min-height: 34px;
+  border: 1px solid var(--color-term-line);
+  border-radius: var(--radius-inline);
+  background: color-mix(in srgb, var(--color-term-text) 8%, transparent);
+  color: var(--color-term-text);
+  box-shadow: none;
+}
+.win .win__copy:hover,
+.win .win__copy[data-state='copied'] {
+  background: color-mix(in srgb, var(--color-term-text) 18%, transparent);
+  color: var(--color-term-text);
+}
+.win__body {
+  padding: 18px 20px;
+}
+.win .composer__text {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* one command per line; a wrapped command lines up after its "$" instead of under it */
+.win .win__cmds {
+  white-space: normal;
+}
+.win__line {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+  white-space: pre-wrap;
+}
+/* "$ " before every command line: drawn, not copied */
+.win__line::before {
+  content: '$ ';
+  color: var(--color-term-prompt);
+  font-weight: var(--weight-bold);
+}
+.win__line:empty::before {
+  content: none;
+}
+/* Claude Code's input box */
+.win__input {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-term-muted);
+  border-radius: var(--radius-inline);
+}
+.win__caret {
+  color: var(--color-term-claude);
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+  line-height: 1.75;
+}
+.win__hint {
+  margin: 8px 0 0 2px;
+  color: var(--color-term-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.win .composer__ph {
+  border-bottom: 2px solid var(--color-term-claude);
+  background: color-mix(in srgb, var(--color-term-claude) 22%, transparent);
+  color: var(--color-term-text);
 }
 
 .linkbtns {

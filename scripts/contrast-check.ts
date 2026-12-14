@@ -41,6 +41,12 @@ const PAIRS: Pair[] = [
   { fg: 'border-strong', bg: 'surface', min: 3, use: 'boundary on card' },
   { fg: 'text', bg: 'surface', min: 3, use: 'input 2px boundary' },
   { fg: 'accent', bg: 'bg', min: 3, use: 'filled button vs page' },
+  { fg: 'term-text', bg: 'term-bg', min: 4.5, use: 'terminal command text' },
+  { fg: 'term-muted', bg: 'term-bar', min: 4.5, use: 'terminal window title' },
+  { fg: 'term-muted', bg: 'term-bg', min: 4.5, use: 'Claude Code hint line' },
+  { fg: 'term-prompt', bg: 'term-bg', min: 3, use: 'terminal $ prompt (bold)' },
+  { fg: 'term-claude', bg: 'term-bg', min: 3, use: 'Claude Code > caret (bold)' },
+  { fg: 'term-text', bg: 'term-bar', min: 4.5, use: 'copy button on the title bar' },
   { fg: 'accent', bg: 'surface-muted', min: 3, use: 'filled button vs cream section' },
 ];
 
