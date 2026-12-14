@@ -3,7 +3,7 @@
  * pnpm validate --check  검증만 (빌드·CI용, 파일을 고치지 않음)
  * MAX_PDF_MB=20 pnpm validate   PDF 용량 상한 변경 (기본 15MB)
  */
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { readGuideEntries, writePdfMeta, PDF_DIR } from './lib/frontmatter.ts';
 import { validateGuides } from './lib/validate.ts';
 import { guideSlug } from '../src/lib/text.ts';
@@ -24,8 +24,8 @@ if (!checkOnly && result.fixes.length) {
 }
 
 const used = new Set(entries.map((e) => guideSlug(e.id)));
-for (const f of readdirSync(PDF_DIR).filter((f) => f.endsWith('.pdf'))) {
-  if (!used.has(f.replace(/\.pdf$/, ''))) result.warnings.push(`public/pdfs/${f}: 연결된 가이드가 없습니다.`);
+for (const f of existsSync(PDF_DIR) ? readdirSync(PDF_DIR).filter((f) => f.endsWith('.pdf')) : []) {
+  if (!used.has(f.replace(/\.pdf$/, ''))) result.warnings.push(`${PDF_DIR}/${f}: 연결된 가이드가 없습니다.`);
 }
 
 for (const w of result.warnings) console.warn(`⚠ ${w}`);

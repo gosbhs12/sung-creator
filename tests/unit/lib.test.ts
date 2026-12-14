@@ -65,3 +65,20 @@ test('readingMinutes: ~220 English words per minute, min 1', () => {
   assert.equal(readingMinutes('word '.repeat(660)), 3);
   assert.equal(readingMinutes('word '.repeat(100)), 1);
 });
+
+/* ---------- subscriber-only PDF links ---------- */
+import { pdfState, pdfUrl } from '../../src/lib/pdf.ts';
+
+test('pdfState: no Worker → unavailable; Worker without pass → needs-email; with pass → ready', () => {
+  assert.equal(pdfState('', 'pass'), 'unavailable');
+  assert.equal(pdfState('https://w.example/', null), 'needs-email');
+  assert.equal(pdfState('https://w.example/', 'pass'), 'ready');
+});
+
+test('pdfUrl builds the Worker download link with or without a trailing slash', () => {
+  assert.equal(
+    pdfUrl('https://w.example/', 'find-skills', 'a.b.c', true),
+    'https://w.example/pdf/find-skills?t=a.b.c&dl=1',
+  );
+  assert.equal(pdfUrl('https://w.example', 'find-skills', 'a.b.c', false), 'https://w.example/pdf/find-skills?t=a.b.c');
+});

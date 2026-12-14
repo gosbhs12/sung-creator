@@ -59,7 +59,7 @@ export function buildPayload(input: FormInput, ctx: FormContext, now: Date = new
   };
 }
 
-export type PostResult = { ok: true; stored: boolean } | { ok: false; error: string };
+export type PostResult = { ok: true; stored: boolean; downloadToken?: string } | { ok: false; error: string };
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -79,8 +79,13 @@ export async function postSubscribe(endpoint: string, payload: Payload, fetchImp
   } catch {
     return { ok: false, error: 'network' };
   }
-  const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-  if (data?.ok === true) return { ok: true, stored: true };
+  const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; downloadToken?: unknown } | null;
+  if (data?.ok === true)
+    return {
+      ok: true,
+      stored: true,
+      ...(typeof data.downloadToken === 'string' && data.downloadToken && { downloadToken: data.downloadToken }),
+    };
   return { ok: false, error: data?.error ?? `http_${res.status}` };
 }
 

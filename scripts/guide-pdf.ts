@@ -1,9 +1,15 @@
 /**
  * Printable PDF of a guide, in the guide page's own style.
  *
- *   pnpm pdf <slug>            build, render one guide, save public/pdfs/<slug>.pdf, record size + pages
- *   pnpm pdf --all             same for every guide that is not a draft
- *   pnpm pdf <slug> --no-build reuse the last PDF build (.pdf-build/) to iterate faster
+ *   pnpm pdf <slug>               build, render one guide to .pdfs/<slug>.pdf, record size + pages
+ *   pnpm pdf --all                same for every guide that is not a draft
+ *   pnpm pdf <slug> --upload      …then upload it (and index.json) to the private R2 bucket
+ *   pnpm pdf <slug> --upload-only upload what is already in .pdfs/ without rendering
+ *   pnpm pdf <slug> --no-build    reuse the last PDF build (.pdf-build/) to iterate faster
+ *
+ * PDFs are subscriber-only: they are not committed and not part of the site. The Worker
+ * (workers/subscribe, GET /pdf/<slug>) serves them from R2 to people with a signed pass.
+ * Uploading uses wrangler with your Cloudflare login; bucket: PDF_BUCKET (default sung-guide-pdfs).
  *
  * How: builds the site into .pdf-build/ with PUBLISH_NOW in the far future (so scheduled guides
  * render too), opens /guides/<slug>/ in Chromium with the guide unlocked, and prints it with the
@@ -12,7 +18,7 @@
  * title and page numbers. Then writes pdf.sizeKB / pdf.pages into the guide's frontmatter.
  */
 import { execSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
@@ -29,13 +35,16 @@ const BASE = process.env.PUBLIC_BASE_PATH || '/sung-creator/';
 const args = process.argv.slice(2);
 const all = args.includes('--all');
 const noBuild = args.includes('--no-build');
+const uploadOnly = args.includes('--upload-only');
+const upload = uploadOnly || args.includes('--upload');
+const BUCKET = process.env.PDF_BUCKET || 'sung-guide-pdfs';
 const wanted = args.filter((a) => !a.startsWith('--'));
 
 const entries = readGuideEntries().filter((e) => !(e.data as { draft?: boolean }).draft);
 const bySlug = new Map(entries.map((e) => [guideSlug(e.id), e]));
 const slugs = all ? [...bySlug.keys()] : wanted;
 if (!slugs.length) {
-  console.error('Usage: pnpm pdf <slug> [more slugs] | pnpm pdf --all   (add --no-build to reuse the last build)');
+  console.error('Usage: pnpm pdf <slug> [more slugs] | pnpm pdf --all   [--upload | --upload-only] [--no-build]');
   console.error(`Guides: ${[...bySlug.keys()].join(', ')}`);
   process.exit(1);
 }
@@ -43,6 +52,42 @@ const unknown = slugs.filter((s) => !bySlug.has(s));
 if (unknown.length) {
   console.error(`Unknown or draft guide: ${unknown.join(', ')}`);
   process.exit(1);
+}
+
+/** Upload rendered PDFs plus index.json (title + publish date per guide, read by the Worker). */
+function uploadToBucket(list: string[]): void {
+  const manifest = Object.fromEntries(
+    entries.map((e) => {
+      const d = e.data as { title: string; publishDate: string | Date };
+      const date = d.publishDate instanceof Date ? d.publishDate.toISOString().slice(0, 10) : String(d.publishDate);
+      return [guideSlug(e.id), { title: d.title, publishDate: date }];
+    }),
+  );
+  mkdirSync(PDF_DIR, { recursive: true });
+  const manifestFile = join(PDF_DIR, 'index.json');
+  writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
+  const put = (key: string, file: string, type: string) =>
+    execSync(
+      `pnpm dlx wrangler@4 r2 object put "${BUCKET}/${key}" --file="${file}" --content-type="${type}" --remote`,
+      { stdio: ['ignore', 'ignore', 'inherit'] },
+    );
+  for (const slug of list) {
+    const file = join(PDF_DIR, `${slug}.pdf`);
+    if (!existsSync(file)) {
+      console.error(`✖ ${slug}: ${file} not found; render it first (pnpm pdf ${slug})`);
+      process.exitCode = 1;
+      continue;
+    }
+    put(`${slug}.pdf`, file, 'application/pdf');
+    console.log(`↑ r2://${BUCKET}/${slug}.pdf`);
+  }
+  put('index.json', manifestFile, 'application/json');
+  console.log(`↑ r2://${BUCKET}/index.json (${Object.keys(manifest).length} guides)`);
+}
+
+if (uploadOnly) {
+  uploadToBucket(slugs);
+  process.exit();
 }
 
 if (!noBuild || !existsSync(join(BUILD_DIR, 'index.html'))) {
@@ -119,3 +164,4 @@ for (const slug of slugs) {
 await browser.close();
 site.close();
 if (failed) process.exit(1);
+if (upload) uploadToBucket(slugs);

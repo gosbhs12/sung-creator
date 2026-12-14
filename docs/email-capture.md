@@ -80,25 +80,46 @@ rerify는 `subscriber.created`에 환영 메일, 이후 새 가이드 공개 메
    - Widget mode: **Managed**
    - Hostnames: `gosbhs12.github.io`, `localhost` (커스텀 도메인을 붙이면 추가)
    - 발급되는 **Site key**(공개)와 **Secret key**(비밀)를 적어 둔다.
-2. **D1 데이터베이스**
+2. **D1 데이터베이스와 PDF 버킷(R2)**
    ```bash
    npx wrangler@4 login
-   npx wrangler@4 d1 create gamdo-guides            # 출력된 database_id를 wrangler.jsonc에 넣기
-   npx wrangler@4 d1 execute gamdo-guides --remote --file=workers/subscribe/schema.sql
+   npx wrangler@4 d1 create sung-guides             # 출력된 database_id를 workers/subscribe/wrangler.jsonc에 넣기
+   npx wrangler@4 d1 execute sung-guides --remote --file=workers/subscribe/schema.sql
+   npx wrangler@4 r2 bucket create sung-guide-pdfs  # 비공개 버킷 (공개 URL 켜지 말 것)
    ```
 3. **Worker 배포**
    ```bash
    cd workers/subscribe
    npx wrangler@4 secret put TURNSTILE_SECRET        # 1번의 Secret key
+   npx wrangler@4 secret put DOWNLOAD_SECRET         # PDF 링크 서명용, 아무 긴 랜덤 문자열 (예: openssl rand -base64 48)
    npx wrangler@4 secret put RERIFY_WEBHOOK_SECRET   # rerify와 합의한 값 (없으면 건너뜀)
    # wrangler.jsonc의 RERIFY_WEBHOOK_URL에 rerify 엔드포인트 입력 (없으면 비워 두면 저장만 함)
-   npx wrangler@4 deploy                             # → https://gamdo-guides-subscribe.<계정>.workers.dev
+   npx wrangler@4 deploy                             # → https://sung-guides.<계정>.workers.dev
    ```
-4. **사이트에 연결** — GitHub 저장소 Settings → Secrets and variables → Actions → **Variables**
+4. **PDF 올리기** (저장소 루트에서)
+   ```bash
+   pnpm pdf --all --upload                           # 모든 가이드 PDF + index.json을 버킷에 업로드
+   ```
+   이후에는 가이드를 새로 쓰거나 고칠 때마다 `pnpm pdf <slug> --upload`.
+5. **사이트에 연결** — GitHub 저장소 Settings → Secrets and variables → Actions → **Variables**
    - `PUBLIC_SUBSCRIBE_ENDPOINT` = 3번의 Worker URL
    - `PUBLIC_TURNSTILE_SITE_KEY` = 1번의 Site key
    - Actions에서 배포 워크플로를 다시 실행하면 적용된다.
-5. **확인** — 사이트에서 이메일 등록 → `npx wrangler@4 d1 execute gamdo-guides --remote --command "SELECT * FROM subscribers"`
+6. **확인**
+   - 사이트에서 이메일 등록 → `npx wrangler@4 d1 execute sung-guides --remote --command "SELECT * FROM subscribers"`
+   - 등록 후 가이드 맨 아래 **Download PDF**가 열리는지, 같은 링크에서 `?t=…`를 지우면 가이드의 이메일 입력창으로 돌아가는지
+
+## PDF는 이메일을 남긴 사람만 받는다
+
+PDF는 사이트에도 저장소에도 없다. 비공개 R2 버킷에 있고 Worker가 내려준다.
+
+1. 이메일 등록이 성공하면 Worker가 **서명된 다운로드 패스**를 돌려준다(`downloadToken`). 이메일 대신 이메일 해시 일부와 만료 시각(400일)만 들어 있고, `DOWNLOAD_SECRET`으로 서명한다.
+2. 사이트는 패스를 브라우저에 저장하고(`sung.guides.pdfToken`) PDF 버튼 주소를 `GET {Worker}/pdf/<slug>?t=<패스>`로 채운다.
+3. Worker는 서명·만료를 확인하고, `index.json`으로 공개일이 지났는지 확인한 뒤 버킷에서 PDF를 보낸다. 패스가 없거나 틀리면 그 가이드의 이메일 입력창(`#gate`)으로 돌려보낸다.
+
+화면 상태: 잠김 → 이메일 입력 후 **Download PDF**. 예전에 패스 없이 잠금만 풀린 브라우저에는 "Enter your email once more to get the PDF"와 입력창이 다시 보인다. Worker가 연결되지 않은 빌드(로컬, 설정 전 배포)에서는 "The printable PDF is coming soon."
+
+패스를 다른 사람에게 넘기면 그 사람도 받을 수 있다(링크 공유). 막으려면 `DOWNLOAD_SECRET`을 바꾸면 기존 패스가 모두 무효가 되고, 구독자는 이메일을 한 번 더 입력하면 된다.
 
 ### 로컬 개발
 
@@ -109,11 +130,11 @@ rerify는 `subscriber.created`에 환영 메일, 이후 새 가이드 공개 메
 ## 내보내기
 
 ```bash
-npx wrangler@4 d1 execute gamdo-guides --remote --json \
+npx wrangler@4 d1 execute sung-guides --remote --json \
   --command "SELECT email, marketing_consent, created_at FROM subscribers WHERE unsubscribed_at IS NULL"
 ```
 
 ## 한계
 
 - 잠긴 섹션은 HTML 안에 있고 CSS로 숨긴다. 소스 보기로는 읽을 수 있다(레퍼런스는 서버에서 아예 빼서 보낸다). 진짜로 가리려면 본문을 Worker에서 내려줘야 한다 → `docs/backlog.md`.
-- PDF URL은 공개 정적 파일이다.
+- PDF는 서명된 패스로만 받을 수 있다(위). 2026-12-14 이전 커밋에는 `public/pdfs/`의 옛 PDF가 저장소 기록에 남아 있다(기록을 다시 쓰지 않는 한 GitHub에서 볼 수 있음).

@@ -1,5 +1,5 @@
 import { buildPayload, checkForm, errorMessage, postSubscribe } from '../lib/subscribe-core';
-import { UNLOCK_STORAGE_KEY } from '../site.config';
+import { UNLOCK_STORAGE_KEY, DOWNLOAD_TOKEN_KEY } from '../site.config';
 
 const ENDPOINT: string = import.meta.env.PUBLIC_SUBSCRIBE_ENDPOINT ?? '';
 const SITE_KEY: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
@@ -15,9 +15,10 @@ declare global {
 }
 
 // ---------- unlock state ----------
-export function markUnlocked(): void {
+export function markUnlocked(downloadToken?: string): void {
   try {
     localStorage.setItem(UNLOCK_STORAGE_KEY, '1');
+    if (downloadToken) localStorage.setItem(DOWNLOAD_TOKEN_KEY, downloadToken);
   } catch {
     /* private mode: unlock for this page view only */
   }
@@ -138,7 +139,7 @@ async function onSubmit(e: SubmitEvent) {
 
   form.reset();
   setMessage(form, 'ok', "You're in! Every guide and PDF is now unlocked.");
-  markUnlocked();
+  markUnlocked(result.downloadToken);
 }
 
 export function bindSubscribeForms(): void {

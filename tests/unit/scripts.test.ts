@@ -59,12 +59,18 @@ test('valid input has no errors or warnings', async () => {
   assert.deepEqual(r.errors, []);
   assert.deepEqual(r.warnings, []);
 });
-test('missing PDF is an error', async () => {
+test('missing local PDF is a warning (PDFs live in the private bucket)', async () => {
   const r = await run([entry('2026-12-15-gamma')]);
+  assert.deepEqual(r.errors, []);
   assert.ok(
-    r.errors.some((e) => e.includes('PDF 파일이 없습니다')),
-    r.errors.join('\n'),
+    r.warnings.some((w) => w.includes('pnpm pdf gamma --upload')),
+    r.warnings.join('\n'),
   );
+});
+test('no local PDF folder (CI): PDF checks are skipped', async () => {
+  const r = await validateGuides([entry('2026-12-15-gamma')], { pdfDir: join(pdfDir, 'nope'), maxPdfMB: 15 });
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, []);
 });
 test('pdf.file name must match slug', async () => {
   const r = await run([entry('2026-12-15-alpha', { pdf: { file: '/pdfs/beta.pdf', sizeKB: pdfKB } })]);

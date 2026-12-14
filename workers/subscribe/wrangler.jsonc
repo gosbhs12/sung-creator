@@ -1,6 +1,7 @@
-// Cloudflare Worker that receives guide signups. Setup: docs/email-capture.md
+// Cloudflare Worker: guide signups (POST /) and subscriber-only PDF downloads (GET /pdf/<slug>).
+// Setup: docs/email-capture.md
 {
-  "name": "gamdo-guides-subscribe",
+  "name": "sung-guides",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
@@ -11,15 +12,20 @@
     "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost",
     // rerify endpoint that sends the welcome / new-guide mail. Leave empty to only store.
     "RERIFY_WEBHOOK_URL": "",
+    // Public site root; a PDF link without a valid token redirects to the guide's email gate here.
+    "SITE_URL": "https://gosbhs12.github.io/sung-creator",
   },
   // Secrets (never in this file):
   //   npx wrangler@4 secret put TURNSTILE_SECRET
   //   npx wrangler@4 secret put RERIFY_WEBHOOK_SECRET
+  //   npx wrangler@4 secret put DOWNLOAD_SECRET      (any long random string; signs PDF links)
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "gamdo-guides",
+      "database_name": "sung-guides",
       "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create",
     },
   ],
+  // Private bucket with the guide PDFs and index.json (uploaded by `pnpm pdf <slug> --upload`).
+  "r2_buckets": [{ "binding": "PDFS", "bucket_name": "sung-guide-pdfs" }],
 }

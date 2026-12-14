@@ -40,7 +40,7 @@ Settings → General → Repository name. 주소가 `https://gosbhs12.github.io/
 
 `.github/workflows/deploy-cloudflare.yml` — `workflow_dispatch`만.
 
-1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → "Direct Upload"로 프로젝트 `gamdo-guides` 생성
+1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → "Direct Upload"로 프로젝트 `sung-creator` 생성
 2. 저장소 Secrets: `CLOUDFLARE_API_TOKEN`(Pages 편집 권한), `CLOUDFLARE_ACCOUNT_ID` / Variables: `CLOUDFLARE_SITE_URL`
 3. Actions → "Deploy to Cloudflare Pages (manual)" 실행
 4. 매일 자동 공개를 하려면 이 워크플로에 `schedule`을 추가
@@ -64,4 +64,4 @@ Settings → General → Repository name. 주소가 `https://gosbhs12.github.io/
 - 하루 1개 기준 1년 누적: 200KB → 약 **70MB**, 2MB → 약 **730MB**, 5MB → 약 **1.8GB**.
 - GitHub Pages 사이트 1GB 한도와 git 저장소 비대화(클론·CI 시간 증가)를 생각하면, **평균 1MB를 넘기 시작하면 PDF를 Cloudflare R2로 분리**하는 게 맞다. R2는 저장 10GB/월 무료, 송신 비용 없음.
   - 그때는 `pdf.file`을 R2 공개 URL로 바꾸고 `validate`의 존재 검사를 HTTP HEAD로 바꾸면 된다(`docs/backlog.md`).
-- 당장은 `public/pdfs/` 유지. `MAX_PDF_MB`(기본 15)로 실수로 큰 파일이 올라가는 것은 막는다.
+- **2026-12-14부터 PDF는 비공개 R2 버킷(`sung-guide-pdfs`)에 있다**(구독자 전용, `docs/email-capture.md`). 사이트와 저장소에는 PDF가 없어서 위 용량 문제도 함께 사라졌다. `MAX_PDF_MB`(기본 15)는 로컬 `.pdfs/` 검사에 그대로 쓰인다.

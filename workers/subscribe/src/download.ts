@@ -1,0 +1,114 @@
+/**
+ * Subscriber-only PDF downloads.
+ *
+ * A successful signup returns a download token: `<subject>.<expires>.<signature>`, where subject is
+ * the first 16 hex chars of sha256(email) (the email itself never appears in a URL), expires is a
+ * Unix time and signature is HMAC-SHA256(DOWNLOAD_SECRET). The site keeps it in localStorage and
+ * builds links like GET /pdf/<slug>?t=<token>[&dl=1].
+ *
+ * GET /pdf/<slug> checks the token, checks the guide is public (manifest in R2: index.json with
+ * { slug: { title, publishDate } }, uploaded by `pnpm pdf --upload`), then streams <slug>.pdf from
+ * the private R2 bucket. A missing or bad token redirects to the guide's email gate.
+ */
+import { pdfDownloadName } from '../../../src/lib/pdf.ts';
+import { todayKST } from '../../../src/lib/publish.ts';
+
+const enc = new TextEncoder();
+const TOKEN_DAYS = 400;
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Minimal R2 surface so this file needs no @cloudflare/workers-types.
+export interface R2ObjectLike {
+  body: ReadableStream;
+  size: number;
+  text(): Promise<string>;
+}
+export interface R2Like {
+  get(key: string): Promise<R2ObjectLike | null>;
+}
+
+type Manifest = Record<string, { title: string; publishDate: string }>;
+
+function b64url(bytes: ArrayBuffer): string {
+  let s = '';
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function hmac(secret: string, data: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
+    'sign',
+  ]);
+  return b64url(await crypto.subtle.sign('HMAC', key, enc.encode(data)));
+}
+
+async function subjectOf(email: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(email)));
+  return [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Constant-time string comparison. */
+function same(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function issueDownloadToken(secret: string, email: string, now: Date): Promise<string> {
+  const payload = `${await subjectOf(email)}.${Math.floor(now.getTime() / 1000) + TOKEN_DAYS * 86400}`;
+  return `${payload}.${await hmac(secret, payload)}`;
+}
+
+export async function verifyDownloadToken(secret: string, token: string, now: Date): Promise<boolean> {
+  const m = /^([0-9a-f]{16})\.(\d{9,12})\.([\w-]{43})$/.exec(token);
+  if (!m) return false;
+  if (Number(m[2]) * 1000 < now.getTime()) return false;
+  return same(await hmac(secret, `${m[1]}.${m[2]}`), m[3]);
+}
+
+export interface DownloadEnv {
+  PDFS?: R2Like;
+  DOWNLOAD_SECRET?: string;
+  /** Public site root for redirects, e.g. https://gosbhs12.github.io/sung-creator */
+  SITE_URL?: string;
+}
+
+const text = (status: number, body: string) =>
+  new Response(body, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+
+export async function handlePdf(url: URL, env: DownloadEnv, now: Date): Promise<Response> {
+  const slug = decodeURIComponent(url.pathname.replace(/^\/pdf\//, '').replace(/\.pdf$/, ''));
+  if (!SLUG_RE.test(slug)) return text(404, 'Not found');
+  if (!env.PDFS || !env.DOWNLOAD_SECRET) return text(503, 'PDF downloads are not set up yet.');
+
+  const token = url.searchParams.get('t') ?? '';
+  if (!(await verifyDownloadToken(env.DOWNLOAD_SECRET, token, now))) {
+    const site = (env.SITE_URL ?? '').replace(/\/$/, '');
+    if (site) return Response.redirect(`${site}/guides/${slug}/#gate`, 302);
+    return text(403, 'This download is for subscribers. Enter your email on the guide page to get the link.');
+  }
+
+  const manifestObj = await env.PDFS.get('index.json');
+  const manifest = manifestObj ? (JSON.parse(await manifestObj.text()) as Manifest) : {};
+  const entry = manifest[slug];
+  // unknown guide, or a scheduled guide before its publish date (KST)
+  if (!entry || entry.publishDate > todayKST(now)) return text(404, 'Not found');
+
+  const pdf = await env.PDFS.get(`${slug}.pdf`);
+  if (!pdf) return text(404, 'Not found');
+
+  const name = pdfDownloadName(entry.title, slug);
+  const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
+  const disposition = url.searchParams.get('dl') === '1' ? 'attachment' : 'inline';
+  return new Response(pdf.body, {
+    headers: {
+      'Content-Type': 'application/pdf',
+      'Content-Length': String(pdf.size),
+      'Content-Disposition': `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      'Cache-Control': 'private, max-age=3600',
+      'X-Robots-Tag': 'noindex',
+      'Referrer-Policy': 'no-referrer',
+    },
+  });
+}

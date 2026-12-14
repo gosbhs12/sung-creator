@@ -119,12 +119,7 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
             {o.steps.length > 0 && <span>{o.steps.length} steps</span>}
             {sections.length > 0 && <span>{sections.length} sections</span>}
             <time datetime={formatDate(data.publishDate)}>Published {displayDate(data.publishDate)}</time>
-            <a
-              class="pdf-chip"
-              href={withBase(data.pdf.file)}
-              download
-              aria-label={`PDF, ${formatFileSize(data.pdf.sizeKB)}`}
-            >
+            <a class="pdf-chip" href="#pdf" aria-label={`PDF, ${formatFileSize(data.pdf.sizeKB)}`}>
               <Icon name="download" size={14} /> PDF
             </a>
           </div>
@@ -416,6 +411,10 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
   }
   :global(html.is-unlocked) .gate {
     display: none;
+  }
+  /* unlocked before PDFs needed a signed pass: show the form once more to get one */
+  :global(html.is-unlocked[data-pdf='needs-email']) .gate {
+    display: block;
   }
   .gate__title {
     margin-bottom: 12px;

@@ -1,5 +1,5 @@
--- D1 schema for Gamdo Guides signups.
--- npx wrangler@4 d1 execute gamdo-guides --remote --file=workers/subscribe/schema.sql
+-- D1 schema for guide signups.
+-- npx wrangler@4 d1 execute sung-guides --remote --file=workers/subscribe/schema.sql
 
 CREATE TABLE IF NOT EXISTS subscribers (
   email             TEXT PRIMARY KEY,

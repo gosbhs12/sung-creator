@@ -1,18 +1,24 @@
 ---
 name: guide-pdf
-description: Make or refresh the printable PDF of a guide on this site, in the guide page's own style, and wire it into the download button. Use when a guide is new or edited, when asked to "make the PDF", "regenerate the guide PDF", "PDF 만들어/다시 만들어", or when a guide's PDF looks outdated.
+description: Make or refresh the printable PDF of a guide on this site, in the guide page's own style, and upload it to the private bucket behind the subscriber-only download button. Use when a guide is new or edited, when asked to "make the PDF", "regenerate the guide PDF", "PDF 만들어/다시 만들어", or when a guide's PDF looks outdated.
 ---
 
 # Guide PDF
 
-Each guide offers a printable PDF after the email unlock (Download PDF / Open in new tab, from
+Each guide offers a printable PDF to subscribers only (Download PDF / Open in new tab, from
 `src/components/DownloadButton.astro`). The PDF is the guide page itself, printed: same fonts,
 colours, prompt cards, link cards, tables and table of contents, without the site chrome.
+
+PDFs are **not** in the repo or on the site. They live in a private Cloudflare R2 bucket and the
+Worker (`workers/subscribe`, `GET /pdf/<slug>`) serves them to people holding the signed pass they
+got when they left their email. Details: `docs/email-capture.md` ("PDF는 이메일을 남긴 사람만 받는다").
 
 How it is made: `pnpm pdf <slug>` (`scripts/guide-pdf.ts`) builds the site into `.pdf-build/` with
 every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it with the print styles
 (`@media print` at the end of `src/styles/global.css` and in `src/pages/guides/[slug].astro`), saves
-`public/pdfs/<slug>.pdf`, and writes `pdf.sizeKB` and `pdf.pages` into the guide's frontmatter.
+`.pdfs/<slug>.pdf` (git-ignored), and writes `pdf.sizeKB` and `pdf.pages` into the guide's
+frontmatter. With `--upload` it then uploads the PDF and `index.json` (title + publish date of every
+guide, which the Worker uses to keep scheduled guides hidden) to the bucket.
 
 ## Steps
 
@@ -39,13 +45,13 @@ every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it wit
 
    Add `--no-build` only to re-render without content changes (it reuses `.pdf-build/`). After
    editing a guide or any style, run without it. The run prints one line per guide, e.g.
-   `✔ public/pdfs/<slug>.pdf  6 pages, 433 KB, all 6 sections`. A `✖` line means stop and fix.
+   `✔ .pdfs/<slug>.pdf  6 pages, 433 KB, all 6 sections`. A `✖` line means stop and fix.
 
 4. **Look at every page.** Try the Read tool on the PDF with `pages: "1-6"`. If it cannot render
    PDFs (no poppler), render the pages to PNG on macOS and read those:
 
    ```bash
-   swift .claude/skills/guide-pdf/render-pages.swift public/pdfs/<slug>.pdf "$CLAUDE_JOB_DIR/tmp/pdf" 1
+   swift .claude/skills/guide-pdf/render-pages.swift .pdfs/<slug>.pdf "$CLAUDE_JOB_DIR/tmp/pdf" 1
    ```
 
    Check:
@@ -56,11 +62,21 @@ every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it wit
    - side margins look even, footer shows the title and `n / total` on every page
    - no page that is empty or holds only a heading
 
-5. **Validate and commit** the PDF together with the updated `.mdx`:
+5. **Upload** once the pages look right (needs a Cloudflare login: `npx wrangler@4 login`, which
+   the user must run themselves, e.g. `! npx wrangler@4 login`):
+
+   ```bash
+   pnpm pdf <slug> --upload-only     # uploads .pdfs/<slug>.pdf + index.json, no re-render
+   ```
+
+   Each line `↑ r2://sung-guide-pdfs/<slug>.pdf` is one upload. If wrangler says "Not logged in",
+   stop and ask the user to log in; do not try to work around it.
+
+6. **Validate and commit** the updated `.mdx` (sizeKB / pages). Never commit the PDF itself:
 
    ```bash
    pnpm validate --check && pnpm check
-   git add public/pdfs/<slug>.pdf src/content/guides/*-<slug>.mdx
+   git add src/content/guides/*-<slug>.mdx
    ```
 
 ## When something looks wrong
@@ -72,11 +88,13 @@ every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it wit
 | a card or table is split across pages    | add its class to the `break-inside: avoid` list in the print block of `global.css`                                                |
 | wrong URL at the top                     | the site moved: `PUBLIC_SITE_URL=https://… PUBLIC_BASE_PATH=/ pnpm pdf <slug>` (or change the defaults in `scripts/guide-pdf.ts`) |
 | fonts look like system fonts             | run without `--no-build`                                                                                                          |
+| site shows "PDF is coming soon"          | the build has no `PUBLIC_SUBSCRIBE_ENDPOINT` (repo variable); see `docs/email-capture.md` step 5                                  |
+| Download PDF goes back to the email form | no or invalid pass: `DOWNLOAD_SECRET` changed, or the guide is missing from `index.json` (re-run with `--upload-only`)            |
 | file over the limit (15 MB default)      | unlikely (about 0.4 MB each); `MAX_PDF_MB` raises the limit in `pnpm validate`                                                    |
 
 Notes:
 
-- A guide scheduled for a future date still gets its PDF; the deploy hides it until the publish date
-  (`scripts/postbuild.ts`).
+- A guide scheduled for a future date can be uploaded early; the Worker refuses it until the publish
+  date (KST) in `index.json`.
 - Visitors see the download only after leaving their email; the file name is `Sung_<title>.pdf`.
 - Do not hand-edit `sizeKB` or `pages`; rerun the command instead.

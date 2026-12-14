@@ -1,5 +1,8 @@
 /**
- * POST /  — email signup for the Gamdo Guides static site.
+ * POST /           email signup for the static site (returns a download token for PDFs)
+ * GET  /pdf/<slug> subscriber-only PDF download (see download.ts)
+ *
+ * POST /:
  *   1. CORS: only ALLOWED_ORIGINS
  *   2. validate email + required consent
  *   3. verify Cloudflare Turnstile token server-side (siteverify) incl. hostname
@@ -8,6 +11,7 @@
  * Request/response contract: docs/email-capture.md
  */
 import { isValidEmail } from '../../../src/lib/subscribe-core.ts';
+import { handlePdf, issueDownloadToken, type DownloadEnv } from './download.ts';
 
 // Minimal D1 surface so this file needs no @cloudflare/workers-types.
 interface D1Statement {
@@ -19,7 +23,7 @@ interface D1Like {
   prepare(sql: string): D1Statement;
 }
 
-export interface Env {
+export interface Env extends DownloadEnv {
   DB: D1Like;
   TURNSTILE_SECRET: string;
   /** comma-separated, e.g. https://gosbhs12.github.io,http://localhost:4321 */
@@ -77,6 +81,11 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   const origin = req.headers.get('Origin');
   const cors = corsHeaders(origin, env);
 
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith('/pdf/')) return handlePdf(url, env, deps.now());
+    return new Response('Not found', { status: 404 });
+  }
   if (req.method === 'OPTIONS')
     return new Response(null, { status: Object.keys(cors).length ? 204 : 403, headers: cors });
   if (req.method !== 'POST') return reply(405, { ok: false, error: 'method_not_allowed' }, cors);
@@ -158,5 +167,9 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     deps.waitUntil(hook);
   }
 
-  return reply(200, { ok: true }, cors);
+  // signed, email-free token the site uses to build PDF links (GET /pdf/<slug>?t=…)
+  const downloadToken = env.DOWNLOAD_SECRET
+    ? await issueDownloadToken(env.DOWNLOAD_SECRET, email, deps.now())
+    : undefined;
+  return reply(200, { ok: true, ...(downloadToken && { downloadToken }) }, cors);
 }

@@ -54,3 +54,4 @@ playwright-report/
 .e2e/
 docs/visual-diff/*.png
 .pdf-build/
+.pdfs/

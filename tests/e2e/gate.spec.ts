@@ -91,7 +91,7 @@ test('gate: server rejection keeps the guide locked and shows the reason', async
 });
 
 test('gate: one-row signup unlocks every section, the PDF chip and button, and persists', async ({ page }) => {
-  const bodies = await mockEndpoint(page, { ok: true });
+  const bodies = await mockEndpoint(page, { ok: true, downloadToken: 'signed-pass' });
   await page.goto(GUIDE);
   const form = gate(page);
   await expect(form.getByRole('checkbox')).toHaveCount(0); // consent by notice, like the reference
@@ -101,7 +101,15 @@ test('gate: one-row signup unlocks every section, the PDF chip and button, and p
   await expect(lockedSection(page)).toBeVisible();
   await expect(gate(page)).toBeHidden();
   await expect(page.locator('.pdf-chip')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('download', /^Sung_.+\.pdf$/);
+  // PDFs are served by the Worker to holders of a signed pass, never from the site itself
+  await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute(
+    'href',
+    'https://subscribe.test/pdf/card-news-hook-titles?t=signed-pass&dl=1',
+  );
+  await expect(page.getByRole('link', { name: /Open in new tab/ })).toHaveAttribute(
+    'href',
+    'https://subscribe.test/pdf/card-news-hook-titles?t=signed-pass',
+  );
 
   expect(bodies).toHaveLength(1);
   expect(bodies[0]).toMatchObject({
@@ -151,4 +159,18 @@ test('print view (used for the PDF) shows the whole guide without site chrome', 
   }
   const all = await page.locator('.guide-section').count();
   await expect(page.locator('.guide-section:visible')).toHaveCount(all);
+});
+
+test('unlocked before PDFs were gated (no pass): the gate returns for the PDF only', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sung.guides.unlocked', '1'));
+  const bodies = await mockEndpoint(page, { ok: true, downloadToken: 'fresh-pass' });
+  await page.goto(GUIDE);
+  await expect(lockedSection(page)).toBeVisible(); // the guide itself stays unlocked
+  await expect(page.getByText('Enter your email once more to get the PDF')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Download PDF/ })).toBeHidden();
+  await gate(page).getByLabel('Email address').fill('again@example.com');
+  await gate(page).getByRole('button', { name: 'Unlock all' }).click();
+  await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('href', /\?t=fresh-pass&dl=1$/);
+  await expect(gate(page)).toBeHidden();
+  expect(bodies).toHaveLength(1);
 });

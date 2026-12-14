@@ -189,3 +189,99 @@ test('rerify is optional: no webhook URL → still ok, no call', async () => {
   assert.equal((await json(res)).ok, true);
   assert.equal(s.calls.filter((c) => c.url.includes('rerify')).length, 0);
 });
+
+/* ---------- subscriber-only PDF downloads ---------- */
+import { issueDownloadToken, verifyDownloadToken, type R2Like } from '../../workers/subscribe/src/download.ts';
+
+const NOW = new Date('2026-12-14T00:00:00Z');
+
+function fakeBucket(files: Record<string, string>): R2Like {
+  return {
+    async get(key: string) {
+      if (!(key in files)) return null;
+      const data = files[key];
+      return {
+        body: new Response(data).body!,
+        size: data.length,
+        text: async () => data,
+      };
+    },
+  };
+}
+
+const manifest = JSON.stringify({
+  'find-skills': { title: 'Let Claude find skills for you', publishDate: '2026-12-14' },
+  'later-guide': { title: 'Later', publishDate: '2026-12-20' },
+});
+
+function pdfEnv(over: Partial<Env> = {}) {
+  return setup({
+    DOWNLOAD_SECRET: 'download-secret',
+    SITE_URL: 'https://gosbhs12.github.io/sung-creator',
+    PDFS: fakeBucket({ 'index.json': manifest, 'find-skills.pdf': '%PDF-1.7 fake', 'later-guide.pdf': '%PDF later' }),
+    ...over,
+  });
+}
+
+const getPdf = (path: string) => new Request(`https://api.example${path}`, { method: 'GET' });
+
+test('signup returns a signed download token that does not contain the email', async () => {
+  const { env, deps } = pdfEnv();
+  const res = await handle(post(body()), env, deps);
+  const data = await json(res);
+  assert.equal(data.ok, true);
+  const token = String(data.downloadToken);
+  assert.match(token, /^[0-9a-f]{16}\.\d+\.[\w-]{43}$/);
+  assert.ok(!token.includes('example'));
+  assert.equal(await verifyDownloadToken('download-secret', token, NOW), true);
+});
+
+test('no DOWNLOAD_SECRET: signup still works, no token', async () => {
+  const { env, deps } = setup();
+  const data = await json(await handle(post(body()), env, deps));
+  assert.equal(data.ok, true);
+  assert.equal(data.downloadToken, undefined);
+});
+
+test('tokens: wrong secret, tampered, expired and malformed are rejected', async () => {
+  const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
+  assert.equal(await verifyDownloadToken('other-secret', t, NOW), false);
+  const [sub, exp, sig] = t.split('.');
+  assert.equal(await verifyDownloadToken('download-secret', `${sub}.${Number(exp) + 1}.${sig}`, NOW), false);
+  assert.equal(await verifyDownloadToken('download-secret', t, new Date('2028-06-01T00:00:00Z')), false);
+  assert.equal(await verifyDownloadToken('download-secret', 'nope', NOW), false);
+});
+
+test('GET /pdf/<slug> with a valid token streams the PDF with a readable filename', async () => {
+  const { env, deps } = pdfEnv();
+  const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
+  const res = await handle(getPdf(`/pdf/find-skills?t=${t}&dl=1`), env, deps);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Content-Type'), 'application/pdf');
+  assert.match(
+    res.headers.get('Content-Disposition') ?? '',
+    /^attachment; filename="Sung_Let-Claude-find-skills-for-you\.pdf"/,
+  );
+  assert.equal(await res.text(), '%PDF-1.7 fake');
+  const inline = await handle(getPdf(`/pdf/find-skills?t=${t}`), env, deps);
+  assert.match(inline.headers.get('Content-Disposition') ?? '', /^inline;/);
+});
+
+test('GET /pdf without a valid token redirects to the guide gate', async () => {
+  const { env, deps } = pdfEnv();
+  for (const q of ['', '?t=bad']) {
+    const res = await handle(getPdf(`/pdf/find-skills${q}`), env, deps);
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get('Location'), 'https://gosbhs12.github.io/sung-creator/guides/find-skills/#gate');
+  }
+});
+
+test('GET /pdf hides scheduled and unknown guides, rejects bad slugs, 503 when not configured', async () => {
+  const { env, deps } = pdfEnv();
+  const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
+  assert.equal((await handle(getPdf(`/pdf/later-guide?t=${t}`), env, deps)).status, 404);
+  assert.equal((await handle(getPdf(`/pdf/no-such-guide?t=${t}`), env, deps)).status, 404);
+  assert.equal((await handle(getPdf(`/pdf/..%2Fsecret?t=${t}`), env, deps)).status, 404);
+  const bare = setup();
+  assert.equal((await handle(getPdf(`/pdf/find-skills?t=${t}`), bare.env, bare.deps)).status, 503);
+});

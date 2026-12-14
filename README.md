@@ -38,7 +38,8 @@ pnpm preview
 
 ```bash
 pnpm new:guide "릴스 커버 이미지 고르는 법" --slug reels-cover-image
-# public/pdfs/reels-cover-image.pdf 넣기 → 본문 쓰기
+# 본문 쓰기 → PDF 만들고 비공개 버킷에 올리기
+pnpm pdf reels-cover-image --upload
 pnpm validate
 git add -A && git commit -m "content: reels-cover-image" && git push
 ```
@@ -68,10 +69,10 @@ src/
   lib/                   paths(base), publish(KST), guides, pdf, subscribe-core, rehype-guide-sections
   scripts/subscribe.ts   폼 제출 + Turnstile (브라우저)
   styles/tokens.css      컬러·타이포·간격 토큰 (원시 색값은 여기만)
-public/pdfs/             {slug}.pdf
+(PDF)                    저장소에 없음: .pdfs/에 렌더 → 비공개 R2 버킷 (pnpm pdf <slug> --upload)
 public/og/default.png
 scripts/                 new-guide, validate-content, postbuild, contrast-check, check-raw-colors, e2e-serve, …
-workers/subscribe/       Cloudflare Worker (Turnstile 검증, D1 저장, rerify 웹훅) + schema.sql
+workers/subscribe/       Cloudflare Worker (Turnstile 검증, D1 저장, rerify 웹훅, 구독자 전용 PDF /pdf/<slug>) + schema.sql
 tests/unit/  tests/e2e/
 docs/                    reference-audit, design-tokens, email-capture, deploy, publishing, lighthouse, visual-diff, …
 ```

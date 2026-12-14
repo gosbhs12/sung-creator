@@ -75,3 +75,5 @@ export const SOCIAL_LABELS: Record<Social['kind'], string> = {
 export const CONSENT_VERSION = '2026-12-14-sung';
 
 export const UNLOCK_STORAGE_KEY = 'sung.guides.unlocked';
+/** Signed PDF download pass returned by the Worker after signup (see workers/subscribe/src/download.ts). */
+export const DOWNLOAD_TOKEN_KEY = 'sung.guides.pdfToken';

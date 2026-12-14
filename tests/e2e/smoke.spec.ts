@@ -61,15 +61,14 @@ test('no broken internal links, images, scripts or styles on any page', async ({
   expect(checked.size).toBeGreaterThan(10);
 });
 
-test('PDFs of published guides are real PDFs; scheduled ones are not deployed', async ({ request, baseURL }) => {
-  for (const slug of PUBLISHED) {
-    const res = await request.get(at(baseURL!, `pdfs/${slug}.pdf`));
-    expect(res.status(), slug).toBe(200);
-    expect(res.headers()['content-type']).toContain('application/pdf');
-    expect((await res.body()).subarray(0, 5).toString()).toBe('%PDF-');
+test('no guide PDF is served by the site (subscriber-only via the Worker); scheduled guides stay hidden', async ({
+  request,
+  baseURL,
+}) => {
+  for (const slug of [...PUBLISHED, ...SCHEDULED]) {
+    expect((await request.get(at(baseURL!, `pdfs/${slug}.pdf`))).status(), slug).toBe(404);
   }
   for (const slug of SCHEDULED) {
-    expect((await request.get(at(baseURL!, `pdfs/${slug}.pdf`))).status(), slug).toBe(404);
     expect((await request.get(at(baseURL!, `guides/${slug}/`))).status(), slug).toBe(404);
   }
 });

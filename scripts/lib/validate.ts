@@ -73,9 +73,12 @@ export async function validateGuides(
       continue;
     }
 
+    // PDFs live in a private bucket, not in the repo. Check them only where they were rendered
+    // (the author's machine has .pdfs/); CI has no folder and skips this part.
+    if (!existsSync(opts.pdfDir)) continue;
     const pdfPath = join(opts.pdfDir, `${slug}.pdf`);
     if (!existsSync(pdfPath)) {
-      errors.push(`${where}: PDF 파일이 없습니다 → public/pdfs/${slug}.pdf 에 넣으세요.`);
+      warnings.push(`${where}: 로컬 PDF가 없습니다 → \`pnpm pdf ${slug} --upload\` 로 만들고 올리세요.`);
       continue;
     }
     const bytes = statSync(pdfPath).size;
