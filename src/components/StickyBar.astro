@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { withBase } from '../lib/paths';
+import { CTA } from '../site.config';
 ---
 
 <div class="stickybar" role="complementary" aria-label="New guides">
@@ -8,12 +9,13 @@ import { withBase } from '../lib/paths';
     <p class="stickybar__text">
       <Icon name="mail" size={18} />
       <span>
-        <b>A new guide every morning</b>
+        <b class="hide-sm">A new guide every morning</b>
+        <b class="show-sm">New guide daily</b>
         <span class="hide-sm"> · free with your email</span>
       </span>
     </p>
     <a class="btn btn--red btn--sm stickybar__cta" href={withBase('/#subscribe')}>
-      <span class="unlocked-hide">Subscribe free</span>
+      <span class="unlocked-hide">{CTA.subscribe}</span>
       <span class="unlocked-show">Subscribed</span>
     </a>
   </div>
@@ -42,6 +44,8 @@ import { withBase } from '../lib/paths';
     font-size: var(--text-sm);
   }
   .stickybar__cta {
+    white-space: nowrap;
+    flex: none;
     min-height: 44px;
     padding: 10px 16px;
   }
@@ -54,9 +58,15 @@ import { withBase } from '../lib/paths';
   :global(html.is-unlocked) .unlocked-hide {
     display: none;
   }
+  .show-sm {
+    display: none;
+  }
   @media (max-width: 519px) {
     .hide-sm {
       display: none;
+    }
+    .show-sm {
+      display: inline;
     }
   }
 </style>

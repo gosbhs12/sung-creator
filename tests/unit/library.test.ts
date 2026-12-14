@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseQuery, toQuery, matches, activeCount, type LibState } from '../../src/lib/library-filter.ts';
 
-const TOOLS = ['gamdo', 'instagram', 'chatgpt'];
+const TOOLS = ['canva', 'instagram', 'chatgpt'];
 const TOPICS = ['card-news', 'short-form'];
 const empty: LibState = { tool: '', topic: '', q: '' };
 
@@ -27,7 +27,7 @@ test('toQuery writes only what is set, in a stable order', () => {
 });
 
 test('round trip', () => {
-  const s: LibState = { tool: 'gamdo', topic: 'card-news', q: 'hook' };
+  const s: LibState = { tool: 'canva', topic: 'card-news', q: 'hook' };
   assert.deepEqual(parseQuery(toQuery(s), TOOLS, TOPICS), s);
 });
 

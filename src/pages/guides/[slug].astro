@@ -12,7 +12,7 @@ import { getPublishedGuides, formatDate, displayDate, type Guide } from '../../l
 import { withBase, absoluteUrl } from '../../lib/paths';
 import { TOOLS, TOPICS } from '../../content/schema';
 import { LOCKED_CLASS } from '../../lib/rehype-guide-sections';
-import { SITE } from '../../site.config';
+import { PROFILE, CTA } from '../../site.config';
 
 export async function getStaticPaths() {
   const guides = await getPublishedGuides();
@@ -49,8 +49,8 @@ const jsonLd = {
   dateModified: formatDate(data.updatedDate ?? data.publishDate),
   inLanguage: 'en',
   mainEntityOfPage: absoluteUrl(`/guides/${guide.slug}/`, site),
-  author: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
-  publisher: { '@type': 'Organization', name: SITE.brand, url: SITE.productUrl },
+  author: { '@type': 'Person', name: PROFILE.name, url: absoluteUrl('/', site) },
+  publisher: { '@type': 'Person', name: PROFILE.name, url: absoluteUrl('/', site) },
   image: absoluteUrl('/og/default.png', site),
   isAccessibleForFree: lockedCount === 0,
   ...(lockedCount > 0 && {
@@ -68,21 +68,21 @@ const jsonLd = {
   modified={data.updatedDate ?? data.publishDate}
   jsonLd={jsonLd}
 >
-  <aside class="promo" aria-label={`About ${SITE.brand}`}>
+  <aside class="promo" aria-label="Subscribe">
     <div class="wrap promo__row">
       <div>
         <div class="promo__kickers">
-          <span class="kicker">{SITE.brand}</span>
-          <span class="badge">Free to start</span>
+          <span class="kicker">New guide daily</span>
+          <span class="badge">Free</span>
         </div>
-        <p class="promo__title display">Make this guide’s posts in Gamdo AI</p>
+        <p class="promo__title display">Get the next guide in your inbox</p>
         <p class="promo__body">
-          Turn <b>one topic</b> into <b>carousels and short videos</b>, then schedule them to Instagram and TikTok.
+          One <b>step-by-step guide</b> every morning, with <b>prompts you can copy</b> and a printable PDF.
         </p>
-        <span class="pen-note">no design skills needed!</span>
+        <span class="pen-note">no spam, one-click unsubscribe</span>
       </div>
-      <a class="btn btn--cream" href={SITE.productUrl} rel="noopener">
-        {SITE.productCta}
+      <a class="btn btn--cream" href={withBase('/#subscribe')}>
+        {CTA.subscribe}
       </a>
     </div>
   </aside>
@@ -168,7 +168,7 @@ const jsonLd = {
               and every other guide on this site for free, and get the <b>printable PDF</b> too. New guides land in your
               inbox as they go live.
             </p>
-            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="Unlock all" />
+            <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel={CTA.unlock} />
             <p class="gate__note">No spam. Only new guides and tips. Unsubscribe from any email in one click.</p>
             <p class="gate__note">
               We use your email only to send these guides and keep it until you unsubscribe.{' '}
@@ -181,7 +181,7 @@ const jsonLd = {
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
-            Browse guides
+            {CTA.browse}
           </a>
         </div>
       </div>

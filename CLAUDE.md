@@ -1,6 +1,8 @@
-# Gamdo Guides: working rules
+# Sung: working rules
 
-Static Astro site (English). Daily guides with an email gate. Docs: `README.md`, `docs/`.
+Sung's personal brand site (static Astro, English): home, daily guides with an email gate, contact.
+Everything about the person lives in `PROFILE` in `src/site.config.ts`; empty values stay hidden.
+Never invent handles, emails or audience numbers. Docs: `README.md`, `docs/`.
 
 ## Design system (read DESIGN.md before any UI change)
 
@@ -9,7 +11,8 @@ Static Astro site (English). Daily guides with an email gate. Docs: `README.md`,
 - `--color-accent` is for fills; `--color-accent-ink` is for accent-coloured text.
 - Icons: `<Icon name="…">` (Phosphor via `src/lib/icons.ts`). Never paste SVG paths.
 - No em or en dashes anywhere, including guide content.
-- One CTA label per intent: `Subscribe free`, `Try Gamdo AI`, `Browse guides`, `Unlock all`.
+- One CTA label per intent, from `CTA` in `src/site.config.ts`: `Subscribe free`, `Browse guides`, `Unlock all`.
+- No Gamdo branding anywhere on the site.
 - Every change must work in light and dark mode and at 390px.
 
 ## Before you finish

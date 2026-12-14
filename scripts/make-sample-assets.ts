@@ -10,11 +10,11 @@ import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { readGuideEntries, PDF_DIR } from './lib/frontmatter.ts';
 import { guideSlug } from '../src/lib/text.ts';
-import { parseTokens } from './lib/contrast.ts';
+import { parseThemes } from './lib/contrast.ts';
 
 const force = process.argv.includes('--force');
 const withOg = process.argv.includes('--og');
-const c = parseTokens(readFileSync('src/styles/tokens.css', 'utf8'));
+const c = parseThemes(readFileSync('src/styles/tokens.css', 'utf8')).light;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = (s: string) =>
@@ -84,9 +84,9 @@ for (const e of readGuideEntries()) {
   const d = e.data as { title: string; inside?: string; summary: string };
   await page.setContent(
     `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body>
-     <div class="brand">GAMDO GUIDES</div><h1>${esc(d.title)}</h1>
+     <div class="brand">SUNG · GUIDES</div><h1>${esc(d.title)}</h1>
      <div class="inside"><b>What you’ll be able to do</b><br>${esc(d.inside ?? d.summary)}</div>
-     ${mdToHtml(body)}<footer>Gamdo Guides · gamdo.my</footer></body></html>`,
+     ${mdToHtml(body)}<footer>Sung · free guides</footer></body></html>`,
   );
   await page.pdf({ path: out, format: 'A4', printBackground: true });
   console.log(`✔ ${out}`);
@@ -94,22 +94,36 @@ for (const e of readGuideEntries()) {
 
 if (withOg) {
   mkdirSync('public/og', { recursive: true });
-  const logo = readFileSync('src/assets/brand/logo-mark.png').toString('base64');
+  // Fonts come from the last build (dist/_astro/fonts) when present; system fallback otherwise.
+  const display = "'Bricolage Grotesque','Avenir Next','Helvetica Neue',Arial,sans-serif";
   await page.setViewportSize({ width: 1200, height: 630 });
-  await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
-    body{margin:0;width:1200px;height:630px;background:${c.bg};font-family:'Helvetica Neue',Arial,sans-serif;color:${c.text};display:flex;flex-direction:column;justify-content:center;padding:0 96px;box-sizing:border-box;position:relative;overflow:hidden}
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&display=block">
+  <style>
+    body{margin:0;width:1200px;height:630px;background:${c.bg};font-family:${display};color:${c.text};display:flex;flex-direction:column;justify-content:center;padding:0 96px;box-sizing:border-box;position:relative;overflow:hidden}
     .band{position:absolute;right:-60px;top:0;bottom:0;width:380px;background:${c.accent};transform:skewX(-8deg)}
-    .brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800}
-    .brand img{width:54px}
-    h1{font-size:76px;line-height:1.15;letter-spacing:-2px;margin:34px 0 22px;font-weight:900;max-width:760px}
+    .brand{font-size:40px;font-weight:800;letter-spacing:-1px}.brand span{color:${c.accent}}
+    h1{font-size:84px;line-height:1.05;letter-spacing:-3px;margin:30px 0 22px;font-weight:800;max-width:760px}
     h1 span{color:${c.accent}}
-    p{font-size:28px;color:${c['text-muted']};margin:0}
+    p{font-family:'Helvetica Neue',Arial,sans-serif;font-size:28px;color:${c['text-muted']};margin:0}
   </style></head><body><div class="band"></div>
-  <div class="brand"><img src="data:image/png;base64,${logo}">Gamdo Guides</div>
-  <h1>Social media,<br><span>one guide</span> a day</h1>
-  <p>Free guides and PDFs for carousels, short-form video and scheduling</p></body></html>`);
+  <div class="brand">Sung<span>.</span></div>
+  <h1>I build with <span>AI</span>.</h1>
+  <p>Free step-by-step guides for social media content</p></body></html>`);
+  await page.waitForTimeout(800);
   await page.screenshot({ path: 'public/og/default.png' });
   console.log('✔ public/og/default.png');
+
+  // Favicon: "S." monogram on the accent, same mark as the wordmark's full stop.
+  await page.setViewportSize({ width: 192, height: 192 });
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&display=block">
+  <style>body{margin:0;width:192px;height:192px;display:grid;place-items:center;background:${c.accent};border-radius:44px;
+  font-family:${display};font-weight:800;font-size:132px;letter-spacing:-6px;color:${c['accent-contrast']}}span{color:${c.text}}</style></head>
+  <body><div>S<span>.</span></div></body></html>`);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'public/favicon.png', omitBackground: true });
+  console.log('✔ public/favicon.png');
 }
 
 await browser.close();

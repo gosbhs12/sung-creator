@@ -1,4 +1,4 @@
-# Gamdo Guides design system (v2)
+# Sung: design system (v2)
 
 Source of truth for how the site looks and the rules every change must follow.
 Tokens: `src/styles/tokens.css`. Live specimens: `/styleguide/` (light and dark side by side).
@@ -6,9 +6,11 @@ Enforced automatically by `pnpm check` (see "Rules the build enforces").
 
 ## Design read
 
-An English content site that publishes one social-media guide a day for small-business owners and
-creators. Warm, editorial, practical. It follows the information architecture and layout of the
-reference library site and wears the Gamdo AI brand.
+Sung's personal brand site, in English: a creator who makes social media content with AI and
+publishes what works as free daily guides. Warm, editorial, first person. It follows the
+information architecture and layout of the reference personal site (home, guides, contact) and
+keeps the crimson-and-paper palette (originally extracted from gamdo.my; nothing on the site
+mentions Gamdo).
 
 | Dial               | Value | Why                                                                                            |
 | ------------------ | ----- | ---------------------------------------------------------------------------------------------- |
@@ -103,10 +105,9 @@ Rules:
 ## Copy and layout rules
 
 - **No em or en dashes** anywhere (`—`, `–`). Use a period, comma, colon or parentheses.
-- **One CTA label per intent**:
-  - subscribe: `Subscribe free` (hero secondary, sticky bar, signup form)
-  - product: `Try Gamdo AI` (nav, guide promo band, mobile menu)
-  - browse: `Browse guides`
+- **One CTA label per intent** (`CTA` in `src/site.config.ts`):
+  - subscribe: `Subscribe free` (nav, hero secondary, sticky bar, signup form, guide promo band)
+  - browse: `Browse guides` (hero primary, home and guide footers, contact inquiry link)
   - unlock (gate only): `Unlock all`
 - **Eyebrows**: at most one per three sections on a page (hero counts). Today: home has the hero eyebrow
   and the signup kicker, the list has its hero kicker, a guide has the promo kicker.
@@ -160,6 +161,7 @@ Playwright (layout, mobile overflow, gate), and visual snapshots locally (`VISUA
 
 ## Known debt
 
-- The home hero cards are CSS mock-ups of carousels. The skill's rule is to use real images: replace
-  them with real carousel exports from Gamdo AI (4:5 PNG or WebP) when available.
+- No portrait or real content imagery yet. A personal site needs at least a portrait and a few real
+  post or reel thumbnails (4:5). The hero cards currently link real guides using type only.
+- `PROFILE` is mostly empty: handle, email, socials and audience stats are hidden until filled in.
 - Lead callout tape and hero sticker are decorative CSS, kept from the reference look.

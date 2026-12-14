@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE, CONSENT_VERSION } from '../site.config';
+import { SITE, CONSENT_VERSION, PROFILE } from '../site.config';
 
 /**
  * DRAFT: needs legal review before launch. Business details are left as [TBD]
@@ -18,8 +18,8 @@ const TBD = '[TBD]';
       </p>
 
       <p>
-        {SITE.brand} (“we”) runs {SITE.name}. This policy explains what we collect when you unlock a guide or subscribe,
-        and what we do with it.
+        I’m {PROFILE.name} and I run this site. This policy explains what I collect when you unlock a guide or
+        subscribe, and what I do with it.
       </p>
 
       <h2>1. What we collect</h2>
@@ -36,7 +36,7 @@ const TBD = '[TBD]';
       <ul>
         <li>To unlock the full guides and PDFs for you</li>
         <li>To email you when a new guide is published</li>
-        <li>Only if you opted in: to send offers and news about Gamdo AI</li>
+        <li>Only if you opted in: to send news about my projects and offers</li>
       </ul>
 
       <h2>3. How long we keep it</h2>
@@ -76,9 +76,9 @@ const TBD = '[TBD]';
 
       <h2>7. Contact</h2>
       <ul>
-        <li>Company: {TBD}</li>
-        <li>Privacy officer: {TBD}</li>
-        <li>Email: {TBD}</li>
+        <li>Operator: {PROFILE.legal.company || TBD}</li>
+        <li>Privacy contact: {PROFILE.legal.officer || TBD}</li>
+        <li>Email: {PROFILE.email || TBD}</li>
       </ul>
 
       <h2>8. Changes</h2>

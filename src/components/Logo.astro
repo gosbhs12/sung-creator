@@ -1,7 +1,6 @@
 ---
-import { Image } from 'astro:assets';
-import mark from '../assets/brand/logo-mark.png';
-import { SITE } from '../site.config';
+/** Wordmark: the name in the display face with an accent full stop (reference: "Name."). */
+import { PROFILE } from '../site.config';
 import { withBase } from '../lib/paths';
 
 interface Props {
@@ -10,37 +9,26 @@ interface Props {
 const { inverse = false } = Astro.props;
 ---
 
-<a class:list={['brand', { 'brand--inverse': inverse }]} href={withBase('/')} aria-label={`${SITE.name} home`}>
-  <Image src={mark} alt="" width={28} height={25} densities={[1, 2, 3]} loading="eager" />
-  <span>
-    {SITE.name}
-    <span class="dot" aria-hidden="true">
-      .
-    </span>
-  </span>
-</a>
+<!-- prettier-ignore -->
+<a class:list={['brand', { 'brand--inverse': inverse }]} href={withBase('/')} aria-label={`${PROFILE.name} home`}>{PROFILE.name}<span class="dot" aria-hidden="true">.</span></a>
 
 <style>
   .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
     font-family: var(--font-display);
     font-weight: var(--weight-heavy);
-    font-size: 19px;
-    line-height: 1.7;
-    letter-spacing: -0.01em;
+    font-size: 22px;
+    line-height: 1.5;
+    letter-spacing: var(--tracking-heading);
     white-space: nowrap;
     color: var(--color-text);
-  }
-  .brand img {
-    width: 28px;
-    height: auto;
   }
   .brand--inverse {
     color: var(--color-inverse-text);
   }
   .dot {
     color: var(--color-accent-ink);
+  }
+  .brand--inverse .dot {
+    color: var(--color-accent);
   }
 </style>

@@ -45,7 +45,7 @@ const entry = (id: string, over: Record<string, unknown> = {}): GuideEntry => {
       title: '제목',
       summary: '요약',
       publishDate: id.slice(0, 10),
-      tools: ['gamdo'],
+      tools: ['instagram'],
       topics: ['card-news'],
       pdf: { file: `/pdfs/${slug}.pdf`, sizeKB: pdfKB, pages: 2 },
       ...over,

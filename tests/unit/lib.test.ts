@@ -18,7 +18,7 @@ test('withBase with sub-path base, slash-insensitive', () => {
 });
 test('withBase keeps hash and leaves absolute URLs alone', () => {
   assert.equal(withBase('/#subscribe', '/repo/'), '/repo/#subscribe');
-  assert.equal(withBase('https://gamdo.my', '/repo/'), 'https://gamdo.my');
+  assert.equal(withBase('https://example.com', '/repo/'), 'https://example.com');
   assert.equal(withBase('mailto:a@b.c', '/repo/'), 'mailto:a@b.c');
 });
 test('absoluteUrl joins site + base + path', () => {
@@ -44,9 +44,9 @@ test('drafts are never published', () => {
 
 // ---- pdf ----
 test('pdfDownloadName strips filesystem-unsafe characters and keeps it readable', () => {
-  assert.equal(pdfDownloadName('Onboarding checklist', 'onboarding'), 'Gamdo-Guides_Onboarding-checklist.pdf');
-  assert.equal(pdfDownloadName('A/B: Test?', 'ab'), 'Gamdo-Guides_AB-Test.pdf');
-  assert.equal(pdfDownloadName('???', 'x'), 'Gamdo-Guides_x.pdf');
+  assert.equal(pdfDownloadName('Onboarding checklist', 'onboarding'), 'Sung_Onboarding-checklist.pdf');
+  assert.equal(pdfDownloadName('A/B: Test?', 'ab'), 'Sung_AB-Test.pdf');
+  assert.equal(pdfDownloadName('???', 'x'), 'Sung_x.pdf');
 });
 test('formatFileSize', () => {
   assert.equal(formatFileSize(812), '812 KB');

@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { NAV, SITE } from '../site.config';
+import SocialLinks from './SocialLinks.astro';
+import { NAV, SITE, PROFILE } from '../site.config';
 import { withBase } from '../lib/paths';
 
 const year = new Date().getFullYear();
@@ -16,16 +17,14 @@ const year = new Date().getFullYear();
             {l.label}
           </a>
         ))}
-        <a href={SITE.productUrl} rel="noopener">
-          {SITE.brand}
-        </a>
         <a href={withBase('/rss.xml')}>RSS</a>
       </nav>
     </div>
+    <SocialLinks variant="text" class="foot__social" />
     <p class="foot__about">{SITE.description}</p>
     <div class="foot__fine">
       <span>
-        © {year} {SITE.brand} · {SITE.name}
+        © {year} {PROFILE.name}
       </span>
       <span>Guides and PDFs are free to use for your own learning.</span>
     </div>
@@ -61,6 +60,10 @@ const year = new Date().getFullYear();
   .foot__links .strong {
     opacity: 1;
     font-weight: 800;
+  }
+  .foot :global(.foot__social) {
+    margin-top: 22px;
+    font-size: 15px;
   }
   .foot__about {
     max-width: 640px;

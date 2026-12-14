@@ -1,7 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { NAV, SITE } from '../site.config';
+import SocialLinks from './SocialLinks.astro';
+import { NAV, CTA } from '../site.config';
 import { withBase } from '../lib/paths';
 
 const path = Astro.url.pathname;
@@ -22,8 +23,9 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
         </a>
       ))}
     </nav>
-    <a class="btn btn--red btn--sm nav__cta" href={SITE.productUrl} rel="noopener">
-      {SITE.productCta}
+    <SocialLinks variant="icons" class="nav__social" />
+    <a class="btn btn--red btn--sm nav__cta" href={withBase('/#subscribe')}>
+      {CTA.subscribe}
     </a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-sheet" data-nav-toggle>
       <span class="sr-only">Open menu</span>
@@ -37,8 +39,9 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
           {l.label}
         </a>
       ))}
-      <a class="btn btn--red" href={SITE.productUrl} rel="noopener">
-        {SITE.productCta}
+      <SocialLinks variant="pills" />
+      <a class="btn btn--red" href={withBase('/#subscribe')}>
+        {CTA.subscribe}
       </a>
     </nav>
   </div>
@@ -149,8 +152,12 @@ const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) =>
       transform: translateY(-8px);
     }
   }
+  .nav__row :global(.nav__social) {
+    margin-left: -10px;
+  }
   @media (max-width: 839px) {
-    .nav__links {
+    .nav__links,
+    .nav__row :global(.nav__social) {
       display: none;
     }
     .nav__cta {

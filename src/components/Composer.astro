@@ -3,13 +3,12 @@
 import Icon from './Icon.astro';
 
 interface Props {
-  tool: 'chatgpt' | 'claude' | 'gamdo' | 'prompt';
+  tool: 'chatgpt' | 'claude' | 'prompt';
   prompt: string;
 }
 const CAPTIONS = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
-  gamdo: 'Paste into Gamdo AI',
   prompt: 'Copy this prompt',
 } as const;
 const { tool, prompt } = Astro.props;

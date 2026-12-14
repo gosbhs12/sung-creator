@@ -31,6 +31,15 @@ export const ICONS = {
   chevron: 'caret-up',
   sliders: 'sliders-horizontal',
   globe: 'globe',
+  instagram: 'instagram-logo',
+  youtube: 'youtube-logo',
+  tiktok: 'tiktok-logo',
+  threads: 'threads-logo',
+  'x-logo': 'x-logo',
+  linkedin: 'linkedin-logo',
+  handshake: 'handshake',
+  'envelope-open': 'envelope-open',
+  'chat-dots': 'chat-circle-dots',
 } as const;
 
 export type IconName = keyof typeof ICONS;

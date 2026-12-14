@@ -1,0 +1,224 @@
+---
+/**
+ * Contact (reference /contact layout): red hero · "happy to hear about" inquiry list ·
+ * taped contact box with the email button, social pills and a reply-time note.
+ * No form: email is the channel. The email button appears once PROFILE.email is set.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { PROFILE, CTA } from '../site.config';
+import { withBase } from '../lib/paths';
+import type { IconName } from '../lib/icons';
+
+const inquiries: { icon: IconName; title: string; body: string; link?: { href: string; label: string } }[] = [
+  {
+    icon: 'handshake',
+    title: 'Brand partnerships and sponsorships',
+    body: 'Tools I can actually use in my own content work fit best: AI apps, design tools, scheduling and creator software.',
+  },
+  {
+    icon: 'envelope-open',
+    title: 'Interviews, talks and collaborations',
+    body: 'Podcasts, workshops and community events are welcome. Tell me what you are making and when.',
+  },
+  {
+    icon: 'chat-dots',
+    title: 'Stuck on one of the guides',
+    body: 'Send one line about where you got stuck. If several people get stuck in the same place, that becomes the next guide.',
+    link: { href: '/guides/', label: CTA.browse },
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description={`How to reach ${PROFILE.name}: partnerships, interviews and questions about the guides.`}
+>
+  <section class="contact-hero">
+    <div class="wrap">
+      <span class="kicker">Contact</span>
+      <h1 class="h1">
+        One email <span class="u-box">is enough</span>
+      </h1>
+      <p class="contact-hero__body">
+        Partnerships, interviews or a question about a guide. I read every message myself.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div>
+        <h2 class="contact-h">Happy to hear about</h2>
+        <ul class="inq" role="list">
+          {inquiries.map((q) => (
+            <li class="inq-row">
+              <span class="inq-icon" aria-hidden="true">
+                <Icon name={q.icon} size={22} />
+              </span>
+              <div>
+                <b class="inq-title">{q.title}</b>
+                <p>{q.body}</p>
+                {q.link && (
+                  <a class="inq-link" href={withBase(q.link.href)}>
+                    {q.link.label} <Icon name="arrow-right" size={14} />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="contactbox" aria-labelledby="contactbox-title">
+        <h2 class="contact-h" id="contactbox-title">
+          Where to find me
+        </h2>
+        {PROFILE.email ? (
+          <>
+            <p class="contactbox__sub">Email is fastest. Nobody reads it for me.</p>
+            <a class="btn btn--red contactbox__mail" href={`mailto:${PROFILE.email}`}>
+              {PROFILE.email}
+            </a>
+          </>
+        ) : (
+          <>
+            <p class="contactbox__sub">
+              My contact email is coming soon. Until then, subscribe and reply to any guide email.
+            </p>
+            <a class="btn btn--red contactbox__mail" href={withBase('/#subscribe')}>
+              {CTA.subscribe}
+            </a>
+          </>
+        )}
+        <SocialLinks variant="pills" includeEmail={false} class="contactbox__social" />
+        <p class="contactbox__note">I read everything and usually reply within a few days.</p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-hero {
+    padding: 84px 0 80px;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+  .contact-hero .kicker {
+    margin-bottom: 20px;
+  }
+  .contact-hero__body {
+    max-width: 510px;
+    margin-top: 16px;
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 528px) minmax(0, 478px);
+    justify-content: space-between;
+    gap: 34px;
+    align-items: start;
+  }
+  .contact-h {
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-h5);
+    line-height: var(--leading-card);
+  }
+  .inq {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .inq-row {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .inq-icon {
+    color: var(--color-accent-ink);
+    padding-top: 2px;
+  }
+  .inq-title {
+    display: block;
+    color: var(--color-accent-ink);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 17px;
+  }
+  .inq-row p {
+    margin-top: 8px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .inq-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--color-line);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 14px;
+    transition: border-color var(--dur-fast);
+  }
+  .inq-link:hover {
+    border-color: var(--color-accent-ink);
+  }
+  .contactbox {
+    position: relative;
+    padding: 40px 30px 30px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface-muted);
+  }
+  .contactbox::before {
+    /* masking-tape strip, same as the lead callout */
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 104px;
+    height: 26px;
+    transform: translateX(-50%) rotate(-2deg);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-surface) 0 8px,
+      color-mix(in srgb, var(--color-surface) 55%, var(--color-border-strong)) 8px 16px
+    );
+    opacity: 0.9;
+  }
+  .contactbox__sub {
+    margin: 8px 0 22px;
+    color: var(--color-text-muted);
+    font-size: 15px;
+  }
+  .contactbox__mail {
+    width: 100%;
+  }
+  .contactbox :global(.contactbox__social) {
+    margin-top: 20px;
+  }
+  .contactbox__note {
+    margin-top: 18px;
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+    line-height: 1.7;
+  }
+  @media (max-width: 839px) {
+    .contact-hero {
+      padding: 56px 0;
+    }
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

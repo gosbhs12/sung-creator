@@ -11,9 +11,9 @@
 import { z } from 'astro/zod';
 
 export const TOOLS = {
-  gamdo: 'Gamdo AI',
   instagram: 'Instagram',
   tiktok: 'TikTok',
+  youtube: 'YouTube',
   chatgpt: 'ChatGPT',
   claude: 'Claude',
   canva: 'Canva',
@@ -47,7 +47,7 @@ export const guideFields = z.object({
     .object({
       title: z.string().max(120),
       intro: z.string().max(300).optional(),
-      tool: z.enum(['chatgpt', 'claude', 'gamdo', 'prompt']).default('prompt'),
+      tool: z.enum(['chatgpt', 'claude', 'prompt']).default('prompt'),
       prompt: z.string().min(1),
     })
     .optional(),

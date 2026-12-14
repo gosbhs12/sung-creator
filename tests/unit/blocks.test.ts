@@ -43,7 +43,6 @@ test('```chatgpt block becomes a paste card with caption, copy button and the pr
 
 test('caption per tool; plain code blocks are left alone', () => {
   assert.equal(textOf(find(run([codeBlock('claude', 'x')])[0], 'composer__caption')!), 'Paste into Claude');
-  assert.equal(textOf(find(run([codeBlock('gamdo', 'x')])[0], 'composer__caption')!), 'Paste into Gamdo AI');
   assert.equal(textOf(find(run([codeBlock('prompt', 'x')])[0], 'composer__caption')!), 'Copy this prompt');
   const [pre] = run([codeBlock('js', 'let a')]);
   assert.equal(pre.tagName, 'pre');

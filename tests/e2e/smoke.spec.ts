@@ -140,3 +140,17 @@ test('site is English: html lang, og:locale, dates', async ({ page }) => {
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
   await expect(page.locator('time')).toHaveText('Published Dec 12, 2026');
 });
+
+test('personal brand: wordmark, contact page, no empty social links', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('.nav .brand')).toHaveText('Sung.');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' }).click();
+  await expect(page).toHaveURL(/contact\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('One email');
+  await expect(page.locator('.inq-row')).toHaveCount(3);
+  // PROFILE.email is empty: no invented address, the box offers the subscribe flow instead
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator('.contactbox').getByRole('link', { name: 'Subscribe free' })).toBeVisible();
+  // PROFILE.socials is empty: no social link lists rendered anywhere
+  await expect(page.locator('ul.social')).toHaveCount(0);
+});

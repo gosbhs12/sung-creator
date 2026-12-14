@@ -101,7 +101,7 @@ test('gate: one-row signup unlocks every section, the PDF chip and button, and p
   await expect(lockedSection(page)).toBeVisible();
   await expect(gate(page)).toBeHidden();
   await expect(page.locator('.pdf-chip')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('download', /^Gamdo-Guides_.+\.pdf$/);
+  await expect(page.getByRole('link', { name: /Download PDF/ })).toHaveAttribute('download', /^Sung_.+\.pdf$/);
 
   expect(bodies).toHaveLength(1);
   expect(bodies[0]).toMatchObject({

@@ -64,20 +64,20 @@ summary: "One or two sentences shown on cards and in search results (max 160 cha
 lead: "Opening box. First sentence = the reader's problem (shown bold). The rest = what this guide gives them."
 inside: "What the reader will be able to do, in one sentence for the summary box"
 publishDate: ${date}
-tools: [gamdo]          # gamdo, instagram, tiktok, chatgpt, claude, canva
+tools: [instagram]      # instagram, tiktok, youtube, chatgpt, claude, canva
 topics: [card-news]     # card-news, short-form, scheduling, planning, copywriting, growth
 freeSections: 1         # 이메일 없이 볼 수 있는 앞쪽 섹션 수 (Quick Start = 1)
 starter:                # ⚡ 시작 프롬프트 (없으면 이 블록을 지운다)
   title: "what the prompt gets you, in a few words"
   intro: "One line on where to paste it."
-  tool: chatgpt         # chatgpt, claude, gamdo, prompt
+  tool: chatgpt         # chatgpt, claude, prompt
   prompt: |
     Role: ...
     Input: <the part the reader replaces>
     Task: ...
 links:                  # Quick Start 아래 링크 카드 (최대 4개, 없으면 지운다)
-  - title: "Gamdo AI"
-    url: "https://gamdo.my"
+  - title: "Official site"
+    url: "https://example.com"
 pdf:
   file: /pdfs/${slug}.pdf
   sizeKB: 0             # pnpm validate 가 자동으로 채웁니다

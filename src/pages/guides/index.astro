@@ -30,9 +30,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
       <h1 class="h1">
         Today’s post <span class="u-box">starts here</span>
       </h1>
-      <p class="lib-hero__body">
-        Only the methods the Gamdo team actually uses. Leave your email and every guide and PDF is yours.
-      </p>
+      <p class="lib-hero__body">Only methods I actually use. Leave your email and every guide and PDF is yours.</p>
       <span class="pen-note">one new guide every morning</span>
     </div>
   </section>
@@ -78,7 +76,8 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
             Reset
           </button>
           <button class="btn btn--red lib-panel__done" type="button" data-lib-done>
-            Show <span data-lib-done-count>{guides.length}</span> guides
+            Show <span data-lib-done-count>{guides.length}</span>{' '}
+            <span data-lib-done-label>{guides.length === 1 ? 'guide' : 'guides'}</span>
           </button>
         </div>
       </div>
@@ -130,6 +129,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   const countEl = document.querySelector<HTMLElement>('[data-lib-count]')!;
   const countLabel = document.querySelector<HTMLElement>('[data-lib-count-label]')!;
   const doneCount = document.querySelector<HTMLElement>('[data-lib-done-count]')!;
+  const doneLabel = document.querySelector<HTMLElement>('[data-lib-done-label]')!;
   const actives = document.querySelector<HTMLElement>('[data-lib-actives]')!;
   const empty = document.querySelector<HTMLElement>('[data-lib-empty]')!;
   const badge = document.querySelector<HTMLElement>('[data-lib-badge]')!;
@@ -158,6 +158,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     countEl.textContent = String(shown);
     countLabel.textContent = filtered ? 'found' : shown === 1 ? 'guide' : 'guides';
     doneCount.textContent = String(shown);
+    doneLabel.textContent = shown === 1 ? 'guide' : 'guides';
     empty.hidden = shown > 0 || rows.length === 0;
 
     for (const g of groups) {

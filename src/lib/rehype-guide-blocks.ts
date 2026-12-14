@@ -1,6 +1,6 @@
 /**
  * Guide body blocks (mirrors the reference guide components):
- *  - ```chatgpt / ```claude / ```gamdo / ```prompt fences → "paste into …" prompt card with a copy button
+ *  - ```chatgpt / ```claude / ```prompt fences → "paste into …" prompt card with a copy button
  *    (`<placeholders>` inside the prompt are highlighted)
  *  - frontmatter `links: [{ title, url, sub? }]` → link cards right under "## Quick Start"
  * Copy behaviour lives in src/scripts/copy.ts.
@@ -19,7 +19,6 @@ type VFile = { data?: { astro?: { frontmatter?: Record<string, unknown> } } };
 const CAPTIONS: Record<string, string> = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
-  gamdo: 'Paste into Gamdo AI',
   prompt: 'Copy this prompt',
 };
 

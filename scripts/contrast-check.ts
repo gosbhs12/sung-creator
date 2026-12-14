@@ -83,11 +83,11 @@ if (process.argv.includes('--write')) {
       .join('');
   writeFileSync(
     'docs/swatches.html',
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamdo Guides colour tokens</title>
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colour tokens</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:32px 16px}main{max-width:1080px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}figure{margin:0}.chip{height:64px;border-radius:12px;border:1px solid #8884}
 figcaption{font-size:12px;margin-top:6px}</style></head>
-<body><main><h1>Gamdo Guides colour tokens (v2)</h1><p>Source: <code>src/styles/tokens.css</code>. Live versions: <code>/styleguide/</code>.</p>
+<body><main><h1>Colour tokens (v2)</h1><p>Source: <code>src/styles/tokens.css</code>. Live versions: <code>/styleguide/</code>.</p>
 ${Object.keys(themes)
   .map((t) => `<h2>${t}</h2><div class="grid">${swatches(t)}</div>`)
   .join('')}</main></body></html>\n`,

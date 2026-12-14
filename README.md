@@ -1,9 +1,10 @@
-# Gamdo Guides (감도 가이드)
+# Sung (개인 브랜딩 사이트)
 
 > 사이트는 **영어**입니다. 운영 도구 메시지와 `docs/`는 한국어.
 
-카드뉴스·숏폼·예약 발행 가이드를 매일 한 편씩, PDF와 함께 공개하는 정적 사이트.
-첫 섹션(Quick Start)은 누구나 보고, 나머지와 PDF는 이메일을 남기면 열린다.
+Sung의 개인 브랜딩 사이트(레퍼런스: lazyowen.com 구조). 홈(자기소개·SNS·지표), 매일 한 편 무료 가이드(+PDF), 연락처.
+가이드는 첫 섹션(Quick Start)만 공개되고 나머지와 PDF는 이메일을 남기면 열린다.
+이름·핸들·이메일·SNS·지표는 `src/site.config.ts`의 `PROFILE` 한 곳에서 채운다(비어 있으면 화면에서 숨김).
 
 - 사이트: https://gosbhs12.github.io/sung-creator/
 - 스택: Astro 7 (정적 출력) · TypeScript strict · MDX + Zod · CSS 토큰 · Playwright

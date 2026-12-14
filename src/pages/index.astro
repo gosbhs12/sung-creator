@@ -3,18 +3,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroCards from '../components/HeroCards.astro';
 import EmailForm from '../components/EmailForm.astro';
 import Icon from '../components/Icon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import { getPublishedGuides } from '../lib/guides';
 import { withBase } from '../lib/paths';
-import { SITE } from '../site.config';
+import { SITE, PROFILE, CTA } from '../site.config';
 
 const guides = await getPublishedGuides();
 const latest = guides.slice(0, 6);
-const stats = [
-  { num: String(guides.length), unit: '', label: 'guides you can read now' },
-  { num: '1', unit: '/day', label: 'new guide every morning' },
-  { num: '100', unit: '%', label: 'free, PDFs included' },
-  { num: '$0', unit: '', label: 'all it takes is your email' },
-];
+// Real audience numbers from PROFILE.stats when provided; otherwise plain, computed site facts.
+const stats = PROFILE.stats.length
+  ? PROFILE.stats
+  : [
+      { num: String(guides.length), unit: '', label: 'guides you can read now' },
+      { num: '1', unit: '/day', label: 'new guide every morning' },
+      { num: '100', unit: '%', label: 'free, PDFs included' },
+      { num: '$0', unit: '', label: 'all it takes is your email' },
+    ];
 ---
 
 <BaseLayout
@@ -22,43 +26,41 @@ const stats = [
   description={SITE.description}
   jsonLd={{
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE.name,
-    url: Astro.site?.toString(),
-    inLanguage: 'ko',
+    '@type': 'Person',
+    name: PROFILE.name,
+    url: new URL(withBase('/'), Astro.site).toString(),
+    description: SITE.description,
+    ...(PROFILE.socials.length && { sameAs: PROFILE.socials.map((s) => s.url) }),
   }}
 >
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <span class="eyebrow">Gamdo Guides</span>
+        <span class="eyebrow">{PROFILE.handle || 'Creator notes'}</span>
         <h1 class="h1">
-          Social media,
-          <br />
-          one <span class="u">guide</span>
-          <br />
-          at a time.
+          Hi, I’m {PROFILE.name}.
+          <br />I build with <span class="u">AI</span>.
         </h1>
         <p class="hero__sub">
-          Carousels, short-form video and scheduling. <b>The methods the Gamdo team uses every day</b>, free with your
-          email.
+          I make social media content with AI tools and publish <b>what works as free, step-by-step guides</b>.
         </p>
         <div class="hero__ctas">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            Browse guides
+            {CTA.browse}
           </a>
           <a class="btn btn--line" href={withBase('/#subscribe')}>
-            Subscribe free
+            {CTA.subscribe}
           </a>
         </div>
+        <SocialLinks variant="pills" class="hero__social" />
       </div>
       <div class="hero__visual rv">
-        <HeroCards />
+        <HeroCards guides={guides} />
       </div>
     </div>
   </section>
 
-  <section class="stats" aria-label="Gamdo Guides at a glance">
+  <section class="stats" aria-label="At a glance">
     <div class="wrap stats__grid">
       {stats.map((s) => (
         <div class="stat">
@@ -80,12 +82,12 @@ const stats = [
           <span class="badge">Free</span>
         </div>
         <h2 class="h2" id="subscribe-title">
-          Get new guides
+          Get my next guide
           <br />
           before anyone else
         </h2>
         <p class="flood__body">
-          We email you each guide as it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
+          I email you each guide as it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
           right away.
         </p>
         <ul class="flood__list" role="list">
@@ -105,9 +107,9 @@ const stats = [
         <span class="pen-note">no spam, ever. promise!</span>
       </div>
       <div class="flood__card rv">
-        <p class="flood__card-title display">Subscribe to Gamdo Guides</p>
+        <p class="flood__card-title display">Subscribe to {PROFILE.name}’s guides</p>
         <p class="flood__card-why">Every guide and PDF unlocks the moment you sign up.</p>
-        <EmailForm variant="signup" source="home" submitLabel="Subscribe free" />
+        <EmailForm variant="signup" source="home" submitLabel={CTA.subscribe} />
       </div>
     </div>
   </section>
@@ -134,13 +136,13 @@ const stats = [
         </div>
       ) : (
         <p class="empty" data-empty>
-          The first guide is on its way. Subscribe and we’ll tell you the day it’s out.
+          The first guide is on its way. Subscribe and I’ll tell you the day it’s out.
         </p>
       )}
       {guides.length > 0 && (
         <div class="eg-all">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            Browse guides <Icon name="arrow-right" size={16} />
+            {CTA.browse} <Icon name="arrow-right" size={16} />
           </a>
         </div>
       )}
@@ -175,6 +177,9 @@ const stats = [
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
+  }
+  .hero__copy :global(.hero__social) {
+    margin-top: 22px;
   }
   .hero__ctas {
     display: flex;

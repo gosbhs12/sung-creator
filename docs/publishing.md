@@ -38,7 +38,7 @@ PDF 파일 이름을 slug와 똑같이 바꿔서 `public/pdfs/` 폴더에 넣는
 |---|---|
 | `summary` | 목록 카드와 검색 결과에 보이는 요약. 160자 이내 |
 | `inside` | 상세 페이지 맨 위 "이 가이드로 할 수 있는 것" 한 문장 |
-| `tools` | `gamdo`, `instagram`, `tiktok`, `chatgpt`, `claude`, `canva` 중에서 |
+| `tools` | `instagram`, `tiktok`, `youtube`, `chatgpt`, `claude`, `canva` 중에서 |
 | `topics` | `card-news`(Carousels), `short-form`, `scheduling`, `planning`, `copywriting`, `growth` 중에서 |
 | `freeSections` | 이메일 없이 보이는 앞쪽 섹션 수. 보통 1(Quick Start만) |
 | `draft` | `true`로 두면 날짜가 와도 공개하지 않는다 |
@@ -55,7 +55,7 @@ PDF 파일 이름을 slug와 똑같이 바꿔서 `public/pdfs/` 폴더에 넣는
 | 무료 섹션 | `## Quick Start` (첫 번째 `##`) | 목차 맨 위 ✦, 누구나 읽음 |
 | 단계 | `## STEP 1. 제목: 3 min` | 목차 번호 + 자물쇠, 시간은 합산돼 "about N min"으로 표시 |
 | 부록 | 그 밖의 `## 제목` (예: 체크리스트, 모음, 자료) | 목차 구분선 아래 |
-| 프롬프트 카드 | ` ```chatgpt ` / ` ```claude ` / ` ```gamdo ` / ` ```prompt ` 코드 블록 | "Paste into ChatGPT" 카드 + 복사 버튼, `<자리 표시>`는 형광 표시 |
+| 프롬프트 카드 | ` ```chatgpt ` / ` ```claude ` / ` ```prompt ` 코드 블록 | "Paste into ChatGPT" 카드 + 복사 버튼, `<자리 표시>`는 형광 표시 |
 | 좋은 예/나쁜 예 | 줄 앞에 `❌ Not this:` / `✅ This:` | |
 
 - 굵게: `**글자**`, 목록: 줄 앞에 `- `, 번호 목록: `1. `, 표: `| 칸 | 칸 |`

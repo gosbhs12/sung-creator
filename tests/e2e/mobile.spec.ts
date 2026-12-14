@@ -47,15 +47,21 @@ test('guide list on mobile: sticky bar, Filters button opens the panel, badge co
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(panel).toBeVisible();
-  await panel.getByRole('button', { name: /Instagram/ }).click();
-  const done = panel.getByRole('button', { name: /Show \d+ guides/ });
-  await expect(done).toHaveText('Show 2 guides');
+  await panel.getByRole('button', { name: /TikTok/ }).click();
+  const done = panel.getByRole('button', { name: /Show \d+ guides?/ });
+  await expect(done).toHaveText('Show 1 guide');
   await done.click();
   await expect(panel).toBeHidden();
   await expect(toggle.locator('.lib-filter-btn__count')).toHaveText('1');
-  await expect(page.locator('[data-guide]:visible')).toHaveCount(2);
+  await expect(page.locator('[data-guide]:visible')).toHaveCount(1);
 
   await page.evaluate(() => window.scrollTo(0, 600));
   const bar = await page.locator('.lib-bar').boundingBox();
   expect(Math.round(bar!.y)).toBe(65); // stuck under the 65px nav
+});
+
+test('sticky bar CTA stays on one line at 390px', async ({ page }) => {
+  await page.goto('');
+  const cta = await page.locator('.stickybar__cta').boundingBox();
+  expect(cta!.height).toBeLessThanOrEqual(48);
 });

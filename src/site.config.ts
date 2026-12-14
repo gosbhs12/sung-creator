@@ -1,25 +1,64 @@
-/** Site-wide constants and copy. Gamdo-owned wording only (no reference-site copy). */
+/**
+ * Personal brand site of Sung. Everything about the person lives in PROFILE.
+ * Empty values are hidden on the page (no invented handles, emails or numbers):
+ * fill them in here and every page picks them up.
+ */
+
+export type Social = {
+  kind: 'instagram' | 'youtube' | 'tiktok' | 'threads' | 'x' | 'linkedin';
+  url: string;
+  handle: string;
+};
+export type Stat = { num: string; unit?: string; label: string };
+
+export const PROFILE = {
+  name: 'Sung',
+  /** shown in the hero eyebrow and social pills, e.g. '@sung.creator' */
+  handle: '',
+  /** public contact email; the Contact page and footer show it when set */
+  email: '',
+  /** add only real accounts */
+  socials: [] as Social[],
+  /** real audience numbers only (e.g. { num: '18', unit: 'k', label: 'Instagram followers' }) */
+  stats: [] as Stat[],
+  /** legal / business details for the privacy policy footer; leave empty until confirmed */
+  legal: { company: '', officer: '' },
+};
+
 export const SITE = {
-  name: 'Gamdo Guides',
-  brand: 'Gamdo AI',
-  nameEn: 'Gamdo Guides',
-  tagline: 'Social media marketing, one guide a day',
+  name: PROFILE.name,
+  tagline: 'I make social media content with AI and write down what works',
   description:
-    'Carousels, short-form video and scheduled posting. The Gamdo team turns what actually works into one free guide and PDF every day.',
+    'Sung makes social media content with AI and publishes what works as free guides: carousels, short-form video and scheduled posting, one guide a day.',
   locale: 'en_US',
   lang: 'en',
-  productUrl: 'https://gamdo.my',
-  productCta: 'Try Gamdo AI', // one label per intent (DESIGN.md)
   // mirrors --color-bg per theme (tokens.css); meta tags cannot read CSS variables
   themeColor: { light: '#fffdf8', dark: '#17110c' },
 } as const;
 
+/** One label per intent (DESIGN.md "Copy and layout rules"). */
+export const CTA = {
+  subscribe: 'Subscribe free',
+  browse: 'Browse guides',
+  unlock: 'Unlock all',
+} as const;
+
 export const NAV = [
   { href: '/guides/', label: 'Guides' },
+  { href: '/contact/', label: 'Contact' },
   { href: '/privacy/', label: 'Privacy Policy', footerOnly: true },
 ] as const;
 
-/** Bump when the consent wording in EmailForm changes; stored with every signup. */
-export const CONSENT_VERSION = '2026-12-14-en';
+export const SOCIAL_LABELS: Record<Social['kind'], string> = {
+  instagram: 'Instagram',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  threads: 'Threads',
+  x: 'X',
+  linkedin: 'LinkedIn',
+};
 
-export const UNLOCK_STORAGE_KEY = 'gamdo.guides.unlocked';
+/** Bump when the consent wording in EmailForm changes; stored with every signup. */
+export const CONSENT_VERSION = '2026-12-14-sung';
+
+export const UNLOCK_STORAGE_KEY = 'sung.guides.unlocked';
