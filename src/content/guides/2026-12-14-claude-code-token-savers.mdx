@@ -1,219 +1,235 @@
 ---
 title: '3 free tools that make your Claude Code limit last longer'
-summary: 'Hitting your Claude Code limit by lunch? Find what burns it, shrink noisy command output, and stop Claude reading whole files. Three free tools, 20 minutes.'
-lead: 'You run out of Claude Code usage halfway through the day and have no idea where it went. Usually it is not your prompts. It is command output Claude reads in full and whole files it opens to find one function. This guide sets up three free tools that each fix one of those leaks, then shows you how to prove the difference with your own numbers.'
-inside: 'Check your setup, install ccusage, RTK and Serena, confirm each one is really working, and read the savings numbers without fooling yourself.'
+summary: 'Hitting your Claude Code limit by lunch? Ponytail, Graphify and Headroom each plug a different token leak. Install all three and check the savings yourself.'
+lead: 'You run out of Claude Code usage halfway through the day and have no idea where it went. Most of it leaks in three places: code Claude writes that the task never needed, files it reads while hunting for the right one, and raw logs it sends to the model in full. This guide sets up one free tool for each leak, then shows you how to check they are really working.'
+inside: 'Check your setup, learn what each tool cuts, install Ponytail, Graphify and Headroom, confirm they are active, and read the savings numbers without fooling yourself.'
 publishDate: 2026-12-14
 tools: [claude-code]
 topics: [tokens, setup]
 freeSections: 1
 starter:
   title: 'let Claude Code install and check all three for you'
-  intro: 'Open Claude Code in any project and paste this. It installs nothing without asking and stops if a step fails.'
+  intro: 'Open Claude Code in any project and paste this. It asks before installing anything and stops if a step fails.'
   tool: claude-code
   prompt: |
-    You are setting up three free tools that cut my Claude Code token use: ccusage, RTK and Serena.
-    My computer: <macOS or Windows, and whether Homebrew is installed>
-    1. Check which of these I already have: claude, node, brew (macOS), uv, rtk, serena. Show versions.
+    You are setting up three free tools that cut my Claude Code token use: Ponytail, Graphify and Headroom.
+    My computer: <macOS or Windows>
+    1. Check what I already have and show versions: claude, uv, python3, graphify, headroom.
     2. For anything missing, show me the official install command and wait for my OK before running it.
-    3. After installing, verify each tool: run rtk gain, run claude mcp list and confirm serena is connected, run npx ccusage@latest daily.
+    3. After installing, verify each one: claude plugin list shows ponytail enabled; graphify-out/ exists after /graphify . in this project; headroom doctor passes.
     4. If a check fails, stop and tell me the exact error and the likely fix.
-    Finish with a 3-line summary: what is installed, what is verified, what I should do next.
+    Finish with 3 lines: what is installed, what is verified, and that I should open Claude Code with "headroom wrap claude" from now on.
 links:
-  - title: 'ccusage'
-    url: 'https://github.com/ryoppippi/ccusage'
-    sub: 'Shows where tokens go'
-  - title: 'RTK'
-    url: 'https://github.com/rtk-ai/rtk'
-    sub: 'Shrinks command output'
-  - title: 'Serena'
-    url: 'https://oraios.github.io/serena/'
-    sub: 'Reads code by symbol'
+  - title: 'Ponytail'
+    url: 'https://github.com/DietrichGebert/ponytail'
+    sub: 'Claude writes less code'
+  - title: 'Graphify'
+    url: 'https://github.com/Graphify-Labs/graphify'
+    sub: 'A map of your codebase'
+  - title: 'Headroom'
+    url: 'https://github.com/headroomlabs-ai/headroom'
+    sub: 'Compresses what gets sent'
   - title: 'Claude Code: manage costs'
     url: 'https://code.claude.com/docs/en/costs'
     sub: 'Official guide'
 pdf:
   file: /pdfs/claude-code-token-savers.pdf
-  sizeKB: 573
+  sizeKB: 605
   pages: 13
 draft: false
 ---
 
 ## Quick Start
 
-Before you change anything, find out what your last week actually used. ccusage reads the logs Claude Code already keeps on your computer. There is nothing to install or log in to.
+If you already have Claude Code and uv, this block installs all three tools. The steps below explain every line and, more importantly, how to check that each one is really doing something.
 
 ```terminal
-npx ccusage@latest daily
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
+uv tool install graphifyy
+graphify install
+uv tool install --python 3.13 "headroom-ai[all]"
 ```
 
-You get one row per day with input, output and cache tokens and an estimated cost. Keep this screen in mind: at the end of the guide you will run the same command and compare.
-
-In a hurry? On a Mac with Homebrew, this block installs the other two tools. The steps below explain each line and, more importantly, how to check it worked.
+Then open your project and start Claude Code through Headroom instead of the usual `claude` command:
 
 ```terminal
-brew install rtk uv
-rtk init -g
-uv tool install -p 3.13 serena-agent
-serena init
-claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
+headroom wrap claude
 ```
 
-Then quit Claude Code completely and open it again.
+Inside Claude Code, build the map of your project once:
 
-- **Why this works**: most of a Claude Code session is not your messages. It is the files Claude opens, the command output it reads and the tools it loads. Shrink those and the same limit goes further.
-- **What you need**: Claude Code, Node.js, a terminal, and Homebrew on a Mac (Windows commands are in the steps).
-- **Time**: about 20 minutes, most of it waiting for installs.
-- **Honest note**: what you save depends on how you work. Every number in this guide is the project's own claim, labeled as such.
+```claude-code
+/graphify .
+```
+
+- **Why this works**: each tool cuts a different part of a session. Ponytail cuts what Claude writes, Graphify cuts what it reads while searching, and Headroom cuts what actually gets sent to the model.
+- **What you need**: Claude Code, a terminal, and uv (Step 1 shows how to get it).
+- **Time**: about 17 minutes, most of it waiting for installs.
+- **Honest note**: what you save depends on your project and how you work. Every number in this guide is the project's own claim, labeled as such.
 
 ## STEP 1. Check what you need: 2 min
 
-Each tool needs one helper program. Check them all at once, so an install does not stop halfway through.
+Two of the tools install with uv and need a recent Python, so check everything before you start. An install that stops halfway is harder to clean up than one that never started.
 
 ```terminal
 claude --version
-node --version
-brew --version
 uv --version
+python3 --version
 ```
 
-Every line should print a version number. Install only the ones that say `command not found`:
-
-- **Claude Code**: install it from the [official docs](https://code.claude.com/docs) and sign in once.
-- **Node.js** (runs ccusage): download the LTS version from [nodejs.org](https://nodejs.org/).
-- **Homebrew** (Mac only, installs RTK): follow the one-line installer on [brew.sh](https://brew.sh/).
-- **uv** (installs Serena): this is the official installer. On Windows use the PowerShell line from the [uv docs](https://docs.astral.sh/uv/getting-started/installation/).
+- **Claude Code** should print a version. Ponytail's status bar needs version 2.1.290 or newer; if yours is older, update Claude Code first. If `claude` is not found, install it from the [official docs](https://code.claude.com/docs).
+- **uv** is a fast installer for Python tools. If it is not found, install it with the official script below. On Windows, use the PowerShell line from the [uv docs](https://docs.astral.sh/uv/getting-started/installation/).
+- **Python** should be 3.11 or newer for Graphify and Headroom. If yours is older, `brew install python@3.13` on a Mac.
 
 ```terminal
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Close the terminal, open a new one and run `uv --version` again. uv puts its programs in `~/.local/bin`, which a fresh terminal picks up.
+Close the terminal and open a new one, then run `uv --version` again. A fresh terminal picks up the folder uv installs into.
 
-## STEP 2. Know what each tool fixes: 2 min
+## STEP 2. Know what each tool does: 2 min
 
-All three say they "save tokens", but they work on different leaks, so they never get in each other's way.
+All three say they "save tokens", but they work on different parts of a session, so they never get in each other's way. Read this once before installing.
 
-| Tool    | Where it runs                     | What it cuts                                                                    | Published claim                        |
-| ------- | --------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| ccusage | a command you run when you want   | nothing: it shows where your usage went                                         | none                                   |
-| RTK     | a hook inside Claude Code         | the output of shell commands Claude runs: git, tests, builds, file listings     | 60 to 90 percent of that output        |
-| Serena  | an MCP server Claude Code talks to | whole-file reads when Claude is looking for one function or class               | "much more token-efficient", no number |
+| Tool     | Where it runs                                 | What it cuts                                                          | Published claim (project's own)                    |
+| -------- | --------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| Ponytail | a Claude Code plugin (skill + slash commands) | what Claude writes: code the task did not need, and the tokens for it | 45% fewer output tokens, 26% lower cost (39 tasks) |
+| Graphify | a skill plus a command-line tool              | what Claude reads while searching: it queries a map instead of files  | no token figure published                          |
+| Headroom | a small proxy on your own computer            | what gets sent: tool output, logs and files are compressed first      | 21% to 57% depending on the task                   |
 
-Two things to know before you start. RTK only touches shell commands; Claude's own file reading and searching tools pass through it untouched. And Serena's tools cost almost nothing while idle, because Claude Code loads an MCP server's full tool descriptions only when one is actually used.
+Installing only one leaves the other two leaks open. Ponytail alone still lets Claude read half the repo; Graphify alone still sends a 600-line log to the model in full.
 
-## STEP 3. Find your leak with ccusage: 2 min
+## STEP 3. Install Ponytail: 2 min
 
-The daily view from Quick Start tells you how much. These views tell you where.
+Ponytail is a set of rules Claude follows while it codes: write only what the task needs, reuse what is already there, and never skip validation, error handling or tests. Shorter code means fewer tokens to write and to read back later.
 
-```terminal
-npx ccusage@latest session
-npx ccusage@latest blocks
-```
-
-`session` lists your conversations by usage, so one runaway task stands out. `blocks` groups usage into the 5-hour windows your plan limits reset on, so you can see which window ran dry.
-
-To look at a single week, add a start date:
+First add the plugin's marketplace, then install the plugin from it:
 
 ```terminal
-npx ccusage@latest daily --since <YYYY-MM-DD>
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin install ponytail@ponytail
 ```
 
-Inside Claude Code, two built-in commands fill in the rest:
+Plugins install for your user by default, so Ponytail works in every project. Start a new Claude Code session afterwards, or type `/reload-plugins` in an open one.
 
-- `/usage` shows your plan limits and, on paid plans, how much usage went to each plugin, skill and MCP server.
-- `/context` draws what fills the current conversation as a colored grid, with suggestions for what to trim.
+Prefer to do it inside Claude Code? Send these two commands one after the other:
 
-ccusage sends at most one anonymous usage ping a day and never your logs. To switch that off, set `DO_NOT_TRACK=1` or add `--offline`.
+```claude-code
+/plugin marketplace add DietrichGebert/ponytail
+```
 
-## STEP 4. Shrink command output with RTK: 4 min
+```claude-code
+/plugin install ponytail@ponytail
+```
 
-When Claude runs `git status`, a test suite or a build, it reads every line of the output, including the hundreds of lines that only say "passed". RTK sits in between and hands Claude a compressed version.
+Ponytail has intensity levels: `lite`, `full` (the default), `ultra` and `off`. Type `/ponytail` to see the current one, or `/ponytail lite` to soften it. A small status bar above the prompt shows it is on (it does not appear in the VS Code chat panel or in `claude -p`).
+
+Only install Ponytail from `DietrichGebert/ponytail`; the project warns that copies under other names are not theirs.
+
+## STEP 4. Install Graphify: 3 min
+
+Graphify reads your project once and builds a map of it: which function calls which, what imports what, where the tests are. Claude then asks the map instead of opening file after file.
 
 ```terminal
-brew install rtk
-rtk init -g
+uv tool install graphifyy
+graphify install
 ```
 
-On Windows use `winget install rtk-ai.rtk`. `rtk init -g` adds a hook to Claude Code, so from now on a command like `git status` quietly runs as `rtk git status`. **Restart Claude Code** afterwards: a session that was already open does not see the hook.
+Note the spelling: the package is `graphifyy` with two y's, but the command you run is `graphify`. `graphify install` registers the `/graphify` skill with Claude Code (on Windows it detects Claude Code on its own, or add `--platform windows`).
 
-Check you installed the right program:
+If the terminal says `graphify: command not found`, run this and open a new terminal:
 
 ```terminal
-rtk gain
+uv tool update-shell
 ```
 
-It should show the savings dashboard (empty for now). If it prints `command not found`, or something that is not a savings dashboard, you may have a different project that is also called `rtk`. Install again with the command above.
+Now build the map. Open Claude Code in your project folder and type:
 
-When you need the full, unfiltered output of a command once, run it through `rtk bypass`:
+```claude-code
+/graphify .
+```
+
+When it finishes, your project has a `graphify-out/` folder with `graph.html` (open it in a browser to see the map), `GRAPH_REPORT.md` and `graph.json`.
+
+The map goes stale as code changes. After editing, update only what changed:
+
+```claude-code
+/graphify . --update
+```
+
+After a `git pull`, run `graphify update .` in the terminal. To never think about it again, `graphify hook install` rebuilds the map on every commit and checkout.
+
+Code is parsed on your computer without any AI model. Docs, PDFs and images in the folder are read by your assistant's model, so the first build of a docs-heavy project uses some tokens. Graphify keeps a local log of your queries in `~/.cache/graphify-queries.log`; set `GRAPHIFY_QUERY_LOG_DISABLE=1` to turn it off.
+
+## STEP 5. Install Headroom: 3 min
+
+Headroom is a small proxy that runs on your computer, between Claude Code and Anthropic. Every request passes through it, and it compresses tool output, logs and long files before they are sent.
 
 ```terminal
-rtk bypass <your command>
+uv tool install --python 3.13 "headroom-ai[all]"
+headroom --version
 ```
 
-## STEP 5. Read code by symbol with Serena: 4 min
+The package is `headroom-ai` and the command is `headroom`. Keep the quotes and the `[all]`: it brings the proxy and the extras the wrapper needs. If `headroom` is not found, run `uv tool update-shell` and open a new terminal.
 
-Without help, Claude often opens a whole file to find one function. Serena is an MCP server that lets Claude look up and edit code by symbol (a function, a class) through the same language servers your editor uses.
+From now on, open Claude Code through Headroom:
 
 ```terminal
-uv tool install -p 3.13 serena-agent
-serena init
+headroom wrap claude
 ```
 
-Now connect it to Claude Code for every project you open:
+That starts the proxy and points Claude Code at it. To go back to plain Claude Code later, run `headroom unwrap claude`.
 
-```terminal
-claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
-```
+Two things worth knowing:
 
-On a large project, build Serena's index once from the project folder. It is optional, but first lookups get much faster, and Serena keeps the index up to date afterwards.
-
-```terminal
-serena project index
-```
-
-Two things that surprise people:
-
-- The first time it starts, Serena opens a dashboard in your browser (`http://localhost:24282/dashboard/index.html`). That is expected. To stop it, add `--open-web-dashboard False` to the end of the `claude mcp add` line.
-- If Claude Code reports that Serena failed to connect on a big project, it may just be slow to start. Add `export MCP_TIMEOUT=60000` to your shell profile and open a new terminal.
+- Headroom sends an anonymous usage signal by default (compression ratios, counters, model names, your OS; never prompts, code or file paths). To switch it off, set `HEADROOM_TELEMETRY=off` in your shell profile.
+- On a work network that inspects HTTPS, you may see `CERTIFICATE_VERIFY_FAILED`. Point `HEADROOM_CA_BUNDLE` at your company's certificate file.
 
 ## STEP 6. Check that it is really working: 3 min
 
 This is the step people skip, and it is the one that matters. An install that printed no errors can still be doing nothing.
 
-```terminal
-claude mcp list
-```
-
-Look for `serena` with `✔ Connected`. `✘ Failed to connect` means it did not start (see the table below). Inside Claude Code, `/mcp` shows the same list and lets you reconnect.
-
-Now do some real work in Claude Code for 10 minutes: run the tests, check git status, ask about a function. Then:
+**Ponytail.** Check the plugin is enabled:
 
 ```terminal
-rtk gain
+claude plugin list
 ```
 
-The dashboard should now list commands and tokens saved. If it is still empty, Claude Code was not restarted after `rtk init -g`, or your work so far ran no shell commands.
+`ponytail` should be listed and enabled. If it is missing from an open session, start a new one or type `/reload-plugins`. Inside Claude Code, `/ponytail` shows its current level.
+
+**Graphify.** Make sure the map exists and answers questions. Replace the name with a function from your project:
 
 ```terminal
-rtk discover
+graphify explain "<a function or class name>"
 ```
 
-This finds commands from your recent sessions that RTK could have compressed but did not, which is useful after a week of normal use.
+You should get an explanation with its connections, and a `graphify-out/` folder should be in the project.
+
+**Headroom.** Run the health check, then do real work in Claude Code for 10 minutes and look at the savings:
+
+```terminal
+headroom doctor
+headroom savings
+```
+
+If `headroom savings` stays empty, Claude Code was opened with plain `claude` instead of `headroom wrap claude`, so nothing went through the proxy. While the proxy is running you can also ask it directly:
+
+```terminal
+curl http://localhost:8787/stats
+```
+
+The answer includes `requests_total` and `tokens_saved_total`. Both should grow as you work.
 
 ## STEP 7. Read the savings numbers honestly: 2 min
 
-Read this after the install, so a disappointing number does not send you hunting for a bug that is not there.
+Read this after installing, so a disappointing number does not send you hunting for a bug that is not there. Every figure here comes from the project itself.
 
-- **RTK's 60 to 90 percent** applies to the output of common dev commands, not to your whole bill. RTK's own docs say a 90 percent cut in output is not a 90 percent cut in cost. Its token counts are estimates (bytes divided by 4): the percentages are reliable, the absolute numbers approximate. The one total-cost figure in its README, 20.2 percent, comes from a single author's benchmark.
-- **Serena** publishes no number. It helps most in large codebases where Claude would otherwise read big files to find one symbol, and barely matters in a small project that fits in context anyway.
-- **ccusage's dollar figure** is an estimate from public API prices. On a Pro or Max subscription it is not what you pay; use it to compare days, not to read your bill.
+- **Ponytail**: 45% fewer output tokens, 53% less code, 41% less time and 26% lower cost, measured on 39 tasks (including a real FastAPI and React app) with Opus 5.5, five runs each, with and without the plugin. In the same test, risky logic shipped with a test 98% of the time versus 68% without it. On code that is already lean there is little left to cut.
+- **Graphify**: its README publishes no token-saving figure. Its benchmarks measure how well the map answers questions (for example 82% key-fact coverage on a large codebase versus 71% for plain grep and reading). The "79x fewer tokens" on its website is one user's testimonial, not a test. Expect the biggest gains on big repos; a tiny project already fits in context.
+- **Headroom**: on four test scenarios it compressed tool output by 21% (code search with 100 results), 30% (GitHub issue triage), 42% (codebase exploration) and 57% (debugging an incident from logs). Repeated JSON and logs compress by 90% or more; plain prose barely compresses. On standard accuracy tests, answers stayed the same within the margin of error.
 
-The only number that counts is yours. After a week of normal work, run the Quick Start command again and compare a similar day.
-
-```terminal
-npx ccusage@latest daily
-```
+The only number that counts is your own. After a week of normal work, check `headroom savings` and compare how long your usage lasts against the week before.
 
 ## Habits that cost nothing
 
@@ -224,7 +240,7 @@ The tools help, but these built-in habits often save more:
 - `/model` to switch to a lighter model for simple edits.
 - `/mcp` to turn off servers you are not using in this project.
 - Keep `CLAUDE.md` short (the docs suggest about 200 lines) and move long instructions into skills.
-- Use plan mode (Shift+Tab) for bigger changes, so a wrong direction costs one plan instead of a pile of edits.
+- `/usage` shows your plan limits and which plugins, skills and servers used the most.
 
 ```claude-code
 /compact keep the decisions and the list of files we changed, drop the rest
@@ -232,24 +248,26 @@ The tools help, but these built-in habits often save more:
 
 ## When something goes wrong
 
-| What you see                                    | Why                                                  | Fix                                                                            |
-| ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `uv: command not found`                         | uv is not installed, or the terminal is old          | run the uv installer from Step 1, then open a new terminal                     |
-| `rtk gain` is not found or shows no dashboard   | a different program called `rtk` is installed        | reinstall from the RTK link above                                              |
-| `rtk gain` stays empty                          | Claude Code was not restarted after `rtk init -g`    | quit Claude Code completely and open it again                                  |
-| `serena  ✘ Failed to connect`                   | Serena did not start, or started too slowly          | set `MCP_TIMEOUT=60000`, then `/mcp` and reconnect                             |
-| a browser tab opens at `localhost:24282`        | Serena's dashboard                                   | expected; add `--open-web-dashboard False` to the `claude mcp add` line        |
-| huge git diffs on Windows after Serena edits    | line endings                                         | `git config --global core.autocrlf true`                                       |
-| you need one command's full output              | RTK compressed it                                    | `rtk bypass <your command>`                                                     |
+| What you see                                    | Why                                                         | Fix                                                                |
+| ----------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| `uv: command not found`                         | uv is not installed, or the terminal is old                 | run the uv installer from Step 1, then open a new terminal         |
+| `graphify` or `headroom`: command not found     | uv's tool folder is not on your PATH yet                    | `uv tool update-shell`, then open a new terminal                   |
+| Ponytail does not show up in Claude Code        | the session was open before the install                     | start a new session, or `/reload-plugins`                          |
+| `/graphify` is not recognized                   | the skill was not registered                                | run `graphify install`, then restart Claude Code                   |
+| Graphify answers about code you already changed | the map is out of date                                      | `/graphify . --update`, or `graphify hook install` to automate it  |
+| `headroom savings` stays empty                  | Claude Code was opened without the proxy                    | open it with `headroom wrap claude`                                |
+| `CERTIFICATE_VERIFY_FAILED`                     | a work network inspects HTTPS traffic                       | set `HEADROOM_CA_BUNDLE` to your company's certificate file        |
+| the Ponytail status bar is missing in VS Code   | the bar does not show in the VS Code panel or `claude -p`   | expected; type `/ponytail` to see the level instead                |
 
 ## Why you want all three
 
-Each tool covers a leak the other two cannot see. RTK alone still lets Claude read whole files. Serena alone still lets a 600-line test log through. Without ccusage you are guessing which of the two mattered. Set up all three, then let a week of your own numbers tell you which one earns its place.
+Each tool covers a leak the other two cannot reach. Ponytail makes the answers shorter, Graphify makes the searching shorter, and Headroom makes what is sent shorter. The order you install them in does not matter; what matters is that all three are active, and Step 6 is the only proof of that. Then let a week of your own numbers tell you which one earns its place.
 
 ## Official links
 
-- ccusage: [github.com/ryoppippi/ccusage](https://github.com/ryoppippi/ccusage) and [ccusage.com](https://ccusage.com/guide/)
-- RTK: [github.com/rtk-ai/rtk](https://github.com/rtk-ai/rtk)
-- Serena: [oraios.github.io/serena](https://oraios.github.io/serena/) and [github.com/oraios/serena](https://github.com/oraios/serena)
+- Ponytail: [ponytail.dev](https://ponytail.dev/) and [github.com/DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)
+- Graphify: [docs.graphify.com](https://docs.graphify.com/installation) and [github.com/Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify)
+- Headroom: [docs.headroomlabs.ai](https://docs.headroomlabs.ai/docs) and [github.com/headroomlabs-ai/headroom](https://github.com/headroomlabs-ai/headroom)
 - uv installer: [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Claude Code plugins: [code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins)
 - Claude Code costs and usage: [code.claude.com/docs/en/costs](https://code.claude.com/docs/en/costs)

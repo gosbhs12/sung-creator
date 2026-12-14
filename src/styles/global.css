@@ -602,6 +602,10 @@ button {
   body {
     background: var(--color-surface);
   }
+  body {
+    /* the screen layout reserves room for the sticky bar; on paper that space adds a blank page */
+    padding-bottom: 0 !important;
+  }
   .print-only {
     display: block;
   }
@@ -636,7 +640,6 @@ button {
   .composer,
   .callout-lead,
   .linkbtn,
-  table,
   tr,
   li,
   pre,
