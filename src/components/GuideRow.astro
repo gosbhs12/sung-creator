@@ -46,7 +46,7 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
     gap: 18px;
     padding: 26px 28px;
     border: 1px solid var(--color-line-accent);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-card);
     background: var(--color-surface);
     transition:
       transform var(--dur-fast),
@@ -59,7 +59,7 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
   .row:hover {
     transform: translateY(-3px);
     box-shadow: var(--shadow-lift);
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-ink);
   }
   .row:hover .row__arrow {
     transform: translateX(3px);
@@ -76,11 +76,11 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
   }
   .tag {
     padding: 2px 9px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-accent-tint);
-    color: var(--color-accent-hover);
+    color: var(--color-accent-ink);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: var(--text-tag);
     line-height: 1.5;
   }
@@ -91,7 +91,7 @@ const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map
   }
   .row__title {
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: var(--text-h5);
     line-height: var(--leading-card);
     letter-spacing: -0.015em;

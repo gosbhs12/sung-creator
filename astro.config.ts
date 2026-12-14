@@ -21,30 +21,48 @@ export default defineConfig({
   outDir,
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/404') && !page.includes('/styleguide') })],
   markdown: {
     syntaxHighlight: false,
     // remark/rehype pipeline (Astro 7 default is Sätteri); MDX inherits it.
     processor: unified({ rehypePlugins: [rehypeGuideBlocks, rehypeGuideSections] }),
   },
+  // Type system v2 (DESIGN.md "Typography"): Bricolage Grotesque display, Geist text, Geist Mono for
+  // prompts, Caveat for the one handwritten note per section. Fetched at build, self-hosted in dist.
   fonts: [
     {
-      provider: fontProviders.local(),
-      name: 'Paperlogy',
-      cssVariable: '--font-paperlogy',
+      provider: fontProviders.google(),
+      name: 'Bricolage Grotesque',
+      cssVariable: '--font-bricolage',
+      weights: [700, 800],
+      styles: ['normal'],
+      subsets: ['latin'],
       fallbacks: ['sans-serif'],
-      options: {
-        variants: [
-          { src: ['./src/assets/fonts/Paperlogy-7Bold.woff2'], weight: 700, style: 'normal', display: 'swap' },
-          { src: ['./src/assets/fonts/Paperlogy-9Black.woff2'], weight: 900, style: 'normal', display: 'swap' },
-        ],
-      },
     },
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.google(),
+      name: 'Geist',
+      cssVariable: '--font-geist',
+      weights: [400, 500, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Geist Mono',
+      cssVariable: '--font-geist-mono',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['monospace'],
+    },
+    {
+      provider: fontProviders.google(),
       name: 'Caveat',
       cssVariable: '--font-pen',
       weights: [500],
+      styles: ['normal'],
       subsets: ['latin'],
       fallbacks: ['cursive'],
     },

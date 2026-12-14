@@ -5,6 +5,8 @@
  *  - frontmatter `links: [{ title, url, sub? }]` → link cards right under "## Quick Start"
  * Copy behaviour lives in src/scripts/copy.ts.
  */
+import { iconPaths, ICON_VIEWBOX, type IconName } from './icons.ts';
+
 export type HNode = {
   type: string;
   tagName?: string;
@@ -21,17 +23,6 @@ const CAPTIONS: Record<string, string> = {
   prompt: 'Copy this prompt',
 };
 
-const ICONS = {
-  chat: 'M4 5h16v11H9l-5 4z',
-  copy: 'M9 9h10v10H9zM5 15V5h10',
-  plus: 'M12 5v14M5 12h14',
-  mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3',
-  send: 'M12 19V5M5 12l7-7 7 7',
-  globe:
-    'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
-  go: 'M7 17 17 7M8 7h9v9',
-};
-
 const h = (tagName: string, properties: Record<string, unknown> = {}, children: HNode[] = []): HNode => ({
   type: 'element',
   tagName,
@@ -39,22 +30,19 @@ const h = (tagName: string, properties: Record<string, unknown> = {}, children: 
   children,
 });
 const t = (value: string): HNode => ({ type: 'text', value });
-const icon = (name: keyof typeof ICONS, size = 16): HNode =>
+const icon = (name: IconName, size = 16): HNode =>
   h(
     'svg',
     {
+      className: ['icon'],
       width: size,
       height: size,
-      viewBox: '0 0 24 24',
-      fill: 'none',
-      stroke: 'currentColor',
-      strokeWidth: 2,
-      strokeLinecap: 'round',
-      strokeLinejoin: 'round',
+      viewBox: ICON_VIEWBOX,
+      fill: 'currentColor',
       ariaHidden: 'true',
       focusable: 'false',
     },
-    [h('path', { d: ICONS[name] })],
+    iconPaths(name).map((d) => h('path', { d })),
   );
 
 const textOf = (n: HNode): string => (n.type === 'text' ? (n.value ?? '') : (n.children ?? []).map(textOf).join(''));
@@ -116,7 +104,7 @@ function linkCards(links: Link[]): HNode {
           h('span', { className: ['linkbtn__title'] }, [t(l.title)]),
           h('span', { className: ['linkbtn__sub'] }, [t(sub)]),
         ]),
-        h('span', { className: ['linkbtn__go'] }, [icon('go', 18)]),
+        h('span', { className: ['linkbtn__go'] }, [icon('arrow-up-right', 18)]),
         h('span', { className: ['sr-only'] }, [t('(opens in a new window)')]),
       ]);
     }),

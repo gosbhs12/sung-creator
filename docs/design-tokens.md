@@ -1,5 +1,7 @@
 # Design tokens
 
+> **v2 (2026-12-14) supersedes this page.** Current system, dark mode and rules: [`DESIGN.md`](../DESIGN.md). This page records the v1 mapping from the reference site and the brand palette extraction, which v2 still builds on.
+
 소스: `src/styles/tokens.css`. 컴포넌트는 `var(--color-*)`만 쓰고 원시 색값을 쓰지 않는다(ESLint/grep 검사, `docs/visual-diff/README.md` 체크리스트).
 
 ## 추출 출처

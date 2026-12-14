@@ -8,6 +8,7 @@
 - 사이트: https://gosbhs12.github.io/sung-creator/
 - 스택: Astro 7 (정적 출력) · TypeScript strict · MDX + Zod · CSS 토큰 · Playwright
 - 이메일: Cloudflare Turnstile + Worker + D1, 메일 발송은 rerify (`docs/email-capture.md`)
+- 디자인 시스템 v2: [`DESIGN.md`](DESIGN.md) (토큰·라이트/다크·규칙), 라이브 견본 `/styleguide/`, 에이전트 규칙 [`CLAUDE.md`](CLAUDE.md)
 
 ## 로컬 실행
 
@@ -24,8 +25,8 @@ pnpm preview
 | -------------------------------------- | -------------------------------------------------------- |
 | `pnpm new:guide "제목" --slug my-slug` | 새 가이드 파일 만들기                                    |
 | `pnpm validate`                        | 가이드·PDF 검사, PDF 용량·쪽수 자동 기록                 |
-| `pnpm check`                           | 타입(astro check) · ESLint · Prettier · 원시 색값 검사   |
-| `pnpm contrast`                        | WCAG 대비 검사 (`--write`로 리포트·스와치 생성)          |
+| `pnpm check`                           | 타입(astro check) · ESLint · Prettier · 디자인 규칙 검사 |
+| `pnpm contrast`                        | WCAG 대비 검사, 라이트·다크 (`--write`로 리포트 생성)    |
 | `pnpm test:unit`                       | 단위 테스트(공개일 KST, base 경로, 검증, 게이트, Worker) |
 | `pnpm test:e2e`                        | 루트·하위 경로 두 빌드 스모크 + 게이트 + 모바일          |
 | `VISUAL=1 pnpm test:e2e`               | 비주얼 스냅샷 포함(로컬 전용)                            |

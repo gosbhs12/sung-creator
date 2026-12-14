@@ -34,3 +34,12 @@ export function parseTokens(css: string): Record<string, string> {
   }
   return out;
 }
+
+/** Tokens inside `/* @theme <name> *\/ … /* @end *\/` markers in tokens.css, per theme. */
+export function parseThemes(css: string): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const m of css.matchAll(/\/\*\s*@theme\s+(\w+)\s*\*\/([\s\S]*?)\/\*\s*@end\s*\*\//g)) {
+    out[m[1]] = parseTokens(m[2]);
+  }
+  return out;
+}

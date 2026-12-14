@@ -1,6 +1,6 @@
 ---
 /**
- * Guide library — reference /guides layout:
+ * Guide library, reference /guides layout:
  * hero · search + Filters button · filter panel (Tools / Topics chips with counts; on mobile a
  * toggled panel with Reset / Show N) · result line (count + removable active-filter pills) ·
  * 2-column cards · empty state. Filters and search sync to ?tool=&topic=&q=.
@@ -31,9 +31,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
         Today’s post <span class="u-box">starts here</span>
       </h1>
       <p class="lib-hero__body">
-        Carousels, short-form video and scheduling — only the methods the Gamdo team actually uses.
-        <br />
-        Leave your email and every guide and PDF is yours.
+        Only the methods the Gamdo team actually uses. Leave your email and every guide and PDF is yours.
       </p>
       <span class="pen-note">one new guide every morning</span>
     </div>
@@ -94,6 +92,9 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
           <b data-lib-count>{guides.length}</b> <span data-lib-count-label>guides</span>
         </p>
         <div class="lib-actives" data-lib-actives></div>
+        <template data-lib-x>
+          <Icon name="x" size={14} />
+        </template>
       </div>
       <div class="guide-list" data-lib-list>
         {guides.map((g, i) => (
@@ -134,6 +135,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   const badge = document.querySelector<HTMLElement>('[data-lib-badge]')!;
   const toggle = document.querySelector<HTMLButtonElement>('[data-lib-toggle]')!;
   const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-lib-group]'));
+  const xIcon = document.querySelector<HTMLTemplateElement>('[data-lib-x]')!;
   const keysOf = (g: string) =>
     Array.from(document.querySelectorAll<HTMLButtonElement>(`[data-lib-group="${g}"] .chip`))
       .map((c) => c.dataset.value!)
@@ -173,8 +175,12 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
           b.type = 'button';
           b.className = 'lib-active';
           b.dataset.clear = k;
-          b.innerHTML = `<span></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg><span class="sr-only">Remove filter</span>`;
-          b.firstElementChild!.textContent = labels[state[k]] ?? state[k];
+          const label = document.createElement('span');
+          label.textContent = labels[state[k]] ?? state[k];
+          const sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = 'Remove filter';
+          b.append(label, xIcon.content.cloneNode(true), sr);
           return b;
         }),
     );
@@ -243,7 +249,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   /* bar: static on desktop, sticky under the nav on mobile */
   .lib-bar {
     position: relative;
-    z-index: 30;
+    z-index: var(--z-sticky);
     padding: 30px 0 0;
   }
   .lib-bar__row {
@@ -268,13 +274,13 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     height: 44px;
     padding: 0 16px 0 40px;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
     font-size: 16px;
     transition: border-color var(--dur-fast);
   }
   .lib-search input:focus {
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-ink);
   }
   .lib-filter-btn {
     display: none;
@@ -283,11 +289,11 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     height: 44px;
     padding: 0 14px 0 12px;
     border: 1px solid var(--color-text);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-surface);
     color: var(--color-text);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: 14px;
     white-space: nowrap;
   }
@@ -301,7 +307,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     min-width: 20px;
     height: 20px;
     padding: 0 5px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-accent);
     color: var(--color-accent-contrast);
     font-size: 12px;
@@ -320,7 +326,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     margin-top: 11px;
     color: var(--color-text-muted);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: 12px;
     letter-spacing: 0.08em;
   }
@@ -336,7 +342,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     min-height: 40px;
     padding: 8px 14px;
     border: 1px solid transparent;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-chip-bg);
     color: var(--color-text);
     font-family: var(--font-display);
@@ -352,9 +358,9 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   }
   .chip[aria-pressed='true'] {
     background: var(--color-accent);
-    border-color: var(--color-accent);
+    border-color: var(--color-accent-ink);
     color: var(--color-accent-contrast);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
   }
   .chip i {
     font-family: var(--font-body);
@@ -372,7 +378,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     height: 44px;
     padding: 0 16px;
     border: 0;
-    border-radius: var(--radius-btn);
+    border-radius: var(--radius-control);
     background: none;
     color: var(--color-text);
     font-family: var(--font-display);
@@ -404,7 +410,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   .lib-result__count b {
     color: var(--color-text);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
   }
   .lib-actives {
     display: contents;
@@ -416,7 +422,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     height: 32px;
     padding: 0 10px 0 13px;
     border: 0;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-text);
     color: var(--color-bg);
     font-family: var(--font-display);

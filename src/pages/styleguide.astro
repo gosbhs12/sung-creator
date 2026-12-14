@@ -1,0 +1,274 @@
+---
+/**
+ * Living styleguide for the v2 design system (DESIGN.md). Not linked from the nav,
+ * noindex, excluded from the sitemap. Every specimen renders twice: light and dark.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import Composer from '../components/Composer.astro';
+import GuideRow from '../components/GuideRow.astro';
+import { getPublishedGuides } from '../lib/guides';
+import { ICONS, type IconName } from '../lib/icons';
+
+const guides = await getPublishedGuides();
+const sample = guides[0];
+const colors = [
+  'bg',
+  'surface',
+  'surface-muted',
+  'text',
+  'text-muted',
+  'text-subtle',
+  'border',
+  'border-strong',
+  'accent',
+  'accent-hover',
+  'accent-ink',
+  'accent-contrast',
+  'accent-tint',
+  'link',
+  'focus-ring',
+  'inverse',
+  'inverse-text',
+  'success',
+];
+const type = [
+  ['--text-hero', 'Social media, one guide'],
+  ['--text-h2', 'Section heading'],
+  ['--text-h3', 'Gate heading'],
+  ['--text-h4', 'Guide step heading'],
+  ['--text-h5', 'Card title'],
+];
+const themes = ['light', 'dark'] as const;
+---
+
+<BaseLayout title="Styleguide" description="Gamdo Guides design system v2 specimens." noindex>
+  <div class="wrap sg">
+    <h1 class="h2">Design system v2</h1>
+    <p class="sg__lead">
+      Tokens and components from <code>src/styles/tokens.css</code>. Rules live in DESIGN.md.
+    </p>
+
+    <div class="sg__themes">
+      {themes.map((t) => (
+        <section class="sg__theme" data-theme={t} aria-label={`${t} theme`}>
+          <h2 class="sg__h">{t}</h2>
+
+          <h3 class="sg__k">Colour</h3>
+          <div class="sg__swatches">
+            {colors.map((c) => (
+              <figure>
+                <span class="sg__chip" style={`background: var(--color-${c})`} />
+                <figcaption>{c}</figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <h3 class="sg__k">Type</h3>
+          {type.map(([v, s]) => (
+            <p class="display sg__type" style={`font-size: var(${v})`}>
+              {s}
+            </p>
+          ))}
+          <p>
+            Body text in Geist.{' '}
+            <a class="sg__link" href="#">
+              Inline link
+            </a>
+            , <code>inline code</code> and a <span class="u">highlighted</span> word.
+          </p>
+          <span class="pen-note sg__pen">handwritten note, one per section</span>
+
+          <h3 class="sg__k">Controls (radius: control)</h3>
+          <div class="sg__row">
+            <a class="btn btn--red" href="#">
+              Browse guides
+            </a>
+            <a class="btn btn--line" href="#">
+              Subscribe free
+            </a>
+            <span class="sg__band">
+              <a class="btn btn--cream" href="#">
+                Try Gamdo AI
+              </a>
+            </span>
+          </div>
+          <div class="sg__row">
+            <span class="kicker">Kicker</span>
+            <span class="sg__chipdemo" aria-pressed="true">
+              All
+            </span>
+            <span class="sg__chipdemo">
+              Instagram <i>2</i>
+            </span>
+            <span class="sg__tag">Carousels</span>
+          </div>
+          <label class="sg__field">
+            <span>Email address</span>
+            <input type="email" placeholder="you@example.com" />
+          </label>
+
+          <h3 class="sg__k">Surfaces (radius: card)</h3>
+          {sample && <GuideRow guide={sample} index={1} />}
+          <div class="sg__gap" />
+          <Composer tool="chatgpt" prompt={'Write 6 first-slide headlines about <your topic>.\nMax 60 characters.'} />
+
+          <h3 class="sg__k">Icons (Phosphor regular)</h3>
+          <div class="sg__icons">
+            {(Object.keys(ICONS) as IconName[]).map((n) => (
+              <span title={n}>
+                <Icon name={n} size={22} />
+              </span>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .sg {
+    padding-top: 56px;
+    padding-bottom: 92px;
+  }
+  .sg__lead {
+    margin-top: 10px;
+    color: var(--color-text-muted);
+  }
+  .sg__themes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .sg__theme {
+    padding: 28px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .sg__h {
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-h4);
+    text-transform: capitalize;
+  }
+  .sg__k {
+    margin: 32px 0 12px;
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+  }
+  .sg__swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px;
+  }
+  .sg__swatches figure {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+  }
+  .sg__chip {
+    display: block;
+    height: 40px;
+    margin-bottom: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-inline);
+  }
+  .sg__type {
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .sg__link {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+  .sg :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 1px 6px;
+    border-radius: var(--radius-inline);
+    background: var(--color-chip-bg);
+  }
+  .sg__pen {
+    color: var(--color-accent-ink);
+  }
+  .sg__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sg__band {
+    padding: 10px;
+    border-radius: var(--radius-card);
+    background: var(--color-accent);
+  }
+  .sg__chipdemo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: var(--radius-control);
+    background: var(--color-chip-bg);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-chip);
+  }
+  .sg__chipdemo[aria-pressed='true'] {
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+  .sg__chipdemo i {
+    font-style: normal;
+    font-weight: var(--weight-regular);
+    opacity: 0.85;
+  }
+  .sg__tag {
+    padding: 2px 9px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-tag);
+  }
+  .sg__field {
+    display: grid;
+    gap: 8px;
+    max-width: 360px;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-xs);
+  }
+  .sg__field input {
+    height: 54px;
+    padding: 0 18px;
+    border: 2px solid var(--color-text);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 16px;
+  }
+  .sg__gap {
+    height: 16px;
+  }
+  .sg__icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    color: var(--color-text);
+  }
+  @media (max-width: 1023px) {
+    .sg__themes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

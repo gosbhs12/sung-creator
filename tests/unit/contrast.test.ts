@@ -20,3 +20,19 @@ test('parseTokens reads --color-* hex values from :root', () => {
   const css = ':root {\n  --color-bg: #faf5ea;\n  --color-text: #2E1C10;\n  --space-1: 4px;\n}';
   assert.deepEqual(parseTokens(css), { bg: '#faf5ea', text: '#2e1c10' });
 });
+
+test('parseThemes reads the light and dark blocks separately', async () => {
+  const { parseThemes } = await import('../../scripts/lib/contrast.ts');
+  const css = `:root{--color-x:#000}
+/* @theme light */
+:root { --color-bg: #ffffff; --color-text: #111111; }
+/* @end */
+@media (prefers-color-scheme: dark) { :root { --color-bg: #999999; } }
+/* @theme dark */
+[data-theme='dark'] { --color-bg: #000000; --color-text: #eeeeee; }
+/* @end */`;
+  assert.deepEqual(parseThemes(css), {
+    light: { bg: '#ffffff', text: '#111111' },
+    dark: { bg: '#000000', text: '#eeeeee' },
+  });
+});

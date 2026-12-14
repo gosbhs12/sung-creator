@@ -5,12 +5,13 @@ export const SITE = {
   nameEn: 'Gamdo Guides',
   tagline: 'Social media marketing, one guide a day',
   description:
-    'Carousels, short-form video and scheduled posting — the Gamdo team turns what actually works into one free guide and PDF every day.',
+    'Carousels, short-form video and scheduled posting. The Gamdo team turns what actually works into one free guide and PDF every day.',
   locale: 'en_US',
   lang: 'en',
   productUrl: 'https://gamdo.my',
-  productCta: 'Start Gamdo AI free',
-  themeColor: '#faf5ea', // mirrors --color-bg; meta tags cannot read CSS variables
+  productCta: 'Try Gamdo AI', // one label per intent (DESIGN.md)
+  // mirrors --color-bg per theme (tokens.css); meta tags cannot read CSS variables
+  themeColor: { light: '#fffdf8', dark: '#17110c' },
 } as const;
 
 export const NAV = [

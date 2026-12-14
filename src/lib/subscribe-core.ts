@@ -28,7 +28,7 @@ export type Payload = {
 export type CheckResult =
   { ok: true } | { ok: false; field: 'email' | 'privacyConsent' | 'honeypot' | 'turnstile'; message: string };
 
-// local@domain.tld — no spaces, one @, no empty labels, TLD ≥ 2 letters.
+// local@domain.tld: no spaces, one @, no empty labels, TLD ≥ 2 letters.
 const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
 
 export function isValidEmail(email: string): boolean {
@@ -65,7 +65,7 @@ type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
 /**
  * POSTs as text/plain so the browser sends a "simple" request (no CORS preflight).
- * Only an explicit {ok:true} from the server counts as stored — the page unlocks on that alone.
+ * Only an explicit {ok:true} from the server counts as stored; the page unlocks on that alone.
  */
 export async function postSubscribe(endpoint: string, payload: Payload, fetchImpl: Fetch = fetch): Promise<PostResult> {
   if (!endpoint) return { ok: true, stored: false };

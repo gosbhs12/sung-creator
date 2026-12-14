@@ -62,7 +62,7 @@ writeFileSync(
 title: ${yamlString(title)}
 summary: "One or two sentences shown on cards and in search results (max 160 characters)"
 lead: "Opening box. First sentence = the reader's problem (shown bold). The rest = what this guide gives them."
-inside: "What the reader will be able to do — one sentence for the summary box"
+inside: "What the reader will be able to do, in one sentence for the summary box"
 publishDate: ${date}
 tools: [gamdo]          # gamdo, instagram, tiktok, chatgpt, claude, canva
 topics: [card-news]     # card-news, short-form, scheduling, planning, copywriting, growth

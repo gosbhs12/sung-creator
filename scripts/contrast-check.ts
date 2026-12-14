@@ -1,88 +1,103 @@
 /**
- * Checks WCAG AA contrast for every colour pair the site actually uses.
- * Usage: pnpm contrast            (prints table, exits 1 on failure)
+ * WCAG AA contrast for every colour pair the site uses, in BOTH themes.
+ * Usage: pnpm contrast            (prints tables, exits 1 on any failure)
  *        pnpm contrast --write    (also writes docs/contrast-report.md and docs/swatches.html)
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { contrastRatio, parseTokens } from './lib/contrast.ts';
+import { contrastRatio, parseThemes } from './lib/contrast.ts';
 
-const tokens = parseTokens(readFileSync('src/styles/tokens.css', 'utf8'));
+const themes = parseThemes(readFileSync('src/styles/tokens.css', 'utf8'));
 
 type Pair = { fg: string; bg: string; min: 4.5 | 3; use: string };
 const PAIRS: Pair[] = [
-  { fg: 'text', bg: 'bg', min: 4.5, use: '본문' },
-  { fg: 'text', bg: 'surface', min: 4.5, use: '카드 본문' },
-  { fg: 'text', bg: 'surface-muted', min: 4.5, use: '밴드·강조 카드 본문' },
-  { fg: 'text-muted', bg: 'bg', min: 4.5, use: '보조 문단' },
-  { fg: 'text-muted', bg: 'surface', min: 4.5, use: '카드 설명' },
-  { fg: 'text-muted', bg: 'surface-muted', min: 4.5, use: '강조 카드 설명' },
-  { fg: 'text-subtle', bg: 'bg', min: 4.5, use: '메타·고지' },
-  { fg: 'text-subtle', bg: 'surface', min: 4.5, use: '카드 메타' },
-  { fg: 'text-subtle', bg: 'surface-muted', min: 4.5, use: '게이트 고지' },
-  { fg: 'accent', bg: 'bg', min: 4.5, use: 'eyebrow·링크 텍스트' },
-  { fg: 'accent', bg: 'surface', min: 4.5, use: '카드 링크' },
-  { fg: 'accent', bg: 'surface-muted', min: 4.5, use: '밴드 위 강조' },
-  { fg: 'accent', bg: 'accent-tint', min: 4.5, use: '주제 태그' },
-  { fg: 'link', bg: 'bg', min: 4.5, use: '본문 링크' },
-  { fg: 'accent-contrast', bg: 'accent', min: 4.5, use: '버튼·빨간 밴드 텍스트' },
-  { fg: 'accent-contrast', bg: 'accent-hover', min: 4.5, use: '버튼 hover' },
-  { fg: 'inverse-text', bg: 'inverse', min: 4.5, use: '푸터 텍스트' },
-  { fg: 'inverse-muted', bg: 'inverse', min: 4.5, use: '푸터 고지' },
-  { fg: 'success', bg: 'surface', min: 4.5, use: '폼 성공 메시지' },
-  { fg: 'focus-ring', bg: 'bg', min: 3, use: '포커스 링' },
-  { fg: 'focus-ring', bg: 'surface', min: 3, use: '포커스 링(카드)' },
-  { fg: 'border-strong', bg: 'surface', min: 3, use: '체크박스·검색창 경계' },
-  { fg: 'text', bg: 'surface', min: 3, use: '입력창 2px 경계' },
-  { fg: 'accent-contrast', bg: 'accent', min: 3, use: '빨간 밴드 위 입력 경계' },
+  { fg: 'text', bg: 'bg', min: 4.5, use: 'body text' },
+  { fg: 'text', bg: 'surface', min: 4.5, use: 'card text' },
+  { fg: 'text', bg: 'surface-muted', min: 4.5, use: 'band / summary box text' },
+  { fg: 'text-muted', bg: 'bg', min: 4.5, use: 'secondary paragraph' },
+  { fg: 'text-muted', bg: 'surface', min: 4.5, use: 'card description' },
+  { fg: 'text-muted', bg: 'surface-muted', min: 4.5, use: 'alt card description' },
+  { fg: 'text-subtle', bg: 'bg', min: 4.5, use: 'meta, notes' },
+  { fg: 'text-subtle', bg: 'surface', min: 4.5, use: 'card meta' },
+  { fg: 'text-subtle', bg: 'surface-muted', min: 4.5, use: 'gate note' },
+  { fg: 'accent-ink', bg: 'bg', min: 4.5, use: 'eyebrow, accent words' },
+  { fg: 'accent-ink', bg: 'surface', min: 4.5, use: 'accent on cards' },
+  { fg: 'accent-ink', bg: 'surface-muted', min: 4.5, use: 'accent on bands' },
+  { fg: 'accent-ink', bg: 'accent-tint', min: 4.5, use: 'topic tag' },
+  { fg: 'link', bg: 'bg', min: 4.5, use: 'body link' },
+  { fg: 'accent-contrast', bg: 'accent', min: 4.5, use: 'button / red band text' },
+  { fg: 'accent-contrast', bg: 'accent-hover', min: 4.5, use: 'button hover' },
+  { fg: 'accent', bg: 'accent-contrast', min: 4.5, use: 'paper sticker, cream button' },
+  { fg: 'ink-fixed', bg: 'accent-contrast', min: 4.5, use: 'u-box highlight' },
+  { fg: 'inverse-text', bg: 'inverse', min: 4.5, use: 'footer text' },
+  { fg: 'inverse-muted', bg: 'inverse', min: 4.5, use: 'footer fine print' },
+  { fg: 'success', bg: 'surface', min: 4.5, use: 'form success' },
+  { fg: 'bg', bg: 'text', min: 4.5, use: 'active filter pill' },
+  { fg: 'focus-ring', bg: 'bg', min: 3, use: 'focus ring' },
+  { fg: 'focus-ring', bg: 'surface', min: 3, use: 'focus ring on card' },
+  { fg: 'border-strong', bg: 'bg', min: 3, use: 'search / checkbox boundary' },
+  { fg: 'border-strong', bg: 'surface', min: 3, use: 'boundary on card' },
+  { fg: 'text', bg: 'surface', min: 3, use: 'input 2px boundary' },
+  { fg: 'accent', bg: 'bg', min: 3, use: 'filled button vs page' },
 ];
 
-const rows = PAIRS.map((p) => {
-  const fg = tokens[p.fg];
-  const bg = tokens[p.bg];
-  if (!fg || !bg) throw new Error(`Missing token: ${!fg ? p.fg : p.bg}`);
-  const ratio = contrastRatio(fg, bg);
-  return { ...p, fgHex: fg, bgHex: bg, ratio, pass: ratio >= p.min };
-});
+type Row = Pair & { theme: string; fgHex: string; bgHex: string; ratio: number; pass: boolean };
+const rows: Row[] = [];
+for (const [theme, t] of Object.entries(themes)) {
+  for (const p of PAIRS) {
+    const fg = t[p.fg];
+    const bg = t[p.bg];
+    if (!fg || !bg) throw new Error(`[${theme}] missing token: ${!fg ? p.fg : p.bg}`);
+    const ratio = contrastRatio(fg, bg);
+    rows.push({ ...p, theme, fgHex: fg, bgHex: bg, ratio, pass: ratio >= p.min });
+  }
+}
 
-const table = [
-  '| 전경 | 배경 | 용도 | 대비 | 기준 | 결과 |',
-  '|---|---|---|---|---|---|',
-  ...rows.map(
-    (r) =>
-      `| \`${r.fg}\` ${r.fgHex} | \`${r.bg}\` ${r.bgHex} | ${r.use} | ${r.ratio.toFixed(2)} | ${r.min} | ${r.pass ? 'PASS' : '**FAIL**'} |`,
-  ),
-].join('\n');
+const table = (theme: string) =>
+  [
+    `### ${theme}`,
+    '',
+    '| fg | bg | use | ratio | min | result |',
+    '|---|---|---|---|---|---|',
+    ...rows
+      .filter((r) => r.theme === theme)
+      .map(
+        (r) =>
+          `| \`${r.fg}\` ${r.fgHex} | \`${r.bg}\` ${r.bgHex} | ${r.use} | ${r.ratio.toFixed(2)} | ${r.min} | ${r.pass ? 'PASS' : '**FAIL**'} |`,
+      ),
+  ].join('\n');
 
-console.log(table);
-const failed = rows.filter((r) => !r.pass);
+const report = Object.keys(themes).map(table).join('\n\n');
+console.log(report);
 
 if (process.argv.includes('--write')) {
   writeFileSync(
     'docs/contrast-report.md',
-    `# Contrast report\n\n\`pnpm contrast --write\`로 생성. 기준: 본문 4.5:1, 큰 텍스트·UI 3:1.\n\n${table}\n`,
+    `# Contrast report\n\nGenerated by \`pnpm contrast --write\`. WCAG AA: text 4.5:1, large text and UI 3:1. Both themes.\n\n${report}\n`,
   );
-  const swatch = (name: string, hex: string) =>
-    `<figure><div class="chip" style="background:${hex}"></div><figcaption><b>--color-${name}</b><br><code>${hex}</code></figcaption></figure>`;
-  const pairCard = (r: (typeof rows)[number]) =>
-    `<div class="pair" style="background:${r.bgHex};color:${r.fgHex}"><span class="aa">Aa 가나다</span><small>${r.fg} / ${r.bg}<br>${r.ratio.toFixed(2)} : 1 · ${r.pass ? 'PASS' : 'FAIL'}</small></div>`;
+  const swatches = (theme: string) =>
+    Object.entries(themes[theme])
+      .map(
+        ([n, h]) =>
+          `<figure><div class="chip" style="background:${h}"></div><figcaption><b>--color-${n}</b><br><code>${h}</code></figcaption></figure>`,
+      )
+      .join('');
   writeFileSync(
     'docs/swatches.html',
-    `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamdo Guides colour tokens</title>
-<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:32px 16px;background:#fff;color:#111}main{max-width:1080px;margin:0 auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}figure{margin:0}.chip{height:72px;border-radius:12px;border:1px solid #0002}
-figcaption{font-size:12px;margin-top:6px}.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
-.pair{border-radius:12px;padding:16px;border:1px solid #0001;display:flex;flex-direction:column;gap:6px}.aa{font-size:26px;font-weight:800}small{font-size:12px}</style></head>
-<body><main><h1>Gamdo Guides colour tokens</h1><p>Source: <code>src/styles/tokens.css</code>. Generated by <code>pnpm contrast --write</code>.</p>
-<h2>Tokens</h2><div class="grid">${Object.entries(tokens)
-      .map(([n, h]) => swatch(n, h))
-      .join('')}</div>
-<h2>Pairs in use</h2><div class="pairs">${rows.map(pairCard).join('')}</div></main></body></html>\n`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gamdo Guides colour tokens</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:32px 16px}main{max-width:1080px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}figure{margin:0}.chip{height:64px;border-radius:12px;border:1px solid #8884}
+figcaption{font-size:12px;margin-top:6px}</style></head>
+<body><main><h1>Gamdo Guides colour tokens (v2)</h1><p>Source: <code>src/styles/tokens.css</code>. Live versions: <code>/styleguide/</code>.</p>
+${Object.keys(themes)
+  .map((t) => `<h2>${t}</h2><div class="grid">${swatches(t)}</div>`)
+  .join('')}</main></body></html>\n`,
   );
   console.log('\nwrote docs/contrast-report.md, docs/swatches.html');
 }
 
+const failed = rows.filter((r) => !r.pass);
 if (failed.length) {
   console.error(`\n${failed.length} pair(s) below WCAG AA.`);
   process.exit(1);
 }
-console.log(`\nAll ${rows.length} pairs pass WCAG AA.`);
+console.log(`\nAll ${rows.length} pairs pass WCAG AA (${Object.keys(themes).join(' + ')}).`);

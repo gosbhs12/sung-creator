@@ -1,5 +1,4 @@
 @import './tokens.css';
-@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
 /* ---------- reset ---------- */
 *,
@@ -68,7 +67,7 @@ button {
 :focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 3px;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-control);
 }
 
 .sr-only {
@@ -87,12 +86,12 @@ button {
   position: absolute;
   left: 16px;
   top: -100px;
-  z-index: 100;
+  z-index: var(--z-skip);
   padding: 10px 16px;
   background: var(--color-accent);
   color: var(--color-accent-contrast);
   font-weight: 800;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-control);
 }
 .skip-link:focus {
   top: 12px;
@@ -112,18 +111,18 @@ button {
 /* ---------- type helpers ---------- */
 .display {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
 }
 .h1 {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-hero);
   line-height: var(--leading-tight);
   letter-spacing: var(--tracking-hero);
 }
 .h2 {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-h2);
   line-height: var(--leading-heading);
   letter-spacing: var(--tracking-heading);
@@ -131,25 +130,26 @@ button {
 .eyebrow {
   display: block;
   margin: 0 0 16px;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
 }
 .kicker {
+  /* fixed paper sticker: same in light and dark (sits on accent bands) */
   display: inline-block;
   padding: 8px 14px;
-  background: var(--color-surface);
+  background: var(--color-accent-contrast);
   color: var(--color-accent);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-xs);
   line-height: 1.7;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-control);
   box-shadow: var(--shadow-sticker);
   transform: rotate(-2deg);
 }
@@ -162,7 +162,7 @@ button {
 }
 /* accent word with a translucent marker band under it */
 .u {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   background: linear-gradient(transparent 62%, var(--color-highlight) 62%, var(--color-highlight) 90%, transparent 90%);
   padding: 0 0.04em;
 }
@@ -171,7 +171,7 @@ button {
   display: inline-block;
   padding: 0 0.18em;
   background: var(--color-accent-contrast);
-  color: var(--color-text);
+  color: var(--color-ink-fixed);
   transform: rotate(-1deg);
 }
 
@@ -184,9 +184,9 @@ button {
   min-height: 56px;
   padding: 15px 26px;
   border: 0;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-control);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-btn);
   line-height: 1.2;
   letter-spacing: var(--tracking-btn);
@@ -222,6 +222,7 @@ button {
   transform: translateY(-2px);
 }
 .btn--cream {
+  /* fixed paper button on accent bands: brand accent on paper in both themes */
   background: var(--color-accent-contrast);
   color: var(--color-accent);
 }
@@ -230,7 +231,7 @@ button {
   box-shadow: var(--shadow-lift);
 }
 .btn:active {
-  transform: translateY(0);
+  transform: scale(var(--press-scale));
 }
 .btn[aria-disabled='true'] {
   opacity: 0.6;
@@ -251,7 +252,7 @@ button {
   padding-top: 33px;
   border-top: 1px solid var(--color-line);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-h4);
   line-height: 1.32;
   letter-spacing: var(--tracking-heading);
@@ -285,19 +286,19 @@ button {
   padding: 14px 18px;
   border-left: 4px solid var(--color-accent);
   background: var(--color-surface-muted);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-radius: 0 var(--radius-inline) var(--radius-inline) 0;
 }
 .prose code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 2px 6px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-inline);
   background: var(--color-chip-bg);
 }
 .prose pre {
   padding: 18px;
   overflow-x: auto;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--color-inverse);
   color: var(--color-inverse-text);
   font-size: 14.5px;
@@ -339,11 +340,11 @@ button {
   display: inline-block;
   margin: 48px 0 -36px;
   padding: 3px 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-accent-tint);
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: var(--text-meta);
   letter-spacing: 0.06em;
 }
@@ -403,7 +404,7 @@ button {
 }
 .callout-lead__first {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
 }
 .callout-lead__rest {
   background: linear-gradient(transparent 82%, var(--color-highlight) 82%);
@@ -420,7 +421,7 @@ button {
   cursor: pointer;
   list-style: none;
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: 16.5px;
   line-height: 1.4;
 }
@@ -428,12 +429,12 @@ button {
   display: none;
 }
 .toggle > summary .toggle__bolt {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   flex: none;
 }
 .toggle > summary .toggle__chev {
   margin-left: auto;
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   flex: none;
   transition: transform var(--dur-base);
 }
@@ -457,7 +458,7 @@ button {
   margin-bottom: 8px;
   color: var(--color-text-muted);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: 14px;
 }
 .composer__mark {
@@ -472,11 +473,11 @@ button {
   min-height: 36px;
   padding: 0 14px;
   border: 1px solid var(--color-text);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: 13px;
   transition:
     background-color var(--dur-fast),
@@ -490,7 +491,7 @@ button {
 .composer__box {
   padding: 18px 20px 12px;
   border: 1px solid var(--color-line);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow:
     var(--shadow-soft),
@@ -504,7 +505,7 @@ button {
 }
 .composer__ph {
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-inline);
   background: color-mix(in srgb, var(--color-accent-tint) 60%, var(--color-surface-muted));
   border-bottom: 2px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
   color: inherit;
@@ -547,7 +548,7 @@ button {
   gap: 12px;
   padding: 10px 14px 10px 11px;
   border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-soft);
   color: var(--color-text);
@@ -558,7 +559,7 @@ button {
     box-shadow var(--dur-fast);
 }
 .linkbtn:hover {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-ink);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lift);
 }
@@ -567,7 +568,7 @@ button {
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-inline);
   background: var(--color-surface-muted);
 }
 .linkbtn__text {
@@ -576,7 +577,7 @@ button {
 }
 .linkbtn__title {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: var(--weight-heavy);
   font-size: 15.5px;
   line-height: 1.35;
 }
@@ -589,5 +590,5 @@ button {
   white-space: nowrap;
 }
 .linkbtn__go {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
 }

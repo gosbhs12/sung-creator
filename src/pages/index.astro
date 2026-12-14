@@ -40,24 +40,17 @@ const stats = [
           at a time.
         </h1>
         <p class="hero__sub">
-          Carousels, short-form video and scheduled posts — <b>the methods the Gamdo team uses every day</b>, written up
-          one guide a day. <span class="u-line">Follow along</span> and today’s post is ready.
+          Carousels, short-form video and scheduling. <b>The methods the Gamdo team uses every day</b>, free with your
+          email.
         </p>
         <div class="hero__ctas">
           <a class="btn btn--red" href={withBase('/guides/')}>
             Browse guides
           </a>
           <a class="btn btn--line" href={withBase('/#subscribe')}>
-            Get new guides
+            Subscribe free
           </a>
         </div>
-        <a class="pill" href={SITE.productUrl} rel="noopener">
-          <Icon name="spark" size={16} />
-          <span>
-            One topic in, a finished carousel out — <b>{SITE.brand}</b>
-          </span>
-          <Icon name="arrow-up-right" size={16} />
-        </a>
       </div>
       <div class="hero__visual rv">
         <HeroCards />
@@ -109,7 +102,7 @@ const stats = [
             No spam, one-click unsubscribe
           </li>
         </ul>
-        <span class="pen-note">no spam, ever — promise!</span>
+        <span class="pen-note">no spam, ever. promise!</span>
       </div>
       <div class="flood__card rv">
         <p class="flood__card-title display">Subscribe to Gamdo Guides</p>
@@ -125,7 +118,7 @@ const stats = [
         <h2 class="h2" id="latest-title">
           Latest guides
         </h2>
-        <p>One a day — social media playbooks you can copy straight into your week.</p>
+        <p>One a day. Social media playbooks you can copy straight into your week.</p>
       </div>
       {latest.length > 0 ? (
         <div class="eg-grid rv">
@@ -147,7 +140,7 @@ const stats = [
       {guides.length > 0 && (
         <div class="eg-all">
           <a class="btn btn--red" href={withBase('/guides/')}>
-            All guides <Icon name="arrow-right" size={16} />
+            Browse guides <Icon name="arrow-right" size={16} />
           </a>
         </div>
       )}
@@ -178,7 +171,7 @@ const stats = [
     color: var(--color-text);
   }
   .u-line {
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
@@ -188,24 +181,6 @@ const stats = [
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 28px;
-  }
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 22px;
-    padding: 11px 18px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
-    font-size: var(--text-sm);
-    transition: border-color var(--dur-fast);
-  }
-  .pill:hover {
-    border-color: var(--color-accent);
-  }
-  .pill svg:first-child {
-    color: var(--color-accent);
   }
 
   /* stats */
@@ -233,7 +208,7 @@ const stats = [
     letter-spacing: -0.03em;
   }
   .stat__unit {
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   .stat__label {
     color: var(--color-text-muted);
@@ -260,11 +235,11 @@ const stats = [
   }
   .badge {
     padding: 6px 12px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-inverse);
     color: var(--color-inverse-text);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: 12px;
   }
   .flood__body {
@@ -284,7 +259,7 @@ const stats = [
   }
   .flood__card {
     padding: 30px;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--color-bg);
     color: var(--color-text);
     box-shadow: var(--shadow-card);
@@ -302,9 +277,8 @@ const stats = [
   /* latest grid */
   .eg-head {
     display: grid;
-    grid-template-columns: 1fr 265px;
-    gap: 40px;
-    align-items: end;
+    gap: 12px;
+    max-width: 65ch;
     margin-bottom: 46px;
   }
   .eg-head p {
@@ -335,7 +309,7 @@ const stats = [
   .eg-card__title {
     margin-bottom: 14px;
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: var(--text-h4);
     line-height: 1.24;
     letter-spacing: var(--tracking-heading);
@@ -352,9 +326,9 @@ const stats = [
     align-items: center;
     gap: 6px;
     margin-top: auto;
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: 12px;
     letter-spacing: 0.14em;
     transition: gap var(--dur-base);
@@ -367,7 +341,7 @@ const stats = [
   .empty {
     padding: 48px;
     border: 1px dashed var(--color-border-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     color: var(--color-text-muted);
     text-align: center;
   }

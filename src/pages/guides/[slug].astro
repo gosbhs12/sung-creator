@@ -157,7 +157,6 @@ const jsonLd = {
 
         {lockedCount > 0 && (
           <section class="gate rv" id="gate" aria-labelledby="gate-title">
-            <p class="gate__eyebrow">Want the rest?</p>
             <h2 class="gate__title display" id="gate-title">
               One email unlocks every step.
             </h2>
@@ -170,7 +169,7 @@ const jsonLd = {
               inbox as they go live.
             </p>
             <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel="Unlock all" />
-            <p class="gate__note">No spam — only new guides and tips. Unsubscribe from any email in one click.</p>
+            <p class="gate__note">No spam. Only new guides and tips. Unsubscribe from any email in one click.</p>
             <p class="gate__note">
               We use your email only to send these guides and keep it until you unsubscribe.{' '}
               <a href={withBase('/privacy/')}>Privacy Policy</a>
@@ -182,7 +181,7 @@ const jsonLd = {
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
-            All guides
+            Browse guides
           </a>
         </div>
       </div>
@@ -255,11 +254,11 @@ const jsonLd = {
   }
   .badge {
     padding: 5px 11px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-inverse);
     color: var(--color-inverse-text);
     font-family: var(--font-display);
-    font-weight: 900;
+    font-weight: var(--weight-heavy);
     font-size: 12px;
   }
   .promo__title {
@@ -310,7 +309,7 @@ const jsonLd = {
   .tag {
     padding: 4px 10px;
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     color: var(--color-text);
     font-weight: 700;
     font-size: var(--text-meta);
@@ -320,7 +319,7 @@ const jsonLd = {
     align-items: center;
     gap: 4px;
     padding: 4px 10px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-control);
     background: var(--color-accent);
     color: var(--color-accent-contrast);
     font-weight: 800;
@@ -335,7 +334,7 @@ const jsonLd = {
     margin-top: 24px;
     padding: 18px;
     border: 1px solid var(--color-line-accent);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-card);
     background: var(--color-surface-muted);
     font-size: var(--text-prose);
     line-height: var(--leading-prose);
@@ -364,19 +363,11 @@ const jsonLd = {
     margin-top: 8px;
     padding: 32px 30px 28px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-card);
     background: var(--color-surface-muted);
   }
   :global(html.is-unlocked) .gate {
     display: none;
-  }
-  .gate__eyebrow {
-    margin-bottom: 10px;
-    color: var(--color-accent);
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: var(--text-xs);
-    letter-spacing: 0.12em;
   }
   .gate__title {
     margin-bottom: 12px;
@@ -389,7 +380,7 @@ const jsonLd = {
     margin-bottom: 20px;
   }
   .gate__why b {
-    color: var(--color-accent);
+    color: var(--color-accent-ink);
   }
   .gate__note {
     margin-top: 6px;
