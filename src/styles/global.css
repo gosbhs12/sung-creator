@@ -584,3 +584,71 @@ button {
 .linkbtn__go {
   color: var(--color-accent-ink);
 }
+
+/* ---------- print: guide PDFs (pnpm pdf <slug>) and Ctrl/Cmd+P ---------- */
+.print-only {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 0 18mm;
+  }
+  :root {
+    /* paper is white; cards keep their borders so the layout still reads */
+    --color-bg: var(--color-surface);
+  }
+  html,
+  body {
+    background: var(--color-surface);
+  }
+  .print-only {
+    display: block;
+  }
+  .skip-link,
+  .nav,
+  .foot,
+  .stickybar,
+  .composer__copy,
+  .composer__bar {
+    display: none !important;
+  }
+  .rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  a {
+    text-decoration: none;
+  }
+  h2,
+  h3,
+  h4,
+  .toggle > summary {
+    break-after: avoid;
+  }
+  .composer,
+  .callout-lead,
+  .inside,
+  .linkbtn,
+  .toggle,
+  table,
+  tr,
+  li,
+  pre,
+  figure,
+  blockquote {
+    break-inside: avoid;
+  }
+  .composer__text,
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

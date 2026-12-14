@@ -1,98 +1,17 @@
 /**
- * Dev helper (not part of the daily workflow):
- *   pnpm tsx scripts/make-sample-assets.ts          → public/pdfs/{slug}.pdf for every guide missing one
- *   pnpm tsx scripts/make-sample-assets.ts --og     → also public/og/default.png
- *   pnpm tsx scripts/make-sample-assets.ts --force  → regenerate existing PDFs
- * Real guides should ship their own designed PDF; this only renders the MDX text for samples.
+ * Site images (not PDFs: guide PDFs come from `pnpm pdf <slug>`, see scripts/guide-pdf.ts):
+ *   pnpm tsx scripts/make-sample-assets.ts   → public/og/default.png and public/favicon.png
  */
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { readGuideEntries, PDF_DIR } from './lib/frontmatter.ts';
-import { guideSlug } from '../src/lib/text.ts';
 import { parseThemes } from './lib/contrast.ts';
 
-const force = process.argv.includes('--force');
-const withOg = process.argv.includes('--og');
 const c = parseThemes(readFileSync('src/styles/tokens.css', 'utf8')).light;
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const inline = (s: string) =>
-  esc(s)
-    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>');
-
-/** Minimal markdown → HTML for sample PDFs (headings, lists, tables, code, paragraphs). */
-function mdToHtml(md: string): string {
-  const out: string[] = [];
-  const lines = md.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i];
-    if (l.startsWith('```')) {
-      const code: string[] = [];
-      while (++i < lines.length && !lines[i].startsWith('```')) code.push(esc(lines[i]));
-      out.push(`<pre>${code.join('\n')}</pre>`);
-    } else if (l.startsWith('### ')) out.push(`<h3>${inline(l.slice(4))}</h3>`);
-    else if (l.startsWith('## ')) out.push(`<h2>${inline(l.slice(3))}</h2>`);
-    else if (/^\|/.test(l)) {
-      const rows: string[] = [];
-      for (; i < lines.length && lines[i].startsWith('|'); i++) {
-        if (/^\|[-\s|]+\|$/.test(lines[i])) continue;
-        const cells = lines[i]
-          .split('|')
-          .slice(1, -1)
-          .map((x) => `<td>${inline(x.trim())}</td>`);
-        rows.push(`<tr>${cells.join('')}</tr>`);
-      }
-      i--;
-      out.push(`<table>${rows.join('')}</table>`);
-    } else if (/^(-|\d+\.) /.test(l)) {
-      const ordered = /^\d+\./.test(l);
-      const items: string[] = [];
-      for (; i < lines.length && /^(-|\d+\.) /.test(lines[i]); i++)
-        items.push(`<li>${inline(lines[i].replace(/^(-|\d+\.) /, ''))}</li>`);
-      i--;
-      out.push(ordered ? `<ol>${items.join('')}</ol>` : `<ul>${items.join('')}</ul>`);
-    } else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
-  }
-  return out.join('\n');
-}
-
-const css = `
-@page { size: A4; margin: 18mm 16mm; }
-body { font-family: 'Helvetica Neue',Arial,sans-serif; color:${c.text}; font-size:11pt; line-height:1.75; word-break:keep-all; }
-.brand { color:${c.accent}; font-weight:800; letter-spacing:.12em; font-size:9pt; }
-h1 { font-size:24pt; line-height:1.25; margin:6pt 0 10pt; }
-.inside { background:${c['surface-muted']}; border-radius:8pt; padding:10pt 12pt; margin:0 0 14pt; }
-h2 { font-size:15pt; margin:22pt 0 6pt; padding-top:10pt; border-top:1px solid ${c.border}; }
-h3 { font-size:12pt; margin:14pt 0 4pt; }
-pre { background:${c.inverse}; color:${c['inverse-text']}; padding:10pt; border-radius:6pt; white-space:pre-wrap; font-size:9.5pt; }
-code { background:${c['surface-muted']}; padding:1pt 4pt; border-radius:3pt; }
-pre code { background:none; }
-table { border-collapse:collapse; width:100%; margin:8pt 0; } td { border:1px solid ${c.border}; padding:5pt 7pt; }
-footer { margin-top:24pt; color:${c['text-subtle']}; font-size:9pt; }`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-mkdirSync(PDF_DIR, { recursive: true });
 
-for (const e of readGuideEntries()) {
-  const slug = guideSlug(e.id);
-  const out = join(PDF_DIR, `${slug}.pdf`);
-  if (existsSync(out) && !force) continue;
-  const body = readFileSync(e.file, 'utf8').replace(/^---[\s\S]*?---/, '');
-  const d = e.data as { title: string; inside?: string; summary: string };
-  await page.setContent(
-    `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body>
-     <div class="brand">SUNG · GUIDES</div><h1>${esc(d.title)}</h1>
-     <div class="inside"><b>What you’ll be able to do</b><br>${esc(d.inside ?? d.summary)}</div>
-     ${mdToHtml(body)}<footer>Sung · free guides</footer></body></html>`,
-  );
-  await page.pdf({ path: out, format: 'A4', printBackground: true });
-  console.log(`✔ ${out}`);
-}
-
-if (withOg) {
+{
   mkdirSync('public/og', { recursive: true });
   // Fonts come from the last build (dist/_astro/fonts) when present; system fallback otherwise.
   const display = "'Inter','Helvetica Neue',Arial,sans-serif";

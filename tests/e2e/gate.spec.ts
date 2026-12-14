@@ -140,3 +140,15 @@ test('home signup requires the privacy checkbox; marketing is optional', async (
   await page.goto(GUIDE);
   await expect(lockedSection(page)).toBeVisible();
 });
+
+test('print view (used for the PDF) shows the whole guide without site chrome', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sung.guides.unlocked', '1'));
+  await page.goto(GUIDE);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.print-brand')).toBeVisible();
+  for (const sel of ['.nav', '.promo', '.toc-aside', '.gate', '.dl', '.stickybar', '.foot']) {
+    await expect(page.locator(sel).first()).toBeHidden();
+  }
+  const all = await page.locator('.guide-section').count();
+  await expect(page.locator('.guide-section:visible')).toHaveCount(all);
+});

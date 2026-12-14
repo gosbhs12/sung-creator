@@ -23,10 +23,18 @@ pnpm new:guide "릴스 커버 이미지 고르는 법" --slug reels-cover-image
 - 공개일은 자동으로 정해진다: 이미 예약된 마지막 가이드의 다음 날(예약이 없으면 오늘). 날짜를 정하려면 `--date 2026-12-20`을 붙인다.
 - 화면에 다음에 할 일이 출력된다.
 
-### 2. PDF 넣기
+### 2. PDF 만들기 (본문을 다 쓴 다음)
 
-PDF 파일 이름을 slug와 똑같이 바꿔서 `public/pdfs/` 폴더에 넣는다.
-예) `public/pdfs/reels-cover-image.pdf`
+PDF는 가이드 상세 페이지를 그대로 인쇄해서 만든다(같은 글꼴·색·프롬프트 카드·표, 헤더·구독 띠·이메일 게이트는 빠짐).
+본문(3번)을 다 쓴 뒤 한 줄이면 된다.
+
+```bash
+pnpm pdf reels-cover-image        # public/pdfs/reels-cover-image.pdf 생성 + 용량·쪽수 기록
+pnpm pdf --all                    # 모든 가이드 다시 만들기
+```
+
+Claude Code에서는 "이 가이드 PDF 만들어줘"라고 하면 `guide-pdf` 스킬(`.claude/skills/guide-pdf/`)이 만들고 쪽마다 확인한다.
+직접 디자인한 PDF를 쓰고 싶으면 slug와 같은 이름으로 `public/pdfs/`에 넣으면 된다.
 
 ### 3. 본문 쓰기
 

@@ -15,6 +15,7 @@
     "check": "astro check && eslint . && prettier --check .",
     "lint:design": "tsx scripts/check-design.ts",
     "copy:extract": "tsx scripts/extract-copy.ts",
+    "pdf": "tsx scripts/guide-pdf.ts",
     "format": "prettier --write .",
     "validate": "tsx scripts/validate-content.ts",
     "new:guide": "tsx scripts/new-guide.ts",

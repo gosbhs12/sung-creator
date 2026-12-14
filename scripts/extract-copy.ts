@@ -10,12 +10,12 @@
  * - Guides: frontmatter text and body, split into headings, paragraphs, list items, table rows
  *   and natural-language prompts. Terminal commands and code are left out on purpose.
  */
-import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, extname, relative } from 'node:path';
+import { join, relative } from 'node:path';
 import { execSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
 import { chromium } from '@playwright/test';
+import { serveDir } from './lib/static-server.ts';
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, 'dist');
@@ -59,28 +59,7 @@ function sourceOf(fragments: string[]): string {
 }
 
 /* ---------- 1. site interface, from the built pages ---------- */
-const MIME: Record<string, string> = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.woff2': 'font/woff2',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.xml': 'application/xml',
-};
-const server = createServer((req, res) => {
-  const p = decodeURIComponent((req.url ?? '/').split('?')[0]);
-  let f = join(DIST, p);
-  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
-  if (!existsSync(f)) {
-    res.writeHead(404);
-    return res.end();
-  }
-  res.writeHead(200, { 'content-type': MIME[extname(f)] ?? 'application/octet-stream' });
-  res.end(readFileSync(f));
-});
-await new Promise<void>((r) => server.listen(0, r));
-const port = (server.address() as { port: number }).port;
+const site = await serveDir(DIST);
 
 const guideFiles = readdirSync(join(ROOT, 'src/content/guides'))
   .filter((f) => f.endsWith('.mdx'))
@@ -134,7 +113,7 @@ const sections: { title: string; items: (Item & { id: string; src: string })[] }
 let shared: (Item & { id: string; src: string })[] = [];
 
 for (const [title, path] of PAGES) {
-  await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'load' });
+  await page.goto(`${site.url}${path}`, { waitUntil: 'load' });
   const items: Item[] = await page.evaluate(() => {
     const out: { kind: string; text: string; fragments: string[]; region: string }[] = [];
     // a forced line break shows up as " / " so headings do not read as one glued word
@@ -225,7 +204,7 @@ for (const [title, path] of PAGES) {
   sections.push({ title, items: keep.filter((i) => !i.region.startsWith('shared')) });
 }
 await browser.close();
-server.close();
+site.close();
 
 const scriptMsgs: (Item & { id: string; src: string })[] = [];
 

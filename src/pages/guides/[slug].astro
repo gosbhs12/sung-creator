@@ -12,7 +12,7 @@ import { getPublishedGuides, formatDate, displayDate, type Guide } from '../../l
 import { withBase, absoluteUrl } from '../../lib/paths';
 import { TOOLS, TOPICS } from '../../content/schema';
 import { LOCKED_CLASS } from '../../lib/rehype-guide-sections';
-import { PROFILE, CTA, LAYOUT } from '../../site.config';
+import { SITE, PROFILE, CTA, LAYOUT } from '../../site.config';
 
 export async function getStaticPaths() {
   const guides = await getPublishedGuides();
@@ -57,6 +57,8 @@ const jsonLd = {
     hasPart: { '@type': 'WebPageElement', isAccessibleForFree: false, cssSelector: `.${LOCKED_CLASS}` },
   }),
 };
+// shown at the top of the printed / PDF version
+const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
 ---
 
 <BaseLayout
@@ -98,6 +100,13 @@ const jsonLd = {
 
       <div class="reader">
         <header class="head">
+          <p class="print-only print-brand">
+            <span class="print-brand__name">
+              {SITE.name}
+              <span class="print-brand__dot">.</span>
+            </span>
+            <span class="print-brand__url">{canonical}</span>
+          </p>
           <h1 class="h2">{data.title}</h1>
           <div class="meta">
             {data.tools.map((t) => (
@@ -179,6 +188,9 @@ const jsonLd = {
         )}
 
         <DownloadButton title={data.title} slug={guide.slug} pdf={data.pdf} />
+        <p class="print-only print-end">
+          More free guides from {SITE.name}: {absoluteUrl('/guides/', site)}
+        </p>
 
         <div class="more">
           <a class="btn btn--line" href={withBase('/guides/')}>
@@ -261,6 +273,52 @@ const jsonLd = {
   .promo__body {
     margin-top: 4px;
     font-size: var(--text-sm);
+  }
+
+  /* print / PDF: the guide only, full width, no site chrome */
+  .print-brand {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--color-accent);
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+  }
+  .print-brand__name {
+    margin-right: 10px;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 18px;
+  }
+  .print-brand__dot {
+    color: var(--color-accent);
+  }
+  .print-end {
+    margin-top: 36px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-subtle);
+    font-size: var(--text-xs);
+  }
+  @media print {
+    .promo,
+    .toc-aside,
+    .gate,
+    .more,
+    .pdf-chip,
+    :global(.dl) {
+      display: none !important;
+    }
+    .article {
+      padding: 0;
+    }
+    /* !important: the narrow-screen rules further down would otherwise win at A4 width */
+    .layout,
+    .layout--toc {
+      display: block !important;
+      max-width: none !important;
+      padding: 0 18mm !important;
+    }
   }
 
   /* layout: 268 | 704 | 268 */
