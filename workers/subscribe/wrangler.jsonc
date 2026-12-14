@@ -23,10 +23,10 @@
     {
       "binding": "DB",
       "database_name": "sung-guides",
-      "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create",
+      "database_id": "dd62bd2b-cf9b-4bdd-a6b6-d5ec60cf1c8f",
     },
   ],
   // Private KV namespace with the guide PDFs and index.json (uploaded by `pnpm pdf <slug> --upload`).
   // Free plan, no payment method needed. Create once: npx wrangler@4 kv namespace create PDFS
-  "kv_namespaces": [{ "binding": "PDFS", "id": "REPLACE_WITH_ID_FROM_wrangler_kv_namespace_create" }],
+  "kv_namespaces": [{ "binding": "PDFS", "id": "811f23dc4535409dafe46699b55648de" }],
 }
