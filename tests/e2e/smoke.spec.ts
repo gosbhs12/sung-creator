@@ -85,22 +85,45 @@ test('unknown path shows the 404 page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('This page');
 });
 
-test('guide list filters by tool/topic and search, with an empty state', async ({ page }) => {
+test('guide list: chips filter, sync to the URL, show removable pills and an empty state', async ({ page }) => {
   await page.goto('guides/');
   const rows = page.locator('[data-guide]:visible');
+  const count = page.locator('.lib-result__count');
   await expect(rows).toHaveCount(PUBLISHED.length);
+  await expect(count).toHaveText(`${PUBLISHED.length} guides`);
 
   await page
     .getByRole('group', { name: 'Filter by topics' })
     .getByRole('button', { name: /Short-form video/ })
     .click();
   await expect(rows).toHaveCount(1);
-  await expect(page.locator('[data-lib-count]')).toHaveText('1');
+  await expect(count).toHaveText('1 found');
+  await expect(page).toHaveURL(/\?topic=short-form$/);
+  const pill = page.locator('.lib-active');
+  await expect(pill).toHaveText(/Short-form video/);
 
-  await page.getByRole('group', { name: 'Filter by topics' }).getByRole('button', { name: 'All' }).click();
-  await page.getByPlaceholder(/Search a topic/).fill('zzz-no-such-guide');
+  await pill.click();
+  await expect(rows).toHaveCount(PUBLISHED.length);
+  await expect(page).not.toHaveURL(/\?/);
+
+  await page.getByPlaceholder('Search guides').fill('zzz-no-such-guide');
   await expect(rows).toHaveCount(0);
-  await expect(page.locator('[data-lib-empty]')).toBeVisible();
+  await expect(page).toHaveURL(/\?q=zzz-no-such-guide$/);
+  await expect(page.getByText('No guides match these filters.')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters and search' }).click();
+  await expect(rows).toHaveCount(PUBLISHED.length);
+  await expect(page.getByPlaceholder('Search guides')).toHaveValue('');
+});
+
+test('guide list: deep link with ?tool=&q= is applied on load; unknown values are ignored', async ({ page }) => {
+  await page.goto('guides/?tool=chatgpt&q=calendar');
+  await expect(page.locator('[data-guide]:visible')).toHaveCount(1);
+  await expect(
+    page.getByRole('group', { name: 'Filter by tools' }).getByRole('button', { name: /ChatGPT/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByPlaceholder('Search guides')).toHaveValue('calendar');
+  await page.goto('guides/?tool=not-a-tool');
+  await expect(page.locator('[data-guide]:visible')).toHaveCount(PUBLISHED.length);
 });
 
 test('keyboard: skip link moves focus to main content', async ({ page }) => {

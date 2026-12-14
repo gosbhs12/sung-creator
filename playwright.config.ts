@@ -11,6 +11,8 @@ const visual = process.env.VISUAL === '1';
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // Launching many Chromium instances at once timed out on a laptop; 2 is stable locally.
+  workers: process.env.CI ? undefined : 2,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },

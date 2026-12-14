@@ -36,3 +36,26 @@ test('guide TOC sits inside the summary box above the body on mobile', async ({ 
   expect(toc!.y).toBeGreaterThan(inside!.y);
   expect(body!.y).toBeGreaterThan(toc!.y);
 });
+
+test('guide list on mobile: sticky bar, Filters button opens the panel, badge counts, Show N closes', async ({
+  page,
+}) => {
+  await page.goto('guides/');
+  const toggle = page.getByRole('button', { name: /Filters/ });
+  const panel = page.locator('#lib-panel');
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await panel.getByRole('button', { name: /Instagram/ }).click();
+  const done = panel.getByRole('button', { name: /Show \d+ guides/ });
+  await expect(done).toHaveText('Show 2 guides');
+  await done.click();
+  await expect(panel).toBeHidden();
+  await expect(toggle.locator('.lib-filter-btn__count')).toHaveText('1');
+  await expect(page.locator('[data-guide]:visible')).toHaveCount(2);
+
+  await page.evaluate(() => window.scrollTo(0, 600));
+  const bar = await page.locator('.lib-bar').boundingBox();
+  expect(Math.round(bar!.y)).toBe(65); // stuck under the 65px nav
+});
