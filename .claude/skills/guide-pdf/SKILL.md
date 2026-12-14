@@ -65,16 +65,17 @@ every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it wit
 
 ## When something looks wrong
 
-| Symptom                                   | Fix                                                                                                   |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `✖ … sections hidden`                     | the unlock key changed: check `UNLOCK_STORAGE_KEY` in `src/site.config.ts` and the gate CSS           |
-| site chrome or the gate shows in the PDF  | add the selector to the `@media print` block in `global.css` (shared) or `[slug].astro` (guide page)  |
-| a card or table is split across pages     | add its class to the `break-inside: avoid` list in the print block of `global.css`                    |
-| wrong URL at the top                      | the site moved: `PUBLIC_SITE_URL=https://… PUBLIC_BASE_PATH=/ pnpm pdf <slug>` (or change the defaults in `scripts/guide-pdf.ts`) |
-| fonts look like system fonts              | run without `--no-build`                                                                              |
-| file over the limit (15 MB default)       | unlikely (about 0.4 MB each); `MAX_PDF_MB` raises the limit in `pnpm validate`                        |
+| Symptom                                  | Fix                                                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `✖ … sections hidden`                    | the unlock key changed: check `UNLOCK_STORAGE_KEY` in `src/site.config.ts` and the gate CSS                                       |
+| site chrome or the gate shows in the PDF | add the selector to the `@media print` block in `global.css` (shared) or `[slug].astro` (guide page)                              |
+| a card or table is split across pages    | add its class to the `break-inside: avoid` list in the print block of `global.css`                                                |
+| wrong URL at the top                     | the site moved: `PUBLIC_SITE_URL=https://… PUBLIC_BASE_PATH=/ pnpm pdf <slug>` (or change the defaults in `scripts/guide-pdf.ts`) |
+| fonts look like system fonts             | run without `--no-build`                                                                                                          |
+| file over the limit (15 MB default)      | unlikely (about 0.4 MB each); `MAX_PDF_MB` raises the limit in `pnpm validate`                                                    |
 
 Notes:
+
 - A guide scheduled for a future date still gets its PDF; the deploy hides it until the publish date
   (`scripts/postbuild.ts`).
 - Visitors see the download only after leaving their email; the file name is `Sung_<title>.pdf`.
