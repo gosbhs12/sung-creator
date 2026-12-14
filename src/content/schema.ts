@@ -16,6 +16,8 @@ export const TOOLS = {
   youtube: 'YouTube',
   chatgpt: 'ChatGPT',
   claude: 'Claude',
+  'claude-code': 'Claude Code',
+  grok: 'Grok',
   canva: 'Canva',
 } as const;
 
@@ -26,6 +28,11 @@ export const TOPICS = {
   planning: 'Planning',
   copywriting: 'Copywriting',
   growth: 'Growth',
+  skills: 'Skills & MCP',
+  editing: 'Editing',
+  setup: 'Setup',
+  agents: 'Agents',
+  tokens: 'Saving tokens',
 } as const;
 
 export type ToolKey = keyof typeof TOOLS;
@@ -47,7 +54,7 @@ export const guideFields = z.object({
     .object({
       title: z.string().max(120),
       intro: z.string().max(300).optional(),
-      tool: z.enum(['chatgpt', 'claude', 'prompt']).default('prompt'),
+      tool: z.enum(['chatgpt', 'claude', 'claude-code', 'terminal', 'prompt']).default('prompt'),
       prompt: z.string().min(1),
     })
     .optional(),

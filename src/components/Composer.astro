@@ -3,13 +3,15 @@
 import Icon from './Icon.astro';
 
 interface Props {
-  tool: 'chatgpt' | 'claude' | 'prompt';
+  tool: 'chatgpt' | 'claude' | 'claude-code' | 'terminal' | 'prompt';
   prompt: string;
 }
 const CAPTIONS = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
   prompt: 'Copy this prompt',
+  'claude-code': 'Type into Claude Code',
+  terminal: 'Run in your terminal',
 } as const;
 const { tool, prompt } = Astro.props;
 const parts = prompt
@@ -21,7 +23,7 @@ const parts = prompt
 <figure class="composer" data-tool={tool}>
   <figcaption class="composer__cap">
     <span class="composer__mark">
-      <Icon name="chat" size={16} />
+      <Icon name={tool === 'terminal' ? 'terminal' : 'chat'} size={16} />
     </span>
     <span class="composer__caption">{CAPTIONS[tool]}</span>
     <button type="button" class="composer__copy" data-copy aria-label="Copy prompt">
@@ -31,16 +33,18 @@ const parts = prompt
   </figcaption>
   <div class="composer__box">
     <div class="composer__text">{parts.map((p) => (/^<.*>$/.test(p) ? <mark class="composer__ph">{p}</mark> : p))}</div>
-    <div class="composer__bar" aria-hidden="true">
-      <span class="composer__tools">
-        <Icon name="plus" size={18} />
-      </span>
-      <span class="composer__right">
-        <Icon name="mic" size={16} />
-        <span class="composer__send">
-          <Icon name="send" size={16} />
+    {tool !== 'terminal' && (
+      <div class="composer__bar" aria-hidden="true">
+        <span class="composer__tools">
+          <Icon name="plus" size={18} />
         </span>
-      </span>
-    </div>
+        <span class="composer__right">
+          <Icon name="mic" size={16} />
+          <span class="composer__send">
+            <Icon name="send" size={16} />
+          </span>
+        </span>
+      </div>
+    )}
   </div>
 </figure>

@@ -1,7 +1,18 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 
 // PUBLISH_NOW = 2026-12-14 KST (see scripts/e2e-serve.ts)
-const PUBLISHED = ['card-news-hook-titles', 'reels-first-3-seconds', 'weekly-content-calendar'];
+const PUBLISHED = [
+  'card-news-hook-titles',
+  'reels-first-3-seconds',
+  'weekly-content-calendar',
+  'claude-code-token-savers',
+  'claude-code-starter-five',
+  'claude-editing-skills',
+  'find-skills',
+  'claude-code-must-have-skills',
+  'grok-trading-team',
+  'idea-on-trial',
+];
 const SCHEDULED = ['caption-first-line', 'best-time-to-post'];
 
 /** Absolute URL for a path relative to the project's base (never start with '/'). */

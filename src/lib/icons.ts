@@ -10,6 +10,7 @@ export const ICON_VIEWBOX = '0 0 256 256';
 
 /** Site icon name → Phosphor file name. */
 export const ICONS = {
+  terminal: 'terminal-window',
   'arrow-right': 'arrow-right',
   'arrow-up-right': 'arrow-up-right',
   lock: 'lock-simple',

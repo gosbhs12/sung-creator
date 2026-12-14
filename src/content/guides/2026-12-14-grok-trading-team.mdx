@@ -1,0 +1,116 @@
+---
+title: 'Build a 7-agent trading research team on Grok'
+summary: 'Analysts, a bull, a bear, a trader and a risk manager, each a Grok model, debating one stock. Set up the open-source TradingAgents for research.'
+lead: 'One model asked "should I buy this stock?" gives you one confident opinion. A team of agents that each look at a different side, then argue, gives you the reasoning behind a call. This guide runs the open-source TradingAgents framework on xAI Grok models. It is for research and learning, not for trading real money.'
+inside: 'Install TradingAgents, connect it to Grok, run one analysis and read the debate.'
+publishDate: 2026-12-14
+tools: [grok]
+topics: [agents]
+freeSections: 1
+starter:
+  title: 'set Grok as the brain for every agent'
+  intro: 'Run this in your terminal before starting TradingAgents. Replace only the highlighted key.'
+  tool: terminal
+  prompt: |
+    export XAI_API_KEY=<your xAI API key>
+    export TRADINGAGENTS_LLM_PROVIDER=xai
+    export TRADINGAGENTS_DEEP_THINK_LLM=grok-4.6
+    export TRADINGAGENTS_QUICK_THINK_LLM=grok-4.3
+links:
+  - title: 'TradingAgents'
+    url: 'https://github.com/TauricResearch/TradingAgents'
+    sub: 'Open source, Apache 2.0'
+  - title: 'xAI models and prices'
+    url: 'https://docs.grok.com/docs/models'
+  - title: 'The research paper'
+    url: 'https://arxiv.org/abs/2412.20138'
+    sub: 'arXiv 2412.20138'
+pdf:
+  file: /pdfs/grok-trading-team.pdf
+  sizeKB: 70
+  pages: 3
+draft: false
+---
+
+## Quick Start
+
+**Read this first.** TradingAgents is a research framework. Its authors say it is not financial, investment or trading advice, and neither is this guide. Run it on paper, never on a live account.
+
+The framework splits one decision across specialist agents. Here is the seven-seat team we will build (the framework has a few more roles; this is a simplified map):
+
+1. **Fundamentals analyst**: earnings, balance sheet, valuation
+2. **Sentiment and news analyst**: headlines and social mood
+3. **Technical analyst**: price action and indicators
+4. **Bull researcher**: argues for the trade
+5. **Bear researcher**: argues against it
+6. **Trader**: turns the debate into a proposed action
+7. **Risk manager**: checks size and downside, approves or rejects
+
+The four analysts work in parallel, the bull and bear debate their reports, the trader proposes, and risk has the last word.
+
+- **What you need**: Python 3.11 or newer, git, and an xAI API key (paid, billed per token).
+- **Time**: about 20 minutes, plus the run itself.
+
+## STEP 1. Install the Grok-ready version: 5 min
+
+The newest TradingAgents release changed into a different product and does not list Grok. Version 0.7.1 has the multi-agent team and the xAI provider, so install that one:
+
+```terminal
+git clone https://github.com/TauricResearch/TradingAgents.git
+cd TradingAgents
+git checkout v0.7.1
+pip install .
+```
+
+## STEP 2. Point every agent at Grok: 3 min
+
+TradingAgents uses two model slots: a "deep think" model for the debates and decisions, and a "quick think" model for routine reading. Use a stronger Grok for the first and a cheaper one for the second.
+
+```terminal
+export XAI_API_KEY=<your xAI API key>
+export TRADINGAGENTS_LLM_PROVIDER=xai
+export TRADINGAGENTS_DEEP_THINK_LLM=grok-4.6
+export TRADINGAGENTS_QUICK_THINK_LLM=grok-4.3
+```
+
+Keep the first runs cheap. The framework makes many model calls per analysis, so limit the debate to one round each:
+
+```terminal
+export TRADINGAGENTS_MAX_DEBATE_ROUNDS=1
+export TRADINGAGENTS_MAX_RISK_ROUNDS=1
+```
+
+## STEP 3. Run one analysis: 5 min
+
+Start the interactive tool and follow the prompts: a ticker, a date, and which analysts to include (pick all of them for the full team).
+
+```terminal
+tradingagents
+```
+
+Or run it without prompts and save the report:
+
+```terminal
+tradingagents --ticker <TICKER> --date <YYYY-MM-DD> --analysts market,news,fundamentals --save --no-show
+```
+
+## STEP 4. Read the debate, not just the verdict: 5 min
+
+The useful part is the argument. In the saved report, read the bull and bear cases side by side and ask:
+
+- What fact did each side lean on hardest?
+- Which risk did the risk manager raise that the trader ignored?
+- Would you still agree if one assumption turned out wrong?
+
+Treat the final "buy, hold or sell" as a summary of an argument, not a signal.
+
+## What it costs
+
+xAI prices per million tokens (input / output), for prompts under 200k tokens, from the xAI models page:
+
+| Model     | Input | Output |
+| --------- | ----- | ------ |
+| grok-4.6  | $2.00 | $6.00  |
+| grok-4.3  | $1.25 | $2.50  |
+
+Run one ticker first and check your xAI usage page before running more. Cost depends on how many analysts and debate rounds you enable.

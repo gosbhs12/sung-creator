@@ -450,6 +450,12 @@ button {
   display: inline-flex;
   color: var(--color-text);
 }
+/* command cards: monospace text, no chat bar */
+.composer[data-tool='terminal'] .composer__text {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
 .composer__copy {
   display: inline-flex;
   align-items: center;

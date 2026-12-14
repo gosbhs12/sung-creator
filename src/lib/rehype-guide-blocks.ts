@@ -1,6 +1,7 @@
 /**
  * Guide body blocks (mirrors the reference guide components):
- *  - ```chatgpt / ```claude / ```prompt fences → "paste into …" prompt card with a copy button
+ *  - ```chatgpt / ```claude / ```claude-code / ```prompt fences → "paste into …" prompt card with a copy button
+ *  - ```terminal fences → "run in your terminal" command card (monospace, no chat bar)
  *    (`<placeholders>` inside the prompt are highlighted)
  *  - frontmatter `links: [{ title, url, sub? }]` → link cards right under "## Quick Start"
  * Copy behaviour lives in src/scripts/copy.ts.
@@ -20,6 +21,8 @@ const CAPTIONS: Record<string, string> = {
   chatgpt: 'Paste into ChatGPT',
   claude: 'Paste into Claude',
   prompt: 'Copy this prompt',
+  'claude-code': 'Type into Claude Code',
+  terminal: 'Run in your terminal',
 };
 
 const h = (tagName: string, properties: Record<string, unknown> = {}, children: HNode[] = []): HNode => ({
@@ -62,7 +65,7 @@ function promptChildren(value: string): HNode[] {
 function composer(tool: string, value: string): HNode {
   return h('figure', { className: ['composer'], dataTool: tool }, [
     h('figcaption', { className: ['composer__cap'] }, [
-      h('span', { className: ['composer__mark'] }, [icon('chat')]),
+      h('span', { className: ['composer__mark'] }, [icon(tool === 'terminal' ? 'terminal' : 'chat')]),
       h('span', { className: ['composer__caption'] }, [t(CAPTIONS[tool])]),
       h('button', { type: 'button', className: ['composer__copy'], dataCopy: '', ariaLabel: 'Copy prompt' }, [
         icon('copy', 14),
@@ -71,13 +74,17 @@ function composer(tool: string, value: string): HNode {
     ]),
     h('div', { className: ['composer__box'] }, [
       h('div', { className: ['composer__text'] }, promptChildren(value)),
-      h('div', { className: ['composer__bar'], ariaHidden: 'true' }, [
-        h('span', { className: ['composer__tools'] }, [icon('plus', 18)]),
-        h('span', { className: ['composer__right'] }, [
-          icon('mic', 16),
-          h('span', { className: ['composer__send'] }, [icon('send', 16)]),
-        ]),
-      ]),
+      ...(tool === 'terminal' ? [] : [composerBar()]),
+    ]),
+  ]);
+}
+
+function composerBar(): HNode {
+  return h('div', { className: ['composer__bar'], ariaHidden: 'true' }, [
+    h('span', { className: ['composer__tools'] }, [icon('plus', 18)]),
+    h('span', { className: ['composer__right'] }, [
+      icon('mic', 16),
+      h('span', { className: ['composer__send'] }, [icon('send', 16)]),
     ]),
   ]);
 }

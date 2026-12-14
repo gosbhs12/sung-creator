@@ -71,3 +71,12 @@ test('no Quick Start heading or no links → nothing inserted', () => {
   assert.equal(run([el('h2', [], [text('Intro')])], { links: [{ title: 'a', url: 'https://a.b' }] }).length, 1);
   assert.equal(run([el('h2', [], [text('Quick Start')])]).length, 1);
 });
+
+test('```terminal and ```claude-code fences become cards; terminal has no chat bar', () => {
+  const [term] = run([codeBlock('terminal', 'npm install -g some-tool\n')]);
+  assert.equal(textOf(find(term, 'composer__caption')!), 'Run in your terminal');
+  assert.equal(find(term, 'composer__bar'), undefined);
+  const [cc] = run([codeBlock('claude-code', '/compact')]);
+  assert.equal(textOf(find(cc, 'composer__caption')!), 'Type into Claude Code');
+  assert.ok(find(cc, 'composer__bar'));
+});

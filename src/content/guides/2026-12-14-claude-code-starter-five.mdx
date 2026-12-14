@@ -1,0 +1,122 @@
+---
+title: 'Install just these 5 in Claude Code'
+summary: 'Fresh install of Claude Code and no idea which add-ons matter? Five from the official marketplace, what each one does, and the first thing to try with it.'
+lead: 'There are hundreds of Claude Code plugins and MCP servers, and installing all of them makes every session slower and more expensive. These are the five I would put on a fresh install: current docs, a real browser, a better way of working, better-looking pages, and GitHub.'
+inside: 'Install Context7, Playwright, Superpowers, frontend-design and GitHub, and try each one once.'
+publishDate: 2026-12-14
+tools: [claude-code]
+topics: [setup, skills]
+freeSections: 1
+starter:
+  title: 'check what you already have installed'
+  intro: 'Paste this into Claude Code first, so you do not install something twice.'
+  tool: claude-code
+  prompt: |
+    List every plugin, MCP server and skill I have installed right now (use /plugin and /mcp).
+    For each one: what it does in one line, and whether it loads into every session.
+    Then tell me which ones I have not used recently and could turn off.
+links:
+  - title: 'Official plugin marketplace'
+    url: 'https://github.com/anthropics/claude-plugins-official'
+    sub: 'Where all five live'
+  - title: 'Discover plugins'
+    url: 'https://code.claude.com/docs/en/discover-plugins'
+    sub: 'Claude Code docs'
+  - title: 'Context7'
+    url: 'https://github.com/upstash/context7'
+  - title: 'Superpowers'
+    url: 'https://github.com/obra/superpowers'
+pdf:
+  file: /pdfs/claude-code-starter-five.pdf
+  sizeKB: 78
+  pages: 3
+draft: false
+---
+
+## Quick Start
+
+All five come from Anthropic's official plugin marketplace, which Claude Code adds on first start. Open Claude Code and install the first one:
+
+```claude-code
+/plugin install context7@claude-plugins-official
+```
+
+If it says the marketplace is missing, add it once with `/plugin marketplace add anthropics/claude-plugins-official` and run the install again. `/plugin` also shows how much context each plugin adds before you install it.
+
+- **The rule**: every add-on you install loads into sessions and uses tokens. Five good ones beat thirty you never use.
+- **What you need**: Claude Code (a recent version) and, for GitHub, a GitHub account.
+- **Time**: about 15 minutes for all five.
+
+## STEP 1. Context7: current docs: 2 min
+
+Claude's knowledge of a library can be months old. Context7 pulls the current, version-specific documentation into the conversation when you ask about a library. It works without an account; a free API key raises the limits.
+
+```claude-code
+Using Context7, show me how to set up routing in the latest version of Next.js.
+```
+
+## STEP 2. Playwright: a real browser: 3 min
+
+Playwright MCP lets Claude open pages, click, fill forms and take screenshots in a real browser. Useful for checking your own site or testing a form.
+
+```claude-code
+/plugin install playwright@claude-plugins-official
+```
+
+```claude-code
+Open example.com, take a screenshot and tell me the page title.
+```
+
+It needs Node.js 20 or newer.
+
+## STEP 3. Superpowers: a better way of working: 3 min
+
+Superpowers is a set of skills that makes Claude brainstorm and plan before it writes code, then build with tests and review its own work. It changes how Claude approaches a task more than what it can do.
+
+```claude-code
+/plugin install superpowers@claude-plugins-official
+```
+
+Start a new session and ask for something small, like `Let's make a simple todo list app`. Claude should ask you questions before writing any code. It adds context to every session, so check the cost with `/plugin` if you are on a tight limit.
+
+## STEP 4. frontend-design: pages that do not look generic: 2 min
+
+An official Anthropic plugin that pushes Claude toward distinctive, production-grade interfaces instead of the same default look.
+
+```claude-code
+/plugin install frontend-design@claude-plugins-official
+```
+
+```claude-code
+Build a one-page site for a small coffee roaster: menu, opening hours and a map link.
+```
+
+## STEP 5. GitHub: issues and pull requests: 3 min
+
+The GitHub plugin connects GitHub's own MCP server, so Claude can read your repositories and work with issues and pull requests.
+
+```claude-code
+/plugin install github@claude-plugins-official
+```
+
+It asks you to sign in or for a personal access token. Then try:
+
+```claude-code
+List my open pull requests and summarize what each one changes.
+```
+
+If you already use the `gh` command line tool, Claude can use that instead, which costs fewer tokens than an MCP server.
+
+## What to skip for now
+
+- Anything that duplicates one of these five.
+- Servers for tools you open once a month. Add them when you need them, remove them after.
+- To remove a plugin: `/plugin`, pick it, uninstall. To pause an MCP server: `/mcp`.
+
+| Add-on          | What it adds                         | Install                                             |
+| --------------- | ------------------------------------ | --------------------------------------------------- |
+| Context7        | current library docs                 | `/plugin install context7@claude-plugins-official`   |
+| Playwright      | a real browser                       | `/plugin install playwright@claude-plugins-official` |
+| Superpowers     | plan first, test, review             | `/plugin install superpowers@claude-plugins-official` |
+| frontend-design | less generic interfaces              | `/plugin install frontend-design@claude-plugins-official` |
+| GitHub          | repos, issues, pull requests         | `/plugin install github@claude-plugins-official`     |

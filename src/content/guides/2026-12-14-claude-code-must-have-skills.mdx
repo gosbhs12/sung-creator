@@ -1,0 +1,108 @@
+---
+title: '5 skills every Claude Code setup should have'
+summary: 'Five skills that change how Claude Code works: make new skills, plan before coding, test your app, find more skills, design better pages.'
+lead: 'Plugins add tools, skills add know-how. These five skills make Claude Code better at the work itself: planning before it codes, testing what it built, designing interfaces that do not look generic, and making or finding new skills when you need one.'
+inside: 'Install skill-creator, Superpowers, webapp-testing, find-skills and frontend-design, then make one skill of your own.'
+publishDate: 2026-12-14
+tools: [claude-code]
+topics: [skills, setup]
+freeSections: 1
+starter:
+  title: 'turn something you repeat into a skill'
+  intro: 'After installing skill-creator, paste this into Claude Code.'
+  tool: claude-code
+  prompt: |
+    Use skill-creator to help me make a skill for: <a task you repeat, e.g. writing my weekly client update>
+    Ask me what a good result looks like and show me one example before you write the SKILL.md.
+    Keep the description specific, so it only triggers for this task.
+links:
+  - title: 'Anthropic skills'
+    url: 'https://github.com/anthropics/skills'
+    sub: 'skill-creator, webapp-testing'
+  - title: 'Superpowers'
+    url: 'https://github.com/obra/superpowers'
+  - title: 'find-skills'
+    url: 'https://skills.sh/vercel-labs/skills/find-skills'
+  - title: 'Skills in Claude Code'
+    url: 'https://code.claude.com/docs/en/skills'
+    sub: 'Claude Code docs'
+pdf:
+  file: /pdfs/claude-code-must-have-skills.pdf
+  sizeKB: 74
+  pages: 3
+draft: false
+---
+
+## Quick Start
+
+Three of the five live in Anthropic's `example-skills` bundle. Add the marketplace and install it:
+
+```claude-code
+/plugin marketplace add anthropics/skills
+```
+
+```claude-code
+/plugin install example-skills@anthropic-agent-skills
+```
+
+Type `/skills` and check that `skill-creator`, `frontend-design` and `webapp-testing` are in the list.
+
+- **Skill or plugin?** A skill is a `SKILL.md` with instructions Claude loads only when your request matches its description. A plugin can bundle skills, tools and servers.
+- **Already did "Install just these 5"?** Then you have Superpowers and frontend-design. Skip those steps.
+- **Time**: about 15 minutes.
+
+## STEP 1. skill-creator: make your own: 4 min
+
+The most useful skill is the one that writes skills. Describe a task you repeat and skill-creator interviews you, writes the `SKILL.md`, and helps you test that it triggers when it should.
+
+```claude-code
+Use skill-creator to make a skill that turns my meeting notes into a summary with decisions and owners.
+```
+
+## STEP 2. Superpowers: plan before code: 3 min
+
+A bundle of skills (brainstorming, writing plans, test-driven development, systematic debugging) that makes Claude ask questions and plan before it writes code, and debug by evidence instead of guessing.
+
+```claude-code
+/plugin install superpowers@claude-plugins-official
+```
+
+```claude-code
+Let's make a simple habit tracker.
+```
+
+In a fresh session Claude should start by asking what you want, not by writing files.
+
+## STEP 3. webapp-testing: check what was built: 3 min
+
+Tests a web app running on your computer with Playwright: opens it, clicks through, takes screenshots and reads browser errors. It needs Python and Playwright installed.
+
+```claude-code
+Test my app at http://localhost:3000: sign up with a test email, then screenshot the dashboard and list any console errors.
+```
+
+## STEP 4. find-skills and frontend-design: 3 min
+
+**find-skills** searches the open skills directory when you ask "is there a skill for…" and installs the one you choose.
+
+```terminal
+npx skills add https://github.com/vercel-labs/skills --skill find-skills -g
+```
+
+**frontend-design** (in `example-skills`) gives interface work a clear design direction instead of the usual template look.
+
+```claude-code
+Build a one-page site for a neighbourhood bakery with the menu, hours and an order button.
+```
+
+## The five at a glance
+
+| Skill           | What it changes                         | From                 |
+| --------------- | --------------------------------------- | -------------------- |
+| skill-creator   | you can make and test your own skills   | Anthropic            |
+| Superpowers     | plans and tests before and after coding | obra (open source)   |
+| webapp-testing  | Claude checks the app it built          | Anthropic            |
+| find-skills     | finds and installs more skills          | Vercel               |
+| frontend-design | less generic interfaces                 | Anthropic            |
+
+Every skill adds its name and description to each session. Remove the ones you stop using with `/plugin` or `npx skills remove`.

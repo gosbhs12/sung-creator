@@ -1,0 +1,133 @@
+---
+title: 'Top 10 Claude skills for editing'
+summary: 'Word, PDF, slides, video, GIFs and your own writing: ten Claude skills that edit files for you, where each comes from, and what to try first.'
+lead: 'Claude can edit far more than text in a chat box. With the right skills installed it fixes Word files with tracked changes, splits PDFs, restyles slides, cuts video and rewrites stiff copy. These are ten skills that do editing jobs, most of them official.'
+inside: 'Install two skill bundles and three standalone skills, then run one real edit with each.'
+publishDate: 2026-12-14
+tools: [claude-code, claude]
+topics: [editing, skills]
+freeSections: 1
+starter:
+  title: 'pick the right editing skill for your file'
+  intro: 'Paste this into Claude Code with the path to a file you actually need to edit.'
+  tool: claude-code
+  prompt: |
+    I need to edit this file: <path to your file, e.g. ./report.docx>
+    What I want changed: <e.g. tighten the intro, fix headings, add tracked changes>
+    Check which of my installed skills can do this (run /skills), use the best one,
+    and tell me which skill you used before you start.
+links:
+  - title: 'Anthropic skills'
+    url: 'https://github.com/anthropics/skills'
+    sub: 'Official skill bundles'
+  - title: 'What a skill is'
+    url: 'https://code.claude.com/docs/en/skills'
+    sub: 'Claude Code docs'
+  - title: 'Remotion skills'
+    url: 'https://www.remotion.dev/docs/ai/skills'
+    sub: 'Video as code'
+  - title: 'humanizer'
+    url: 'https://github.com/blader/humanizer'
+    sub: 'Writing that sounds like you'
+pdf:
+  file: /pdfs/claude-editing-skills.pdf
+  sizeKB: 78
+  pages: 3
+draft: false
+---
+
+## Quick Start
+
+A skill is a folder with a `SKILL.md` file. Claude reads only its name and description until your request matches, then loads the instructions. Install Anthropic's two official bundles and you get eight of the ten skills below in one go.
+
+```claude-code
+/plugin marketplace add anthropics/skills
+```
+
+```claude-code
+/plugin install document-skills@anthropic-agent-skills
+```
+
+Type `/skills` to see what you have. Then hand Claude a real file and say what to change. You do not need to name the skill: it is picked from your request.
+
+- **Where they come from**: 1 to 7 are Anthropic's own (marked as examples for learning). 8 to 10 are from Remotion, a community author, and an independent project. Read a third-party skill before you install it: it runs with your permissions.
+- **What you need**: Claude Code. Video skills also need FFmpeg or Node.js.
+- **Time**: about 15 minutes.
+
+## STEP 1. Documents: Word, PDF and slides: 4 min
+
+The `document-skills` bundle you just installed covers office files.
+
+1. **docx**: edits Word files with tracked changes, comments and consistent headings.
+2. **pdf**: extracts text and tables, merges, splits, rotates, watermarks and fills forms.
+3. **pptx**: creates or edits slides, layouts and speaker notes.
+
+```claude-code
+Edit ./proposal.docx: shorten every paragraph in section 2 by a third and show the changes as tracked changes.
+```
+
+## STEP 2. Writing and look: 4 min
+
+The `example-skills` bundle adds skills for co-writing and visual polish.
+
+```claude-code
+/plugin install example-skills@anthropic-agent-skills
+```
+
+4. **doc-coauthoring**: works through a document with you in stages (context, draft, then a reader test).
+5. **theme-factory**: applies one of ten preset themes (colours and fonts) to slides, docs or HTML pages.
+6. **canvas-design**: makes posters and visual pieces as PNG or PDF.
+7. **slack-gif-creator**: turns an idea into a small animated GIF sized for Slack.
+
+```claude-code
+Use theme-factory to restyle ./deck.pptx so it matches the colours of my website.
+```
+
+## STEP 3. Video: 4 min
+
+8. **Remotion skills** (from Remotion): write, preview and render videos as code. Best for repeatable formats like quote clips or captions on a template.
+
+```terminal
+npx skills add remotion-dev/skills
+```
+
+9. **ffmpeg-skill** (community, by kajisho5): cuts, joins, removes silences, reframes for vertical video and adds captions, all locally with FFmpeg. Check the repository before installing.
+
+```terminal
+npx ffmpeg-skill
+```
+
+```claude-code
+Cut the silences out of ./raw.mp4, reframe it to 9:16 and burn in captions.
+```
+
+## STEP 4. Make it sound like you: 3 min
+
+10. **humanizer** (independent project): rewrites text to remove common AI-sounding patterns, and can match a sample of your own writing.
+
+```claude-code
+/plugin marketplace add blader/humanizer
+```
+
+```claude-code
+/plugin install humanizer@humanizer
+```
+
+```claude-code
+Humanize this, and match the tone of my sample below: <your text> <a paragraph you wrote yourself>
+```
+
+## The ten at a glance
+
+| #   | Skill             | Edits                          | From                    |
+| --- | ----------------- | ------------------------------ | ----------------------- |
+| 1   | docx              | Word files, tracked changes    | Anthropic               |
+| 2   | pdf               | merge, split, forms, text      | Anthropic               |
+| 3   | pptx              | slides and notes               | Anthropic               |
+| 4   | doc-coauthoring   | long documents, in stages      | Anthropic               |
+| 5   | theme-factory     | colours and fonts              | Anthropic               |
+| 6   | canvas-design     | posters, visuals               | Anthropic               |
+| 7   | slack-gif-creator | small animated GIFs            | Anthropic               |
+| 8   | Remotion skills   | video as code                  | Remotion                |
+| 9   | ffmpeg-skill      | cuts, captions, reframing      | community (kajisho5)    |
+| 10  | humanizer         | AI-sounding prose              | independent (blader)    |
