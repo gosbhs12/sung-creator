@@ -164,3 +164,9 @@ test('personal brand: wordmark, contact page, no empty social links', async ({ p
   // PROFILE.socials is empty: no social link lists rendered anywhere
   await expect(page.locator('ul.social')).toHaveCount(0);
 });
+
+test('signup card on the red band keeps dark, readable text', async ({ page }) => {
+  await page.goto('');
+  const title = page.locator('#subscribe .flood__card-title');
+  await expect(title).toHaveCSS('color', 'rgb(46, 28, 16)');
+});

@@ -8,6 +8,8 @@ import { serve } from './serve-static.ts';
 const common = {
   ...process.env,
   PUBLISH_NOW: '2026-12-14T03:00:00Z',
+  // the suite exercises filters and the gate on a fixed set of guides, drafts included
+  INCLUDE_DRAFTS: '1',
   PUBLIC_SUBSCRIBE_ENDPOINT: 'https://subscribe.test/',
   PUBLIC_TURNSTILE_SITE_KEY: '',
 };

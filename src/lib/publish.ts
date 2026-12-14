@@ -12,8 +12,16 @@ export function todayKST(now: Date = new Date()): string {
 
 /** publishDate comes from frontmatter `YYYY-MM-DD`, which zod coerces to UTC midnight. */
 export function isPublished(g: { publishDate: Date; draft?: boolean }, now: Date = new Date()): boolean {
-  if (g.draft) return false;
+  if (g.draft && !includeDrafts()) return false;
   return g.publishDate.toISOString().slice(0, 10) <= todayKST(now);
+}
+
+/**
+ * Test and preview builds only: INCLUDE_DRAFTS=1 treats drafts like any other guide (the e2e suite
+ * needs several guides to exercise filters and the gate). Never set it for a real deploy.
+ */
+export function includeDrafts(): boolean {
+  return typeof process !== 'undefined' && process.env.INCLUDE_DRAFTS === '1';
 }
 
 /** Optional override for previews/tests: PUBLISH_NOW=2026-12-20T00:00:00Z */

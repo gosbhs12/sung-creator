@@ -35,7 +35,7 @@ import { PROFILE, CTA } from '../../site.config';
       </ul>
       <span class="pen-note">I read every reply</span>
     </div>
-    <div class="flood__card rv">
+    <div class="flood__card on-paper rv">
       <p class="flood__card-title display">Get {PROFILE.name}’s guides by email</p>
       <p class="flood__card-why">Every guide and PDF unlocks as soon as you sign up.</p>
       <EmailForm variant="signup" source="home" submitLabel={CTA.subscribe} />
@@ -87,7 +87,7 @@ import { PROFILE, CTA } from '../../site.config';
     font-size: 23px;
     line-height: 1.3;
   }
-  .flood__card-why {
+  .flood__card .flood__card-why {
     margin: 4px 0 20px;
     color: var(--color-text-muted);
     font-size: var(--text-sm);

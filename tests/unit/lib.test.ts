@@ -42,6 +42,18 @@ test('drafts are never published', () => {
   assert.equal(isPublished(guide('2020-01-01', true), d('2026-12-16T00:00:00Z')), false);
 });
 
+test('INCLUDE_DRAFTS=1 (test builds only) treats drafts like published guides', () => {
+  const prev = process.env.INCLUDE_DRAFTS;
+  process.env.INCLUDE_DRAFTS = '1';
+  try {
+    assert.equal(isPublished(guide('2020-01-01', true), d('2026-12-16T00:00:00Z')), true);
+    assert.equal(isPublished(guide('2027-01-01', true), d('2026-12-16T00:00:00Z')), false); // dates still apply
+  } finally {
+    if (prev === undefined) delete process.env.INCLUDE_DRAFTS;
+    else process.env.INCLUDE_DRAFTS = prev;
+  }
+});
+
 // ---- pdf ----
 test('pdfDownloadName strips filesystem-unsafe characters and keeps it readable', () => {
   assert.equal(pdfDownloadName('Onboarding checklist', 'onboarding'), 'Sung_Onboarding-checklist.pdf');

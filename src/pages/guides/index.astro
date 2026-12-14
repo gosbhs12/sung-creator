@@ -91,7 +91,8 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
     <div class="wrap">
       <div class="lib-result">
         <p class="lib-result__count" aria-live="polite">
-          <b data-lib-count>{guides.length}</b> <span data-lib-count-label>guides</span>
+          <b data-lib-count>{guides.length}</b>{' '}
+          <span data-lib-count-label>{guides.length === 1 ? 'guide' : 'guides'}</span>
         </p>
         <div class="lib-actives" data-lib-actives></div>
         <template data-lib-x>

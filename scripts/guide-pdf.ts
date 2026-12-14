@@ -82,7 +82,7 @@ function uploadToBucket(list: string[]): void {
     console.log(`↑ kv PDFS/${slug}.pdf`);
   }
   put('index.json', manifestFile);
-  console.log(`↑ kv PDFS/index.json (${Object.keys(manifest).length} guides)`);
+  console.log(`↑ kv PDFS/index.json (${Object.keys(manifest).length} guide${Object.keys(manifest).length === 1 ? "" : "s"})`);
 }
 
 if (uploadOnly) {

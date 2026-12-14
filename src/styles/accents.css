@@ -9,6 +9,7 @@
  *   .pen-note   handwritten note (--font-hand)
  *   .tape       masking-tape strip on top of a card
  *   .btn--paper paper button for use on a band
+ *   .on-paper   put on a white card that sits on a band, so its text stays dark
  */
 
 .band {
@@ -18,6 +19,11 @@
 .band .lead,
 .band p {
   color: var(--color-accent-contrast);
+}
+/* cards placed on a band (e.g. the signup form) keep normal paper colours */
+.band .on-paper,
+.band .on-paper p {
+  color: var(--color-text);
 }
 
 .sticker {

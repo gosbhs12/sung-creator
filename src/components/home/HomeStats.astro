@@ -7,7 +7,7 @@ const { guides } = Astro.props as { guides: Guide[] };
 const stats = PROFILE.stats.length
   ? PROFILE.stats
   : [
-      { num: String(guides.length), unit: '', label: 'guides so far' },
+      { num: String(guides.length), unit: '', label: guides.length === 1 ? 'guide so far' : 'guides so far' },
       { num: '1', unit: '/day', label: 'new guide each morning' },
       { num: '100', unit: '%', label: 'free, PDFs included' },
       { num: '$0', unit: '', label: 'all you need is an email' },
