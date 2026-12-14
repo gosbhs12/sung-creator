@@ -107,7 +107,7 @@ From here on, readers need to enter their email. Write each step as "STEP n. Tit
 console.log(`✔ 만들었습니다: ${file}
 
 다음 순서:
-  1. PDF 만들기:    본문을 다 쓴 뒤 pnpm pdf ${slug} --upload  (${PDF_DIR}/ 에 저장 + 비공개 버킷에 업로드)
+  1. PDF 만들기:    본문을 다 쓴 뒤 pnpm pdf ${slug} --upload  (${PDF_DIR}/ 에 저장 + 비공개 저장소(Workers KV)에 업로드)
   2. 본문 쓰기:     ${file}
   3. 검증하기:      pnpm validate
   4. 미리 보기:     pnpm dev  →  http://localhost:4321/guides/${slug}/

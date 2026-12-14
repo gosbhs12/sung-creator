@@ -29,12 +29,12 @@ PDF는 가이드 상세 페이지를 그대로 인쇄해서 만든다(같은 글
 본문(3번)을 다 쓴 뒤 한 줄이면 된다.
 
 ```bash
-pnpm pdf reels-cover-image --upload   # .pdfs/에 만들고 용량·쪽수 기록 + 비공개 버킷에 업로드
+pnpm pdf reels-cover-image --upload   # .pdfs/에 만들고 용량·쪽수 기록 + 비공개 저장소(Workers KV)에 업로드
 pnpm pdf --all --upload               # 모든 가이드 다시 만들기
 ```
 
 Claude Code에서는 "이 가이드 PDF 만들어줘"라고 하면 `guide-pdf` 스킬(`.claude/skills/guide-pdf/`)이 만들고 쪽마다 확인한다.
-PDF는 이메일을 남긴 사람만 받는다(사이트·저장소에 없음, 비공개 버킷 + Worker). 업로드에는 Cloudflare 로그인이 필요하다: `npx wrangler@4 login`.
+PDF는 이메일을 남긴 사람만 받는다(사이트·저장소에 없음, 비공개 Workers KV + Worker). 업로드에는 Cloudflare 로그인이 필요하다: `npx wrangler@4 login`.
 직접 디자인한 PDF를 쓰려면 `.pdfs/<slug>.pdf`로 넣고 `pnpm pdf <slug> --upload-only`.
 
 ### 3. 본문 쓰기

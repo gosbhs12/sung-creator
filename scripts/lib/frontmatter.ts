@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { GuideEntry } from './validate.ts';
 
 export const GUIDES_DIR = 'src/content/guides';
-/** Rendered guide PDFs (not committed, not served by the site): uploaded to the private R2 bucket. */
+/** Rendered guide PDFs (not committed, not served by the site): uploaded to the private Workers KV namespace (PDFS). */
 export const PDF_DIR = '.pdfs';
 
 const FM_RE = /^---\r?\n([\s\S]*?)\r?\n---/;

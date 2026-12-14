@@ -80,12 +80,12 @@ rerify는 `subscriber.created`에 환영 메일, 이후 새 가이드 공개 메
    - Widget mode: **Managed**
    - Hostnames: `gosbhs12.github.io`, `localhost` (커스텀 도메인을 붙이면 추가)
    - 발급되는 **Site key**(공개)와 **Secret key**(비밀)를 적어 둔다.
-2. **D1 데이터베이스와 PDF 버킷(R2)**
+2. **D1 데이터베이스와 PDF 저장소(Workers KV)**
    ```bash
    npx wrangler@4 login
    npx wrangler@4 d1 create sung-guides             # 출력된 database_id를 workers/subscribe/wrangler.jsonc에 넣기
    npx wrangler@4 d1 execute sung-guides --remote --file=workers/subscribe/schema.sql
-   npx wrangler@4 r2 bucket create sung-guide-pdfs  # 비공개 버킷 (공개 URL 켜지 말 것)
+   npx wrangler@4 kv namespace create PDFS          # 출력된 id를 wrangler.jsonc의 kv_namespaces에 넣기
    ```
 3. **Worker 배포**
    ```bash
@@ -98,7 +98,7 @@ rerify는 `subscriber.created`에 환영 메일, 이후 새 가이드 공개 메
    ```
 4. **PDF 올리기** (저장소 루트에서)
    ```bash
-   pnpm pdf --all --upload                           # 모든 가이드 PDF + index.json을 버킷에 업로드
+   pnpm pdf --all --upload                           # 모든 가이드 PDF + index.json을 KV에 업로드
    ```
    이후에는 가이드를 새로 쓰거나 고칠 때마다 `pnpm pdf <slug> --upload`.
 5. **사이트에 연결** — GitHub 저장소 Settings → Secrets and variables → Actions → **Variables**
@@ -111,11 +111,13 @@ rerify는 `subscriber.created`에 환영 메일, 이후 새 가이드 공개 메
 
 ## PDF는 이메일을 남긴 사람만 받는다
 
-PDF는 사이트에도 저장소에도 없다. 비공개 R2 버킷에 있고 Worker가 내려준다.
+PDF는 사이트에도 저장소에도 없다. 비공개 Workers KV(`PDFS`)에 있고 Worker가 내려준다.
+
+전부 Cloudflare 무료 플랜이고 결제 수단이 필요 없다: Workers(하루 10만 요청), D1, KV(1GB, 하루 10만 읽기, 파일당 최대 25MiB; 다운로드 1번 = 읽기 2번), Turnstile. 무료 한도를 넘으면 요금이 붙지 않고 그날은 요청이 실패한다(UTC 0시 초기화). R2는 무료 구간이 있어도 결제 수단 등록이 필요해서 쓰지 않았다.
 
 1. 이메일 등록이 성공하면 Worker가 **서명된 다운로드 패스**를 돌려준다(`downloadToken`). 이메일 대신 이메일 해시 일부와 만료 시각(400일)만 들어 있고, `DOWNLOAD_SECRET`으로 서명한다.
 2. 사이트는 패스를 브라우저에 저장하고(`sung.guides.pdfToken`) PDF 버튼 주소를 `GET {Worker}/pdf/<slug>?t=<패스>`로 채운다.
-3. Worker는 서명·만료를 확인하고, `index.json`으로 공개일이 지났는지 확인한 뒤 버킷에서 PDF를 보낸다. 패스가 없거나 틀리면 그 가이드의 이메일 입력창(`#gate`)으로 돌려보낸다.
+3. Worker는 서명·만료를 확인하고, `index.json`으로 공개일이 지났는지 확인한 뒤 KV에서 PDF를 보낸다. 패스가 없거나 틀리면 그 가이드의 이메일 입력창(`#gate`)으로 돌려보낸다.
 
 화면 상태: 잠김 → 이메일 입력 후 **Download PDF**. 예전에 패스 없이 잠금만 풀린 브라우저에는 "Enter your email once more to get the PDF"와 입력창이 다시 보인다. Worker가 연결되지 않은 빌드(로컬, 설정 전 배포)에서는 "The printable PDF is coming soon."
 

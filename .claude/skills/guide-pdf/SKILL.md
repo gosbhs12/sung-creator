@@ -1,6 +1,6 @@
 ---
 name: guide-pdf
-description: Make or refresh the printable PDF of a guide on this site, in the guide page's own style, and upload it to the private bucket behind the subscriber-only download button. Use when a guide is new or edited, when asked to "make the PDF", "regenerate the guide PDF", "PDF 만들어/다시 만들어", or when a guide's PDF looks outdated.
+description: Make or refresh the printable PDF of a guide on this site, in the guide page's own style, and upload it to the private Workers KV store behind the subscriber-only download button. Use when a guide is new or edited, when asked to "make the PDF", "regenerate the guide PDF", "PDF 만들어/다시 만들어", or when a guide's PDF looks outdated.
 ---
 
 # Guide PDF
@@ -9,7 +9,7 @@ Each guide offers a printable PDF to subscribers only (Download PDF / Open in ne
 `src/components/DownloadButton.astro`). The PDF is the guide page itself, printed: same fonts,
 colours, prompt cards, link cards, tables and table of contents, without the site chrome.
 
-PDFs are **not** in the repo or on the site. They live in a private Cloudflare R2 bucket and the
+PDFs are **not** in the repo or on the site. They live in a private Cloudflare Workers KV namespace (`PDFS`) and the
 Worker (`workers/subscribe`, `GET /pdf/<slug>`) serves them to people holding the signed pass they
 got when they left their email. Details: `docs/email-capture.md` ("PDF는 이메일을 남긴 사람만 받는다").
 
@@ -18,7 +18,7 @@ every guide visible, opens `/guides/<slug>/` unlocked in Chromium, prints it wit
 (`@media print` at the end of `src/styles/global.css` and in `src/pages/guides/[slug].astro`), saves
 `.pdfs/<slug>.pdf` (git-ignored), and writes `pdf.sizeKB` and `pdf.pages` into the guide's
 frontmatter. With `--upload` it then uploads the PDF and `index.json` (title + publish date of every
-guide, which the Worker uses to keep scheduled guides hidden) to the bucket.
+guide, which the Worker uses to keep scheduled guides hidden) to KV.
 
 ## Steps
 
@@ -69,7 +69,7 @@ guide, which the Worker uses to keep scheduled guides hidden) to the bucket.
    pnpm pdf <slug> --upload-only     # uploads .pdfs/<slug>.pdf + index.json, no re-render
    ```
 
-   Each line `↑ r2://sung-guide-pdfs/<slug>.pdf` is one upload. If wrangler says "Not logged in",
+   Each line `↑ kv PDFS/<slug>.pdf` is one upload. If wrangler says "Not logged in",
    stop and ask the user to log in; do not try to work around it.
 
 6. **Validate and commit** the updated `.mdx` (sizeKB / pages). Never commit the PDF itself:

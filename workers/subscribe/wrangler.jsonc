@@ -26,6 +26,7 @@
       "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create",
     },
   ],
-  // Private bucket with the guide PDFs and index.json (uploaded by `pnpm pdf <slug> --upload`).
-  "r2_buckets": [{ "binding": "PDFS", "bucket_name": "sung-guide-pdfs" }],
+  // Private KV namespace with the guide PDFs and index.json (uploaded by `pnpm pdf <slug> --upload`).
+  // Free plan, no payment method needed. Create once: npx wrangler@4 kv namespace create PDFS
+  "kv_namespaces": [{ "binding": "PDFS", "id": "REPLACE_WITH_ID_FROM_wrangler_kv_namespace_create" }],
 }

@@ -191,22 +191,17 @@ test('rerify is optional: no webhook URL → still ok, no call', async () => {
 });
 
 /* ---------- subscriber-only PDF downloads ---------- */
-import { issueDownloadToken, verifyDownloadToken, type R2Like } from '../../workers/subscribe/src/download.ts';
+import { issueDownloadToken, verifyDownloadToken, type KVLike } from '../../workers/subscribe/src/download.ts';
 
 const NOW = new Date('2026-12-14T00:00:00Z');
 
-function fakeBucket(files: Record<string, string>): R2Like {
+function fakeKv(files: Record<string, string>): KVLike {
   return {
-    async get(key: string) {
+    async get(key: string, type: 'text' | 'arrayBuffer') {
       if (!(key in files)) return null;
-      const data = files[key];
-      return {
-        body: new Response(data).body!,
-        size: data.length,
-        text: async () => data,
-      };
+      return type === 'text' ? files[key] : (new TextEncoder().encode(files[key]).buffer as ArrayBuffer);
     },
-  };
+  } as KVLike;
 }
 
 const manifest = JSON.stringify({
@@ -218,7 +213,7 @@ function pdfEnv(over: Partial<Env> = {}) {
   return setup({
     DOWNLOAD_SECRET: 'download-secret',
     SITE_URL: 'https://gosbhs12.github.io/sung-creator',
-    PDFS: fakeBucket({ 'index.json': manifest, 'find-skills.pdf': '%PDF-1.7 fake', 'later-guide.pdf': '%PDF later' }),
+    PDFS: fakeKv({ 'index.json': manifest, 'find-skills.pdf': '%PDF-1.7 fake', 'later-guide.pdf': '%PDF later' }),
     ...over,
   });
 }

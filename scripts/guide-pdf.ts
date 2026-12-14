@@ -3,13 +3,13 @@
  *
  *   pnpm pdf <slug>               build, render one guide to .pdfs/<slug>.pdf, record size + pages
  *   pnpm pdf --all                same for every guide that is not a draft
- *   pnpm pdf <slug> --upload      …then upload it (and index.json) to the private R2 bucket
+ *   pnpm pdf <slug> --upload      …then upload it (and index.json) to the private KV namespace
  *   pnpm pdf <slug> --upload-only upload what is already in .pdfs/ without rendering
  *   pnpm pdf <slug> --no-build    reuse the last PDF build (.pdf-build/) to iterate faster
  *
  * PDFs are subscriber-only: they are not committed and not part of the site. The Worker
- * (workers/subscribe, GET /pdf/<slug>) serves them from R2 to people with a signed pass.
- * Uploading uses wrangler with your Cloudflare login; bucket: PDF_BUCKET (default sung-guide-pdfs).
+ * (workers/subscribe, GET /pdf/<slug>) serves them from Workers KV to people with a signed pass.
+ * Uploading uses wrangler with your Cloudflare login and the PDFS binding in workers/subscribe/wrangler.jsonc.
  *
  * How: builds the site into .pdf-build/ with PUBLISH_NOW in the far future (so scheduled guides
  * render too), opens /guides/<slug>/ in Chromium with the guide unlocked, and prints it with the
@@ -37,7 +37,6 @@ const all = args.includes('--all');
 const noBuild = args.includes('--no-build');
 const uploadOnly = args.includes('--upload-only');
 const upload = uploadOnly || args.includes('--upload');
-const BUCKET = process.env.PDF_BUCKET || 'sung-guide-pdfs';
 const wanted = args.filter((a) => !a.startsWith('--'));
 
 const entries = readGuideEntries().filter((e) => !(e.data as { draft?: boolean }).draft);
@@ -54,7 +53,7 @@ if (unknown.length) {
   process.exit(1);
 }
 
-/** Upload rendered PDFs plus index.json (title + publish date per guide, read by the Worker). */
+/** Upload rendered PDFs plus index.json (title + publish date per guide, read by the Worker) to KV. */
 function uploadToBucket(list: string[]): void {
   const manifest = Object.fromEntries(
     entries.map((e) => {
@@ -66,11 +65,12 @@ function uploadToBucket(list: string[]): void {
   mkdirSync(PDF_DIR, { recursive: true });
   const manifestFile = join(PDF_DIR, 'index.json');
   writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
-  const put = (key: string, file: string, type: string) =>
-    execSync(
-      `pnpm dlx wrangler@4 r2 object put "${BUCKET}/${key}" --file="${file}" --content-type="${type}" --remote`,
-      { stdio: ['ignore', 'ignore', 'inherit'] },
-    );
+  const worker = join(process.cwd(), 'workers/subscribe');
+  const put = (key: string, file: string) =>
+    execSync(`pnpm dlx wrangler@4 kv key put "${key}" --path="${join(process.cwd(), file)}" --binding=PDFS --remote`, {
+      cwd: worker,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
   for (const slug of list) {
     const file = join(PDF_DIR, `${slug}.pdf`);
     if (!existsSync(file)) {
@@ -78,11 +78,11 @@ function uploadToBucket(list: string[]): void {
       process.exitCode = 1;
       continue;
     }
-    put(`${slug}.pdf`, file, 'application/pdf');
-    console.log(`↑ r2://${BUCKET}/${slug}.pdf`);
+    put(`${slug}.pdf`, file);
+    console.log(`↑ kv PDFS/${slug}.pdf`);
   }
-  put('index.json', manifestFile, 'application/json');
-  console.log(`↑ r2://${BUCKET}/index.json (${Object.keys(manifest).length} guides)`);
+  put('index.json', manifestFile);
+  console.log(`↑ kv PDFS/index.json (${Object.keys(manifest).length} guides)`);
 }
 
 if (uploadOnly) {

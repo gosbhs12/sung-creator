@@ -6,9 +6,12 @@
  * Unix time and signature is HMAC-SHA256(DOWNLOAD_SECRET). The site keeps it in localStorage and
  * builds links like GET /pdf/<slug>?t=<token>[&dl=1].
  *
- * GET /pdf/<slug> checks the token, checks the guide is public (manifest in R2: index.json with
- * { slug: { title, publishDate } }, uploaded by `pnpm pdf --upload`), then streams <slug>.pdf from
- * the private R2 bucket. A missing or bad token redirects to the guide's email gate.
+ * GET /pdf/<slug> checks the token, checks the guide is public (manifest `index.json` with
+ * { slug: { title, publishDate } }, uploaded by `pnpm pdf --upload`), then sends <slug>.pdf from the
+ * private Workers KV namespace. A missing or bad token redirects to the guide's email gate.
+ *
+ * Why KV and not R2: KV is on the Workers free plan with hard limits and needs no payment method
+ * (1 GB, 100k reads/day, values up to 25 MiB; a download is 2 reads).
  */
 import { pdfDownloadName } from '../../../src/lib/pdf.ts';
 import { todayKST } from '../../../src/lib/publish.ts';
@@ -17,14 +20,10 @@ const enc = new TextEncoder();
 const TOKEN_DAYS = 400;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Minimal R2 surface so this file needs no @cloudflare/workers-types.
-export interface R2ObjectLike {
-  body: ReadableStream;
-  size: number;
-  text(): Promise<string>;
-}
-export interface R2Like {
-  get(key: string): Promise<R2ObjectLike | null>;
+// Minimal Workers KV surface so this file needs no @cloudflare/workers-types.
+export interface KVLike {
+  get(key: string, type: 'text'): Promise<string | null>;
+  get(key: string, type: 'arrayBuffer'): Promise<ArrayBuffer | null>;
 }
 
 type Manifest = Record<string, { title: string; publishDate: string }>;
@@ -68,7 +67,7 @@ export async function verifyDownloadToken(secret: string, token: string, now: Da
 }
 
 export interface DownloadEnv {
-  PDFS?: R2Like;
+  PDFS?: KVLike;
   DOWNLOAD_SECRET?: string;
   /** Public site root for redirects, e.g. https://gosbhs12.github.io/sung-creator */
   SITE_URL?: string;
@@ -89,22 +88,22 @@ export async function handlePdf(url: URL, env: DownloadEnv, now: Date): Promise<
     return text(403, 'This download is for subscribers. Enter your email on the guide page to get the link.');
   }
 
-  const manifestObj = await env.PDFS.get('index.json');
-  const manifest = manifestObj ? (JSON.parse(await manifestObj.text()) as Manifest) : {};
+  const manifestText = await env.PDFS.get('index.json', 'text');
+  const manifest = manifestText ? (JSON.parse(manifestText) as Manifest) : {};
   const entry = manifest[slug];
   // unknown guide, or a scheduled guide before its publish date (KST)
   if (!entry || entry.publishDate > todayKST(now)) return text(404, 'Not found');
 
-  const pdf = await env.PDFS.get(`${slug}.pdf`);
+  const pdf = await env.PDFS.get(`${slug}.pdf`, 'arrayBuffer');
   if (!pdf) return text(404, 'Not found');
 
   const name = pdfDownloadName(entry.title, slug);
   const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
   const disposition = url.searchParams.get('dl') === '1' ? 'attachment' : 'inline';
-  return new Response(pdf.body, {
+  return new Response(pdf, {
     headers: {
       'Content-Type': 'application/pdf',
-      'Content-Length': String(pdf.size),
+      'Content-Length': String(pdf.byteLength),
       'Content-Disposition': `${disposition}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
       'Cache-Control': 'private, max-age=3600',
       'X-Robots-Tag': 'noindex',
