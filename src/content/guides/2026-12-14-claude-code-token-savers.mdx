@@ -1,89 +1,157 @@
 ---
 title: '3 free tools that make your Claude Code limit last longer'
-summary: 'Hitting your Claude Code limit by lunch? Measure what burns it, shrink noisy command output, and stop Claude reading whole files. Three free tools, ten minutes.'
-lead: 'You hit your Claude Code limit halfway through the day and have no idea what used it up. Here are three free tools: one shows where your tokens go, one shrinks command output before Claude reads it, and one lets Claude read code by symbol instead of whole files.'
-inside: 'Install ccusage, RTK and Serena, then check the difference with your own numbers.'
+summary: 'Hitting your Claude Code limit by lunch? Find what burns it, shrink noisy command output, and stop Claude reading whole files. Three free tools, 20 minutes.'
+lead: 'You run out of Claude Code usage halfway through the day and have no idea where it went. Usually it is not your prompts. It is command output Claude reads in full and whole files it opens to find one function. This guide sets up three free tools that each fix one of those leaks, then shows you how to prove the difference with your own numbers.'
+inside: 'Check your setup, install ccusage, RTK and Serena, confirm each one is really working, and read the savings numbers without fooling yourself.'
 publishDate: 2026-12-14
 tools: [claude-code]
 topics: [tokens, setup]
 freeSections: 1
 starter:
-  title: 'ask Claude Code where your tokens are going'
-  intro: 'Open Claude Code in your project and paste this. It uses only built-in commands, so it works before you install anything.'
+  title: 'let Claude Code install and check all three for you'
+  intro: 'Open Claude Code in any project and paste this. It installs nothing without asking and stops if a step fails.'
   tool: claude-code
   prompt: |
-    Run /context and /usage, then explain in plain English:
-    1. What is taking up the most space in this session (files, MCP tools, CLAUDE.md, chat history)?
-    2. Which of those I could drop or shrink for the kind of work I do here: <what you mostly use Claude Code for>
-    3. Three habits I should change, most impactful first.
-    Keep it under 15 lines.
+    You are setting up three free tools that cut my Claude Code token use: ccusage, RTK and Serena.
+    My computer: <macOS or Windows, and whether Homebrew is installed>
+    1. Check which of these I already have: claude, node, brew (macOS), uv, rtk, serena. Show versions.
+    2. For anything missing, show me the official install command and wait for my OK before running it.
+    3. After installing, verify each tool: run rtk gain, run claude mcp list and confirm serena is connected, run npx ccusage@latest daily.
+    4. If a check fails, stop and tell me the exact error and the likely fix.
+    Finish with a 3-line summary: what is installed, what is verified, what I should do next.
 links:
-  - title: 'RTK'
-    url: 'https://github.com/rtk-ai/rtk'
-    sub: 'Shrinks command output'
   - title: 'ccusage'
     url: 'https://github.com/ryoppippi/ccusage'
     sub: 'Shows where tokens go'
+  - title: 'RTK'
+    url: 'https://github.com/rtk-ai/rtk'
+    sub: 'Shrinks command output'
   - title: 'Serena'
-    url: 'https://github.com/oraios/serena'
+    url: 'https://oraios.github.io/serena/'
     sub: 'Reads code by symbol'
   - title: 'Claude Code: manage costs'
     url: 'https://code.claude.com/docs/en/costs'
     sub: 'Official guide'
 pdf:
   file: /pdfs/claude-code-token-savers.pdf
-  sizeKB: 433
-  pages: 6
+  sizeKB: 573
+  pages: 13
 draft: false
 ---
 
 ## Quick Start
 
-Before installing anything, see what your last week actually cost. ccusage reads the logs Claude Code already keeps on your computer. There's nothing to set up.
+Before you change anything, find out what your last week actually used. ccusage reads the logs Claude Code already keeps on your computer. There is nothing to install or log in to.
 
 ```terminal
 npx ccusage@latest daily
 ```
 
-You get a table of tokens and estimated cost per day. Run it again at the end of this guide and compare.
+You get one row per day with input, output and cache tokens and an estimated cost. Keep this screen in mind: at the end of the guide you will run the same command and compare.
 
-- **Why this works**: most of a Claude Code session isn't your messages. It's the files Claude opened, the command output it read and the tools it loaded. Shrink those and the same limit goes further.
-- **What you need**: Claude Code, Node.js (for `npx`), and a terminal.
-- **Time**: about 10 minutes.
-- **Honest note**: what you save depends on how you work. The numbers below are each project's own claims, not a promise.
-
-## STEP 1. See where tokens go with ccusage: 2 min
-
-ccusage reports your usage by day, by session and by the 5-hour blocks that Claude plans reset on. It only reads your logs and never changes anything.
+In a hurry? On a Mac with Homebrew, this block installs the other two tools. The steps below explain each line and, more importantly, how to check it worked.
 
 ```terminal
+brew install rtk uv
+rtk init -g
+uv tool install -p 3.13 serena-agent
+serena init
+claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
+```
+
+Then quit Claude Code completely and open it again.
+
+- **Why this works**: most of a Claude Code session is not your messages. It is the files Claude opens, the command output it reads and the tools it loads. Shrink those and the same limit goes further.
+- **What you need**: Claude Code, Node.js, a terminal, and Homebrew on a Mac (Windows commands are in the steps).
+- **Time**: about 20 minutes, most of it waiting for installs.
+- **Honest note**: what you save depends on how you work. Every number in this guide is the project's own claim, labeled as such.
+
+## STEP 1. Check what you need: 2 min
+
+Each tool needs one helper program. Check them all at once, so an install does not stop halfway through.
+
+```terminal
+claude --version
+node --version
+brew --version
+uv --version
+```
+
+Every line should print a version number. Install only the ones that say `command not found`:
+
+- **Claude Code**: install it from the [official docs](https://code.claude.com/docs) and sign in once.
+- **Node.js** (runs ccusage): download the LTS version from [nodejs.org](https://nodejs.org/).
+- **Homebrew** (Mac only, installs RTK): follow the one-line installer on [brew.sh](https://brew.sh/).
+- **uv** (installs Serena): this is the official installer. On Windows use the PowerShell line from the [uv docs](https://docs.astral.sh/uv/getting-started/installation/).
+
+```terminal
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Close the terminal, open a new one and run `uv --version` again. uv puts its programs in `~/.local/bin`, which a fresh terminal picks up.
+
+## STEP 2. Know what each tool fixes: 2 min
+
+All three say they "save tokens", but they work on different leaks, so they never get in each other's way.
+
+| Tool    | Where it runs                     | What it cuts                                                                    | Published claim                        |
+| ------- | --------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------- |
+| ccusage | a command you run when you want   | nothing: it shows where your usage went                                         | none                                   |
+| RTK     | a hook inside Claude Code         | the output of shell commands Claude runs: git, tests, builds, file listings     | 60 to 90 percent of that output        |
+| Serena  | an MCP server Claude Code talks to | whole-file reads when Claude is looking for one function or class               | "much more token-efficient", no number |
+
+Two things to know before you start. RTK only touches shell commands; Claude's own file reading and searching tools pass through it untouched. And Serena's tools cost almost nothing while idle, because Claude Code loads an MCP server's full tool descriptions only when one is actually used.
+
+## STEP 3. Find your leak with ccusage: 2 min
+
+The daily view from Quick Start tells you how much. These views tell you where.
+
+```terminal
+npx ccusage@latest session
 npx ccusage@latest blocks
 ```
 
-Look for the block that ran out. Then check the same day with `daily`. If one long session did most of the damage, Step 4 will help more than any tool.
+`session` lists your conversations by usage, so one runaway task stands out. `blocks` groups usage into the 5-hour windows your plan limits reset on, so you can see which window ran dry.
 
-Inside Claude Code, `/usage` shows your plan usage bars and `/context` shows what fills the current session.
+To look at a single week, add a start date:
 
-## STEP 2. Shrink command output with RTK: 3 min
+```terminal
+npx ccusage@latest daily --since <YYYY-MM-DD>
+```
 
-When Claude runs `git status`, a test suite or a build, it reads the whole output. RTK sits in between and passes Claude a compressed version.
+Inside Claude Code, two built-in commands fill in the rest:
+
+- `/usage` shows your plan limits and, on paid plans, how much usage went to each plugin, skill and MCP server.
+- `/context` draws what fills the current conversation as a colored grid, with suggestions for what to trim.
+
+ccusage sends at most one anonymous usage ping a day and never your logs. To switch that off, set `DO_NOT_TRACK=1` or add `--offline`.
+
+## STEP 4. Shrink command output with RTK: 4 min
+
+When Claude runs `git status`, a test suite or a build, it reads every line of the output, including the hundreds of lines that only say "passed". RTK sits in between and hands Claude a compressed version.
 
 ```terminal
 brew install rtk
 rtk init -g
 ```
 
-On Windows use `winget install rtk-ai.rtk`. Restart Claude Code after `rtk init -g`. It adds a hook, so commands like `git status` run through RTK automatically.
+On Windows use `winget install rtk-ai.rtk`. `rtk init -g` adds a hook to Claude Code, so from now on a command like `git status` quietly runs as `rtk git status`. **Restart Claude Code** afterwards: a session that was already open does not see the hook.
+
+Check you installed the right program:
 
 ```terminal
 rtk gain
 ```
 
-`rtk gain` shows what it saved on your machine. If the command isn't found, you may have a different tool with the same name. Install RTK from the link above.
+It should show the savings dashboard (empty for now). If it prints `command not found`, or something that is not a savings dashboard, you may have a different project that is also called `rtk`. Install again with the command above.
 
-RTK says it cuts **60 to 90 percent of the output** of common dev commands. That's command output only, not your whole bill, and RTK says so itself.
+When you need the full, unfiltered output of a command once, run it through `rtk bypass`:
 
-## STEP 3. Read code by symbol with Serena: 3 min
+```terminal
+rtk bypass <your command>
+```
+
+## STEP 5. Read code by symbol with Serena: 4 min
 
 Without help, Claude often opens a whole file to find one function. Serena is an MCP server that lets Claude look up and edit code by symbol (a function, a class) through the same language servers your editor uses.
 
@@ -92,40 +160,96 @@ uv tool install -p 3.13 serena-agent
 serena init
 ```
 
-Then connect it to Claude Code for all your projects:
+Now connect it to Claude Code for every project you open:
 
 ```terminal
 claude mcp add --scope user serena -- serena start-mcp-server --context claude-code --project-from-cwd
 ```
 
-Type `/mcp` in Claude Code to check it is connected. Serena doesn't publish a savings number. It helps most in large codebases and barely matters in small ones.
+On a large project, build Serena's index once from the project folder. It is optional, but first lookups get much faster, and Serena keeps the index up to date afterwards.
 
-## STEP 4. Habits that cost nothing: 2 min
-
-The tools help, but these built-in habits often save more:
-
-- `/clear` when you switch to an unrelated task. Old context is re-read on every message.
-- `/compact` with a focus, for example `/compact keep only the API changes`, when a long task must continue.
-- `/model` to switch to a lighter model for simple edits.
-- `/mcp` to turn off servers you are not using. Each one adds tool descriptions to every session.
-- Keep `CLAUDE.md` short (the docs suggest about 200 lines) and move long instructions into skills.
-- Use plan mode (Shift+Tab) for bigger changes, so a wrong direction costs one plan, not a pile of edits.
-
-```claude-code
-/compact keep the decisions and the list of files we changed, drop the rest
+```terminal
+serena project index
 ```
 
-## Before and after
+Two things that surprise people:
 
-Run the report again after a few days of normal work and compare the same kind of day.
+- The first time it starts, Serena opens a dashboard in your browser (`http://localhost:24282/dashboard/index.html`). That is expected. To stop it, add `--open-web-dashboard False` to the end of the `claude mcp add` line.
+- If Claude Code reports that Serena failed to connect on a big project, it may just be slow to start. Add `export MCP_TIMEOUT=60000` to your shell profile and open a new terminal.
+
+## STEP 6. Check that it is really working: 3 min
+
+This is the step people skip, and it is the one that matters. An install that printed no errors can still be doing nothing.
+
+```terminal
+claude mcp list
+```
+
+Look for `serena` with `✔ Connected`. `✘ Failed to connect` means it did not start (see the table below). Inside Claude Code, `/mcp` shows the same list and lets you reconnect.
+
+Now do some real work in Claude Code for 10 minutes: run the tests, check git status, ask about a function. Then:
+
+```terminal
+rtk gain
+```
+
+The dashboard should now list commands and tokens saved. If it is still empty, Claude Code was not restarted after `rtk init -g`, or your work so far ran no shell commands.
+
+```terminal
+rtk discover
+```
+
+This finds commands from your recent sessions that RTK could have compressed but did not, which is useful after a week of normal use.
+
+## STEP 7. Read the savings numbers honestly: 2 min
+
+Read this after the install, so a disappointing number does not send you hunting for a bug that is not there.
+
+- **RTK's 60 to 90 percent** applies to the output of common dev commands, not to your whole bill. RTK's own docs say a 90 percent cut in output is not a 90 percent cut in cost. Its token counts are estimates (bytes divided by 4): the percentages are reliable, the absolute numbers approximate. The one total-cost figure in its README, 20.2 percent, comes from a single author's benchmark.
+- **Serena** publishes no number. It helps most in large codebases where Claude would otherwise read big files to find one symbol, and barely matters in a small project that fits in context anyway.
+- **ccusage's dollar figure** is an estimate from public API prices. On a Pro or Max subscription it is not what you pay; use it to compare days, not to read your bill.
+
+The only number that counts is yours. After a week of normal work, run the Quick Start command again and compare a similar day.
 
 ```terminal
 npx ccusage@latest daily
 ```
 
-| Tool    | What it reduces                      | Setup               |
-| ------- | ------------------------------------ | ------------------- |
-| ccusage | nothing, it measures                 | none (`npx`)        |
-| RTK     | command output Claude reads          | `rtk init -g`       |
-| Serena  | whole-file reads in larger codebases | `claude mcp add`    |
-| Habits  | stale context, unused tools          | built-in commands   |
+## Habits that cost nothing
+
+The tools help, but these built-in habits often save more:
+
+- `/clear` when you switch to an unrelated task. Old context is re-read on every message.
+- `/compact` with a focus, for example `/compact keep only the API changes`, when a long task has to continue.
+- `/model` to switch to a lighter model for simple edits.
+- `/mcp` to turn off servers you are not using in this project.
+- Keep `CLAUDE.md` short (the docs suggest about 200 lines) and move long instructions into skills.
+- Use plan mode (Shift+Tab) for bigger changes, so a wrong direction costs one plan instead of a pile of edits.
+
+```claude-code
+/compact keep the decisions and the list of files we changed, drop the rest
+```
+
+## When something goes wrong
+
+| What you see                                    | Why                                                  | Fix                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `uv: command not found`                         | uv is not installed, or the terminal is old          | run the uv installer from Step 1, then open a new terminal                     |
+| `rtk gain` is not found or shows no dashboard   | a different program called `rtk` is installed        | reinstall from the RTK link above                                              |
+| `rtk gain` stays empty                          | Claude Code was not restarted after `rtk init -g`    | quit Claude Code completely and open it again                                  |
+| `serena  ✘ Failed to connect`                   | Serena did not start, or started too slowly          | set `MCP_TIMEOUT=60000`, then `/mcp` and reconnect                             |
+| a browser tab opens at `localhost:24282`        | Serena's dashboard                                   | expected; add `--open-web-dashboard False` to the `claude mcp add` line        |
+| huge git diffs on Windows after Serena edits    | line endings                                         | `git config --global core.autocrlf true`                                       |
+| you need one command's full output              | RTK compressed it                                    | `rtk bypass <your command>`                                                     |
+
+## Why you want all three
+
+Each tool covers a leak the other two cannot see. RTK alone still lets Claude read whole files. Serena alone still lets a 600-line test log through. Without ccusage you are guessing which of the two mattered. Set up all three, then let a week of your own numbers tell you which one earns its place.
+
+## Official links
+
+- ccusage: [github.com/ryoppippi/ccusage](https://github.com/ryoppippi/ccusage) and [ccusage.com](https://ccusage.com/guide/)
+- RTK: [github.com/rtk-ai/rtk](https://github.com/rtk-ai/rtk)
+- Serena: [oraios.github.io/serena](https://oraios.github.io/serena/) and [github.com/oraios/serena](https://github.com/oraios/serena)
+- uv installer: [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Claude Code costs and usage: [code.claude.com/docs/en/costs](https://code.claude.com/docs/en/costs)

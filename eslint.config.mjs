@@ -6,6 +6,8 @@ export default [
     ignores: [
       'dist/',
       '.e2e/',
+      '.pdf-build/',
+      '.pdfs/',
       '.astro/',
       'node_modules/',
       'docs/',
