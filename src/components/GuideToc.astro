@@ -58,8 +58,8 @@ const anyLocked = [o.quick, ...o.steps, ...o.extras].some((i) => i && locked(i.i
   {anyLocked && (
     <p class="toc__hint">
       {variant === 'aside'
-        ? 'Enter your email to open the locked steps.'
-        : 'Enter your email below to open the locked steps.'}
+        ? 'Enter your email to unlock the remaining steps.'
+        : 'Enter your email below to unlock the remaining steps.'}
     </p>
   )}
 </nav>

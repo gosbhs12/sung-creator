@@ -92,7 +92,7 @@ export async function postSubscribe(endpoint: string, payload: Payload, fetchImp
 }
 
 const MESSAGES: Record<string, string> = {
-  invalid_email: 'Please check your email address.',
+  invalid_email: 'Please enter a valid email address.',
   consent_required: 'Please check the required consent box to unlock the guides.',
   turnstile_missing: 'Please complete the security check below.',
   turnstile_failed: 'The security check timed out. Please try again.',

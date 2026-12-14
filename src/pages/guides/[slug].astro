@@ -34,7 +34,7 @@ const leadSplit = lead.match(/^(.+?[.!?])\s+(.+)$/s);
 const [leadFirst, leadRest] = leadSplit ? [leadSplit[1], leadSplit[2]] : [lead, ''];
 const insideMeta = [
   o.steps.length ? `${o.steps.length} steps` : null,
-  o.totalMinutes ? `about ${o.totalMinutes} min to follow` : null,
+  o.totalMinutes ? `takes about ${o.totalMinutes} min` : null,
 ]
   .filter(Boolean)
   .join(' · ');

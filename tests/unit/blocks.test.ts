@@ -90,3 +90,36 @@ test('```claude-code renders as a Claude Code window with an input box', () => {
   assert.equal(textOf(find(cc, 'composer__text')!), '/compact keep <the API changes>');
   assert.ok(find(cc, 'composer__ph'));
 });
+
+test('external links in the guide body open in a new tab; in-page links stay as they are', () => {
+  const tree = {
+    type: 'root',
+    children: [
+      {
+        type: 'element',
+        tagName: 'p',
+        properties: {},
+        children: [
+          {
+            type: 'element',
+            tagName: 'a',
+            properties: { href: 'https://example.com/' },
+            children: [{ type: 'text', value: 'docs' }],
+          },
+          {
+            type: 'element',
+            tagName: 'a',
+            properties: { href: '#step-1' },
+            children: [{ type: 'text', value: 'step' }],
+          },
+        ],
+      },
+    ],
+  } as HNode;
+  rehypeGuideBlocks()(tree);
+  const [ext, inPage] = tree.children![0].children!;
+  assert.equal(ext.properties?.target, '_blank');
+  assert.equal(ext.properties?.rel, 'noopener');
+  assert.match(textOf(ext), /opens in a new tab/);
+  assert.equal(inPage.properties?.target, undefined);
+});

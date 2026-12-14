@@ -30,7 +30,7 @@ test('page structure follows the reference: lead, starter prompt, summary box, Q
   expect([...order].sort((a, b) => a - b)).toEqual(order);
   await expect(page.locator('[data-guide-body] h2').first()).toHaveText('Quick Start');
   await expect(page.locator('details.toggle')).toHaveAttribute('open', '');
-  await expect(page.locator('.inside__meta')).toHaveText('4 steps · about 10 min to follow');
+  await expect(page.locator('.inside__meta')).toHaveText('4 steps · takes about 10 min');
   await expect(page.locator('.prose .linkbtn')).toHaveCount(2);
   await expect(page.locator('.prose .linkbtn').first()).toHaveAttribute('target', '_blank');
 });
@@ -74,7 +74,7 @@ test('gate: invalid email is rejected client-side without a request', async ({ p
   const form = gate(page);
   await form.getByLabel('Email address').fill('not-an-email');
   await form.getByRole('button', { name: 'Unlock all' }).click();
-  await expect(form.getByRole('status')).toContainText('check your email address');
+  await expect(form.getByRole('status')).toContainText('enter a valid email address');
   await expect(form.getByLabel('Email address')).toHaveAttribute('aria-invalid', 'true');
   expect(bodies).toHaveLength(0);
   await expect(lockedSection(page)).toBeHidden();
@@ -166,7 +166,7 @@ test('unlocked before PDFs were gated (no pass): the gate returns for the PDF on
   const bodies = await mockEndpoint(page, { ok: true, downloadToken: 'fresh-pass' });
   await page.goto(GUIDE);
   await expect(lockedSection(page)).toBeVisible(); // the guide itself stays unlocked
-  await expect(page.getByText('Enter your email once more to get the PDF')).toBeVisible();
+  await expect(page.getByText('Enter your email again to get the PDF')).toBeVisible();
   await expect(page.getByRole('link', { name: /Download PDF/ })).toBeHidden();
   await gate(page).getByLabel('Email address').fill('again@example.com');
   await gate(page).getByRole('button', { name: 'Unlock all' }).click();

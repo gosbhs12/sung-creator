@@ -181,10 +181,26 @@ function transform(nodes: HNode[]): HNode[] {
   });
 }
 
+/**
+ * Links to other sites open in a new tab, so a reader never leaves the guide by accident
+ * (guide pages have no way back to the rest of the site in focus mode).
+ */
+function externalLinksInNewTab(nodes: HNode[] = []): void {
+  for (const n of nodes) {
+    const href = n.tagName === 'a' ? String(n.properties?.href ?? '') : '';
+    if (/^https?:\/\//.test(href) && !n.properties?.target) {
+      n.properties = { ...n.properties, target: '_blank', rel: 'noopener' };
+      n.children = [...(n.children ?? []), h('span', { className: ['sr-only'] }, [t(' (opens in a new tab)')])];
+    }
+    externalLinksInNewTab(n.children);
+  }
+}
+
 export function rehypeGuideBlocks() {
   return (tree: HNode, file?: VFile) => {
     if (!tree.children) return;
     tree.children = transform(tree.children);
+    externalLinksInNewTab(tree.children);
 
     const links = file?.data?.astro?.frontmatter?.links as Link[] | undefined;
     if (!links?.length) return;
