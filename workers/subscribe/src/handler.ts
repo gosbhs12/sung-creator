@@ -1,6 +1,7 @@
 /**
  * POST /           email signup for the static site (returns a download token for PDFs)
  * GET  /pdf/<slug> subscriber-only PDF download (see download.ts)
+ * GET  /admin      who signed up, password-protected (see admin.ts)
  *
  * POST /:
  *   1. CORS: only ALLOWED_ORIGINS
@@ -12,6 +13,7 @@
  */
 import { isValidEmail } from '../../../src/lib/subscribe-core.ts';
 import { handlePdf, issueDownloadToken, type DownloadEnv } from './download.ts';
+import { handleAdmin } from './admin.ts';
 
 // Minimal D1 surface so this file needs no @cloudflare/workers-types.
 interface D1Statement {
@@ -32,6 +34,8 @@ export interface Env extends DownloadEnv {
   ALLOWED_HOSTNAMES: string;
   RERIFY_WEBHOOK_URL?: string;
   RERIFY_WEBHOOK_SECRET?: string;
+  /** Basic-auth password for GET /admin (Worker secret). */
+  ADMIN_PASSWORD?: string;
 }
 
 export interface Deps {
@@ -84,6 +88,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
   if (req.method === 'GET' || req.method === 'HEAD') {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/pdf/')) return handlePdf(url, env, deps.now());
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(req, env);
     return new Response('Not found', { status: 404 });
   }
   if (req.method === 'OPTIONS')

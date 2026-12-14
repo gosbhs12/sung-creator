@@ -13,6 +13,11 @@ test('isValidEmail', () => {
   assert.equal(isValidEmail('a@@b.com'), false);
   assert.equal(isValidEmail('a@b..com'), false);
   assert.equal(isValidEmail(''), false);
+  // characters that are never valid unquoted, and malformed dots / labels
+  for (const bad of ['x<script>@example.com', 'a"b@c.com', 'a,b@c.com', '.a@b.com', 'a.@b.com', 'a@-b.com', 'a@b.c0m1'])
+    assert.equal(isValidEmail(bad), false, bad);
+  assert.equal(isValidEmail("o'brien@example.co.uk"), true);
+  assert.equal(isValidEmail('user@bücher.de'), true);
 });
 
 test('checkForm: email, required consent, honeypot, turnstile', () => {

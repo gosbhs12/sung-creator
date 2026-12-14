@@ -129,6 +129,13 @@ PDF는 사이트에도 저장소에도 없다. 비공개 Workers KV(`PDFS`)에 �
 
 두 변수가 비어 있으면 위젯 없이 **브라우저 안에서만** 잠금이 풀리고 저장은 되지 않는다(콘솔 경고). 운영 배포에서는 반드시 채운다.
 
+## 모인 이메일 보기
+
+- **관리 페이지**: https://sung-guides.gosbhs12.workers.dev/admin (브라우저 로그인 창: 아이디는 아무거나, 비밀번호는 `ADMIN_PASSWORD`)
+  - 표: 이메일, 가입 시각(UTC), 처음 가입한 가이드, 마케팅 동의, 가입 횟수, 수신 거부. 같은 화면에서 CSV 다운로드.
+  - 비밀번호 설정/변경: `cd workers/subscribe && npx wrangler@4 secret put ADMIN_PASSWORD` (설정 전에는 페이지가 꺼져 있음, 503)
+- **Cloudflare 대시보드**: Storage & databases → D1 → `sung-guides` → `subscribers` 표
+
 ## 내보내기
 
 ```bash

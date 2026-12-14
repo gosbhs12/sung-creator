@@ -28,8 +28,10 @@ export type Payload = {
 export type CheckResult =
   { ok: true } | { ok: false; field: 'email' | 'privacyConsent' | 'honeypot' | 'turnstile'; message: string };
 
-// local@domain.tld: no spaces, one @, no empty labels, TLD ≥ 2 letters.
-const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
+// dot-atom local part (no brackets, quotes, commas or spaces) and letter/digit/hyphen domain labels
+// (Unicode letters allowed for internationalized domains)
+const EMAIL_RE =
+  /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+\p{L}{2,63}$/u;
 
 export function isValidEmail(email: string): boolean {
   const e = email.trim();

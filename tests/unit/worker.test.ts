@@ -19,6 +19,19 @@ function fakeDb() {
           if (sql.startsWith('SELECT')) return subscribers.get(String(args[0])) ?? null;
           return null;
         },
+        async all() {
+          // admin listing: subscribers newest first, with event-derived columns
+          const results = [...subscribers.values()]
+            .map((r) => ({
+              ...r,
+              unsubscribed_at: null,
+              first_source: 'guide',
+              first_slug: 'card-news-hook-titles',
+              signups: events.filter((e) => (e.args as unknown[])[0] === r.email).length,
+            }))
+            .reverse();
+          return { results };
+        },
         async run() {
           if (sql.startsWith('INSERT INTO subscribers')) {
             const [email, marketing, version, now] = args;
@@ -279,4 +292,39 @@ test('GET /pdf hides scheduled and unknown guides, rejects bad slugs, 503 when n
   assert.equal((await handle(getPdf(`/pdf/..%2Fsecret?t=${t}`), env, deps)).status, 404);
   const bare = setup();
   assert.equal((await handle(getPdf(`/pdf/find-skills?t=${t}`), bare.env, bare.deps)).status, 503);
+});
+
+/* ---------- admin page ---------- */
+const adminGet = (path: string, password?: string) =>
+  new Request(`https://api.example${path}`, {
+    method: 'GET',
+    headers: password ? { Authorization: `Basic ${btoa(`admin:${password}`)}` } : {},
+  });
+
+test('admin page is off without ADMIN_PASSWORD and asks for a login without credentials', async () => {
+  const off = setup();
+  assert.equal((await handle(adminGet('/admin'), off.env, off.deps)).status, 503);
+  const { env, deps } = setup({ ADMIN_PASSWORD: 'right-pass' });
+  const res = await handle(adminGet('/admin'), env, deps);
+  assert.equal(res.status, 401);
+  assert.match(res.headers.get('WWW-Authenticate') ?? '', /^Basic/);
+  assert.equal((await handle(adminGet('/admin', 'wrong-pass'), env, deps)).status, 401);
+});
+
+test('admin page lists signups (escaped) and exports CSV with the right password', async () => {
+  const { env, deps } = setup({ ADMIN_PASSWORD: 'right-pass' });
+  await handle(post(body()), env, deps);
+  await handle(post(body({ email: 'x<script>@example.com' })), env, deps); // invalid, not stored
+  await handle(post(body({ email: 'second@example.com', marketingConsent: false })), env, deps);
+  const page = await handle(adminGet('/admin', 'right-pass'), env, deps);
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('Cache-Control'), 'no-store');
+  const html = await page.text();
+  assert.match(html, /reader@example\.com/);
+  assert.match(html, /second@example\.com/);
+  assert.match(html, /2 active of 2 total/);
+  assert.ok(!html.includes('<script>'));
+  const csv = await (await handle(adminGet('/admin/subscribers.csv', 'right-pass'), env, deps)).text();
+  assert.match(csv.split('\n')[0], /^email,signed_up/);
+  assert.match(csv, /"reader@example\.com"/);
 });
