@@ -157,7 +157,7 @@ test('personal brand: wordmark, contact page, no empty social links', async ({ p
   await expect(page.locator('.nav .brand')).toHaveText('Sung.');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Contact' }).click();
   await expect(page).toHaveURL(/contact\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('One email');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Get in touch');
   await expect(page.locator('.inq-row')).toHaveCount(3);
   // PROFILE.email is empty: no invented address, the box offers the subscribe flow instead
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);

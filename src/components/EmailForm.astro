@@ -71,12 +71,12 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
         <div>
           <label for={`${uid}-privacy`}>
             <b>
-              <em>(Required)</em> I agree to the collection and use of my email
+              <em>(Required)</em> I agree to you collecting and using my email
             </b>
           </label>
           <small id={`${uid}-privacy-desc`}>
-            We use your email to unlock the guides and to tell you about new ones, and keep it until you unsubscribe or
-            ask us to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
+            I use your email to unlock the guides and tell you about new ones. I keep it until you unsubscribe or ask me
+            to delete it. <a href={withBase('/privacy/')}>Privacy Policy</a>
           </small>
         </div>
       </div>
@@ -89,11 +89,9 @@ const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
         />
         <div>
           <label for={`${uid}-marketing`}>
-            <b>(Optional) Send me marketing emails</b>
+            <b>(Optional) Send me news and offers</b>
           </label>
-          <small id={`${uid}-marketing-desc`}>
-            Occasional news about my projects and offers. You can opt out at any time.
-          </small>
+          <small id={`${uid}-marketing-desc`}>Occasional updates about my projects and offers. Opt out anytime.</small>
         </div>
       </div>
     </fieldset>

@@ -86,12 +86,12 @@ export async function postSubscribe(endpoint: string, payload: Payload, fetchImp
 
 const MESSAGES: Record<string, string> = {
   invalid_email: 'Please check your email address.',
-  consent_required: 'Please agree to the (required) collection and use of your email to unlock the guides.',
+  consent_required: 'Please check the required consent box to unlock the guides.',
   turnstile_missing: 'Please complete the security check below.',
-  turnstile_failed: 'The security check expired. Please tick the box again.',
-  rate_limited: 'Too many requests. Please try again in a moment.',
+  turnstile_failed: 'The security check timed out. Please try again.',
+  rate_limited: 'Too many attempts. Please wait a moment and try again.',
 };
 
 export function errorMessage(code: string): string {
-  return MESSAGES[code] ?? 'Something went wrong on our side. Please try again in a moment.';
+  return MESSAGES[code] ?? 'Something went wrong on our end. Please try again in a moment.';
 }

@@ -22,16 +22,19 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
 
 <BaseLayout
   title="Free guides"
-  description={`All ${SITE.name}: free, step-by-step guides and PDFs for Claude Code, AI agents and social media content.`}
+  description={`Free step-by-step guides and PDFs from ${SITE.name} on Claude Code, AI agents and social media content.`}
 >
   <section class="lib-hero band">
     <div class="wrap">
       <span class="sticker">The free library</span>
       <h1 class="h1">
-        Today’s post <span class="u-box">starts here</span>
+        Pick a guide, <span class="u-box">start building</span>
       </h1>
-      <p class="lib-hero__body">Only methods I actually use. Leave your email and every guide and PDF is yours.</p>
-      <span class="pen-note">copy, paste, post</span>
+      <p class="lib-hero__body">
+        Everything here is something I use myself. Each guide’s Quick Start is free, and your email unlocks the rest,
+        PDFs included.
+      </p>
+      <span class="pen-note">new guides every day</span>
     </div>
   </section>
 
@@ -102,7 +105,7 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
       </div>
       <div class="lib-empty" data-lib-empty hidden={guides.length > 0}>
         {guides.length === 0 ? (
-          <p>The first guide is on its way. Check back soon.</p>
+          <p>The first guide is coming soon.</p>
         ) : (
           <>
             <p>No guides match these filters.</p>

@@ -9,36 +9,35 @@ import { PROFILE, CTA } from '../../site.config';
   <div class="wrap flood__grid">
     <div class="flood__copy">
       <div class="kickers">
-        <span class="sticker">New guide daily</span>
+        <span class="sticker">Daily guides</span>
       </div>
       <h2 class="h2" id="subscribe-title">
-        Get my next guide
+        Get every new guide
         <br />
-        <span class="u-box">before anyone else</span>
+        <span class="u-box">in your inbox</span>
       </h2>
       <p class="flood__body">
-        I email you each guide as it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
+        I email you each guide when it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
         right away.
       </p>
       <ul class="flood__list" role="list">
         <li>
           <Icon name="check" size={18} />
-          Prompts and templates you can copy as-is
+          Prompts you can copy and paste
         </li>
         <li>
-          <Icon name="check" size={18} />
-          Printable PDF checklists
+          <Icon name="check" size={18} />A printable PDF with every guide
         </li>
         <li>
           <Icon name="check" size={18} />
           No spam, one-click unsubscribe
         </li>
       </ul>
-      <span class="pen-note">no spam, ever. promise!</span>
+      <span class="pen-note">I read every reply</span>
     </div>
     <div class="flood__card rv">
-      <p class="flood__card-title display">Subscribe to {PROFILE.name}’s guides</p>
-      <p class="flood__card-why">Every guide and PDF unlocks the moment you sign up.</p>
+      <p class="flood__card-title display">Get {PROFILE.name}’s guides by email</p>
+      <p class="flood__card-why">Every guide and PDF unlocks as soon as you sign up.</p>
       <EmailForm variant="signup" source="home" submitLabel={CTA.subscribe} />
     </div>
   </div>

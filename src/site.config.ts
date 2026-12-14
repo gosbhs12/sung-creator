@@ -27,9 +27,9 @@ export const PROFILE = {
 
 export const SITE = {
   name: PROFILE.name,
-  tagline: 'I build with Claude Code and other AI tools and write down what works',
+  tagline: 'I build with Claude Code and other AI tools, then share what works',
   description:
-    'Sung builds with Claude Code and other AI tools and publishes what works as free guides: setups, skills, agents and social media content, one guide a day.',
+    'I build with Claude Code and other AI tools and share what works as free step-by-step guides: setups, skills, agents and social media content. A new guide every day.',
   locale: 'en_US',
   lang: 'en',
   // mirrors --color-bg per theme (tokens.css); meta tags cannot read CSS variables

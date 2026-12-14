@@ -1,20 +1,20 @@
 ---
 title: 'Let Claude find skills for you with find-skills'
 summary: 'Stop hunting GitHub for skills. Ask Claude "is there a skill for this?" and find-skills searches, vets and installs the one you pick.'
-lead: 'There are thousands of Claude skills and no good way to browse them from inside Claude Code. find-skills fixes that: ask whether a skill exists for what you are doing, and it searches the open skills directory, filters out weak results and installs the one you pick.'
+lead: 'There are thousands of Claude skills and no good way to browse them from inside Claude Code. find-skills fixes that. Ask whether a skill exists for what you''re doing, and it searches the open skills directory, filters out weak results and installs the one you pick.'
 inside: 'Install find-skills, run three searches, install one result and learn to list, update and remove skills.'
 publishDate: 2026-12-14
 tools: [claude-code]
 topics: [skills]
 freeSections: 1
 starter:
-  title: 'ask for a skill in plain words'
+  title: 'ask for a skill in plain English'
   intro: 'After installing find-skills, paste this into Claude Code and fill in the task.'
   tool: claude-code
   prompt: |
     Is there a skill for <what you keep doing by hand, e.g. writing changelogs from my commits>?
     Show me the top 3 with install count, source and the install command.
-    Only suggest skills from trusted sources, and do not install anything until I pick one.
+    Only suggest skills from trusted sources, and don't install anything until I pick one.
 links:
   - title: 'find-skills'
     url: 'https://skills.sh/vercel-labs/skills/find-skills'
@@ -40,7 +40,7 @@ Install find-skills for all your projects with one command:
 npx skills add https://github.com/vercel-labs/skills --skill find-skills -g
 ```
 
-Leave out `-g` to install it only for the project you are in. Open Claude Code and ask, in plain words:
+Leave out `-g` to install it only for the project you are in. Open Claude Code and ask in plain English:
 
 ```claude-code
 Is there a skill for reviewing pull requests?
@@ -78,7 +78,7 @@ Say "install the first one" and Claude runs the install command for you. Or run 
 npx skills add <owner/repo> --skill <skill-name> -g
 ```
 
-Project installs go into `.claude/skills/`, global ones (`-g`) into `~/.claude/skills/`. If a new skill does not show up, type `/reload-skills` in Claude Code.
+Project installs go into `.claude/skills/`, global ones (`-g`) into `~/.claude/skills/`. If a new skill doesn't show up, type `/reload-skills` in Claude Code.
 
 ## STEP 4. Keep your skills tidy: 2 min
 

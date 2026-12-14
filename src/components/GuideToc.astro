@@ -18,7 +18,7 @@ const anyLocked = [o.quick, ...o.steps, ...o.extras].some((i) => i && locked(i.i
 ---
 
 <nav class:list={['toc', `toc--${variant}`]} aria-label="Steps in this guide">
-  {variant === 'aside' && <p class="toc__title display">Steps at a glance</p>}
+  {variant === 'aside' && <p class="toc__title display">In this guide</p>}
   <ol class="toc__list" role="list">
     {o.quick && (
       <li>
@@ -58,8 +58,8 @@ const anyLocked = [o.quick, ...o.steps, ...o.extras].some((i) => i && locked(i.i
   {anyLocked && (
     <p class="toc__hint">
       {variant === 'aside'
-        ? 'Locked steps open when you enter your email.'
-        : 'Steps with a lock open as soon as you enter your email below.'}
+        ? 'Enter your email to open the locked steps.'
+        : 'Enter your email below to open the locked steps.'}
     </p>
   )}
 </nav>

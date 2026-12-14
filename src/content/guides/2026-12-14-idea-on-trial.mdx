@@ -1,7 +1,7 @@
 ---
 title: 'Put your idea on trial in front of 12 Claudes'
-summary: 'One AI says your idea is great. Twelve jurors judging alone will not. Build a jury from Claude Code subagents in fifteen minutes.'
-lead: 'Ask one chatbot about your idea and it usually finds a way to like it. Put the same idea in front of twelve jurors who each see it from a different seat, who cannot hear each other, and a judge who has to rule on the evidence, and you find the weak spots before your customers do.'
+summary: 'One AI will tell you your idea is great. Twelve jurors judging alone won''t. Build a jury from Claude Code subagents in fifteen minutes.'
+lead: 'Ask one chatbot about your idea and it will usually find a way to like it. Put the same idea in front of twelve jurors who each see it from a different seat and can''t hear each other, then let a judge rule on the evidence. You''ll find the weak spots before your customers do.'
 inside: 'Create a juror subagent, run twelve of them in parallel on your idea, and get a verdict with the strongest objections.'
 publishDate: 2026-12-14
 tools: [claude-code]
@@ -9,7 +9,7 @@ topics: [agents]
 freeSections: 1
 starter:
   title: 'run the trial (after Step 1)'
-  intro: 'Paste this into Claude Code once the juror subagent exists. Replace only the highlighted parts.'
+  intro: 'Paste this into Claude Code once the juror subagent exists. Replace the highlighted part with your idea.'
   tool: claude-code
   prompt: |
     Put this idea on trial: <your idea in 2 or 3 sentences>
@@ -34,7 +34,7 @@ draft: false
 
 ## Quick Start
 
-Claude Code can run subagents: separate helpers, each with its own context, that only send back a summary. That is exactly what a fair jury needs. Each juror judges alone, and your main conversation only sees the verdicts.
+Claude Code can run subagents: separate helpers, each with its own context, that only send back a summary. That's what a fair jury needs: each juror judges alone, and your main conversation only sees the verdicts.
 
 Make the juror once. Create this file in your project:
 
@@ -57,7 +57,7 @@ What would change my vote: one sentence
 
 Save it as `.claude/agents/juror.md`. Claude Code picks it up within seconds.
 
-- **Why twelve**: enough different seats that one loud opinion cannot carry the room. Claude Code runs up to about twenty subagents at once by default, so twelve fit in one go.
+- **Why twelve**: enough different seats that one loud opinion can't carry the room. Claude Code runs up to about twenty subagents at once by default, so all twelve can run at once.
 - **What you need**: Claude Code.
 - **Cost**: twelve jurors use roughly twelve times the tokens of one answer. Keep the idea description short.
 
@@ -67,18 +67,18 @@ Save it as `.claude/agents/juror.md`. Claude Code picks it up within seconds.
 List my subagents and show me the juror's description.
 ```
 
-If it is missing, check the file is in `.claude/agents/` (this project) or `~/.claude/agents/` (all projects), and that `name` and `description` are spelled exactly like that.
+If the juror isn't listed, check that the file is in `.claude/agents/` (this project) or `~/.claude/agents/` (all projects), and that `name` and `description` are spelled exactly that way.
 
 ## STEP 2. Write the idea like an indictment: 3 min
 
-Jurors can only judge what you give them. Three sentences: who it is for, what it does, how it makes money or saves time. Leave out your enthusiasm.
+Jurors can only judge what you give them. Write three sentences: who it's for, what it does, and how it makes money or saves time. Leave out the hype.
 
-❌ Not this: "An amazing AI app that will change how people cook!"
-✅ This: "A weekly meal plan for busy parents, built from what is already in their fridge. They take a photo, get five dinners and a shopping list. $4 a month."
+❌ Weak: "An amazing AI app that will change how people cook!"
+✅ Better: "A weekly meal plan for busy parents, built from what is already in their fridge. They take a photo, get five dinners and a shopping list. $4 a month."
 
 ## STEP 3. Seat the jury and run the trial: 5 min
 
-Paste the starter prompt above with your idea. Ask for the jurors to run **in parallel**, so none of them sees another's answer. Each one comes back with a vote and one strongest reason.
+Paste the starter prompt above with your idea filled in. The jurors run **in parallel**, so none of them sees another's answer. Each one comes back with a vote and its strongest reason.
 
 ## STEP 4. Read the verdict like a judge: 5 min
 
@@ -86,7 +86,7 @@ Ignore the vote count at first. Look for:
 
 - **Objections that repeat** across different seats. Those are real.
 - **The one stop vote with a specific reason**. It is often worth more than five vague go votes.
-- **"What would change my vote"**: that is your to-do list.
+- **"What would change my vote"**: that's your to-do list.
 
 ```claude-code
 Take the three strongest objections and rewrite my idea so each one is answered. Then run the trial again with the same 12 seats.

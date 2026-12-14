@@ -65,7 +65,7 @@ async function mountTurnstile(form: HTMLFormElement) {
     widgets.set(form, id);
   } catch {
     widgets.delete(form);
-    setMessage(form, 'error', 'The security check could not load. Please refresh the page and try again.');
+    setMessage(form, 'error', 'The security check couldn’t load. Refresh the page and try again.');
   }
 }
 

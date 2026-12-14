@@ -7,14 +7,14 @@ const { guides } = Astro.props as { guides: Guide[] };
 const stats = PROFILE.stats.length
   ? PROFILE.stats
   : [
-      { num: String(guides.length), unit: '', label: 'guides you can read now' },
-      { num: '1', unit: '/day', label: 'new guide every morning' },
+      { num: String(guides.length), unit: '', label: 'guides so far' },
+      { num: '1', unit: '/day', label: 'new guide each morning' },
       { num: '100', unit: '%', label: 'free, PDFs included' },
-      { num: '$0', unit: '', label: 'all it takes is your email' },
+      { num: '$0', unit: '', label: 'all you need is an email' },
     ];
 ---
 
-<section class="stats" aria-label="At a glance">
+<section class="stats" aria-label="Site highlights">
   <div class="wrap stats__grid">
     {stats.map((s) => (
       <div class="stat">

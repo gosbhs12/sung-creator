@@ -129,7 +129,7 @@ test('home signup requires the privacy checkbox; marketing is optional', async (
   const form = page.locator('#subscribe form');
   await form.getByLabel('Email address').fill('home@example.com');
   await form.getByRole('button', { name: 'Subscribe free' }).click();
-  await expect(form.getByRole('status')).toContainText('Please agree');
+  await expect(form.getByRole('status')).toContainText('required consent box');
   expect(bodies).toHaveLength(0);
 
   await form.getByRole('checkbox', { name: /\(Required\)/ }).check();

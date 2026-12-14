@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/paths';
 ---
 
-<BaseLayout title="Page not found" description="This page does not exist or has not been published yet." noindex>
+<BaseLayout title="Page not found" description="This page doesn’t exist, or it hasn’t been published yet." noindex>
   <section class="nf wrap">
     <span class="eyebrow">404</span>
     <h1 class="h1">
@@ -12,8 +12,8 @@ import { withBase } from '../lib/paths';
       isn’t <span class="u">here</span> yet.
     </h1>
     <p>
-      The link may have changed, or this guide is not published yet. New guides go live early in the morning (KST) on
-      their publish date.
+      The link may be wrong, or the guide isn’t published yet. New guides go live each morning (KST) on their publish
+      date.
     </p>
     <div class="nf__ctas">
       <a class="btn btn--red" href={withBase('/guides/')}>

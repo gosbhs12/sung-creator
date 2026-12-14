@@ -73,13 +73,13 @@ const jsonLd = {
       <div class="wrap promo__row">
         <div>
           <div class="promo__kickers">
-            <span class="sticker">New guide daily</span>
+            <span class="sticker">Daily guides</span>
           </div>
           <p class="promo__title display">Get the next guide in your inbox</p>
           <p class="promo__body">
             One <b>step-by-step guide</b> every morning, with <b>prompts you can copy</b> and a printable PDF.
           </p>
-          <span class="pen-note">no spam, one-click unsubscribe</span>
+          <span class="pen-note">unsubscribe in one click</span>
         </div>
         <a class="btn btn--paper" href={withBase('/#subscribe')}>
           {CTA.subscribe}
@@ -133,7 +133,7 @@ const jsonLd = {
           <details class="toggle" open>
             <summary>
               <Icon name="bolt" size={18} class="toggle__bolt" />
-              <span>Copy-paste starter prompt: {data.starter.title}</span>
+              <span>Starter prompt: {data.starter.title}</span>
               <Icon name="chevron" size={18} class="toggle__chev" />
             </summary>
             {data.starter.intro && <p class="toggle__intro">{data.starter.intro}</p>}
@@ -144,7 +144,7 @@ const jsonLd = {
         <section class="inside" aria-labelledby="inside-title">
           <div class="inside__head">
             <p class="inside__title display" id="inside-title">
-              What you’ll be able to do
+              What you’ll learn
             </p>
             {insideMeta && <p class="inside__meta">{insideMeta}</p>}
           </div>
@@ -159,20 +159,20 @@ const jsonLd = {
         {lockedCount > 0 && (
           <section class="gate rv" id="gate" aria-labelledby="gate-title">
             <h2 class="gate__title display" id="gate-title">
-              One email unlocks every step.
+              Unlock the rest with your email.
             </h2>
             <p class="gate__why">
-              Read the remaining{' '}
+              Enter your email to read the remaining{' '}
               <b>
                 {lockedCount} {lockedCount === 1 ? 'section' : 'sections'}
               </b>{' '}
-              and every other guide on this site for free, and get the <b>printable PDF</b> too. New guides land in your
-              inbox as they go live.
+              and every other guide on this site, plus the <b>printable PDF</b>. I’ll also email you new guides as they
+              go live.
             </p>
             <EmailForm variant="gate" source="guide" slug={guide.slug} submitLabel={CTA.unlock} />
-            <p class="gate__note">No spam. Only new guides and tips. Unsubscribe from any email in one click.</p>
+            <p class="gate__note">No spam, just new guides and tips. Every email has a one-click unsubscribe link.</p>
             <p class="gate__note">
-              We use your email only to send these guides and keep it until you unsubscribe.{' '}
+              I use your email only to send you these guides, and I keep it until you unsubscribe.{' '}
               <a href={withBase('/privacy/')}>Privacy Policy</a>
             </p>
           </section>

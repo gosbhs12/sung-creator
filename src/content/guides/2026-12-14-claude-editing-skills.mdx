@@ -1,7 +1,7 @@
 ---
 title: 'Top 10 Claude skills for editing'
 summary: 'Word, PDF, slides, video, GIFs and your own writing: ten Claude skills that edit files for you, where each comes from, and what to try first.'
-lead: 'Claude can edit far more than text in a chat box. With the right skills installed it fixes Word files with tracked changes, splits PDFs, restyles slides, cuts video and rewrites stiff copy. These are ten skills that do editing jobs, most of them official.'
+lead: 'Claude can edit far more than text in a chat box. With the right skills it can mark up Word files with tracked changes, split PDFs, restyle slides, cut video and rewrite stiff copy. Here are ten skills that do editing jobs, most of them official.'
 inside: 'Install two skill bundles and three standalone skills, then run one real edit with each.'
 publishDate: 2026-12-14
 tools: [claude-code, claude]
@@ -15,7 +15,7 @@ starter:
     I need to edit this file: <path to your file, e.g. ./report.docx>
     What I want changed: <e.g. tighten the intro, fix headings, add tracked changes>
     Check which of my installed skills can do this (run /skills), use the best one,
-    and tell me which skill you used before you start.
+    and tell me which one you picked before you start.
 links:
   - title: 'Anthropic skills'
     url: 'https://github.com/anthropics/skills'
@@ -31,14 +31,14 @@ links:
     sub: 'Writing that sounds like you'
 pdf:
   file: /pdfs/claude-editing-skills.pdf
-  sizeKB: 78
+  sizeKB: 79
   pages: 3
 draft: false
 ---
 
 ## Quick Start
 
-A skill is a folder with a `SKILL.md` file. Claude reads only its name and description until your request matches, then loads the instructions. Install Anthropic's two official bundles and you get eight of the ten skills below in one go.
+A skill is a folder with a `SKILL.md` file. Claude reads only its name and description until your request matches, then loads the instructions. Anthropic's two official bundles cover seven of the ten skills below.
 
 ```claude-code
 /plugin marketplace add anthropics/skills
@@ -48,9 +48,9 @@ A skill is a folder with a `SKILL.md` file. Claude reads only its name and descr
 /plugin install document-skills@anthropic-agent-skills
 ```
 
-Type `/skills` to see what you have. Then hand Claude a real file and say what to change. You do not need to name the skill: it is picked from your request.
+Type `/skills` to see what you have. Then hand Claude a real file and say what to change. You don't need to name the skill. Claude picks it based on your request.
 
-- **Where they come from**: 1 to 7 are Anthropic's own (marked as examples for learning). 8 to 10 are from Remotion, a community author, and an independent project. Read a third-party skill before you install it: it runs with your permissions.
+- **Where they come from**: 1 to 7 are Anthropic's own (published as examples for learning). 8 is from Remotion, 9 from a community author and 10 from an independent project. Read a third-party skill before you install it: it runs with your permissions.
 - **What you need**: Claude Code. Video skills also need FFmpeg or Node.js.
 - **Time**: about 15 minutes.
 
@@ -75,12 +75,12 @@ The `example-skills` bundle adds skills for co-writing and visual polish.
 ```
 
 4. **doc-coauthoring**: works through a document with you in stages (context, draft, then a reader test).
-5. **theme-factory**: applies one of ten preset themes (colours and fonts) to slides, docs or HTML pages.
+5. **theme-factory**: applies one of ten preset themes (colors and fonts) to slides, docs or HTML pages.
 6. **canvas-design**: makes posters and visual pieces as PNG or PDF.
 7. **slack-gif-creator**: turns an idea into a small animated GIF sized for Slack.
 
 ```claude-code
-Use theme-factory to restyle ./deck.pptx so it matches the colours of my website.
+Use theme-factory to restyle ./deck.pptx so it matches the colors of my website.
 ```
 
 ## STEP 3. Video: 4 min
@@ -114,7 +114,7 @@ Cut the silences out of ./raw.mp4, reframe it to 9:16 and burn in captions.
 ```
 
 ```claude-code
-Humanize this, and match the tone of my sample below: <your text> <a paragraph you wrote yourself>
+Humanize this text and match the tone of my sample. Text: <your text> Sample: <a paragraph you wrote yourself>
 ```
 
 ## The ten at a glance
@@ -125,7 +125,7 @@ Humanize this, and match the tone of my sample below: <your text> <a paragraph y
 | 2   | pdf               | merge, split, forms, text      | Anthropic               |
 | 3   | pptx              | slides and notes               | Anthropic               |
 | 4   | doc-coauthoring   | long documents, in stages      | Anthropic               |
-| 5   | theme-factory     | colours and fonts              | Anthropic               |
+| 5   | theme-factory     | colors and fonts               | Anthropic               |
 | 6   | canvas-design     | posters, visuals               | Anthropic               |
 | 7   | slack-gif-creator | small animated GIFs            | Anthropic               |
 | 8   | Remotion skills   | video as code                  | Remotion                |

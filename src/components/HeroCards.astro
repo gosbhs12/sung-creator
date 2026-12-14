@@ -23,7 +23,7 @@ const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
 
 {cards.length > 0 && (
   <div class="cards">
-    <span class="pen-note cards__label">my latest guides</span>
+    <span class="pen-note cards__label">latest guides</span>
     <div class="cards__viewport">
       <ul class:list={['cards__track', { 'cards__track--loop': loop.length > cards.length }]} role="list">
         {loop.map((c, i) => {

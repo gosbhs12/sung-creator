@@ -1,7 +1,7 @@
 ---
 title: '5 skills every Claude Code setup should have'
 summary: 'Five skills that change how Claude Code works: make new skills, plan before coding, test your app, find more skills, design better pages.'
-lead: 'Plugins add tools, skills add know-how. These five skills make Claude Code better at the work itself: planning before it codes, testing what it built, designing interfaces that do not look generic, and making or finding new skills when you need one.'
+lead: 'Plugins add tools. Skills add know-how. These five make Claude Code better at the work itself: planning before it codes, testing what it built, designing interfaces that don''t look generic, and making or finding new skills when you need them.'
 inside: 'Install skill-creator, Superpowers, webapp-testing, find-skills and frontend-design, then make one skill of your own.'
 publishDate: 2026-12-14
 tools: [claude-code]
@@ -28,7 +28,7 @@ links:
     sub: 'Claude Code docs'
 pdf:
   file: /pdfs/claude-code-must-have-skills.pdf
-  sizeKB: 74
+  sizeKB: 75
   pages: 3
 draft: false
 ---
@@ -48,12 +48,12 @@ Three of the five live in Anthropic's `example-skills` bundle. Add the marketpla
 Type `/skills` and check that `skill-creator`, `frontend-design` and `webapp-testing` are in the list.
 
 - **Skill or plugin?** A skill is a `SKILL.md` with instructions Claude loads only when your request matches its description. A plugin can bundle skills, tools and servers.
-- **Already did "Install just these 5"?** Then you have Superpowers and frontend-design. Skip those steps.
+- **Already followed "Install just these 5 in Claude Code"?** You have Superpowers and frontend-design, so skip those steps.
 - **Time**: about 15 minutes.
 
 ## STEP 1. skill-creator: make your own: 4 min
 
-The most useful skill is the one that writes skills. Describe a task you repeat and skill-creator interviews you, writes the `SKILL.md`, and helps you test that it triggers when it should.
+The most useful skill is the one that writes skills. Describe a task you repeat, and skill-creator interviews you, writes the `SKILL.md` and helps you test that it triggers when it should.
 
 ```claude-code
 Use skill-creator to make a skill that turns my meeting notes into a summary with decisions and owners.
@@ -61,7 +61,7 @@ Use skill-creator to make a skill that turns my meeting notes into a summary wit
 
 ## STEP 2. Superpowers: plan before code: 3 min
 
-A bundle of skills (brainstorming, writing plans, test-driven development, systematic debugging) that makes Claude ask questions and plan before it writes code, and debug by evidence instead of guessing.
+A bundle of skills (brainstorming, writing plans, test-driven development, systematic debugging) that makes Claude ask questions and plan before it writes code, then debug from evidence instead of guessing.
 
 ```claude-code
 /plugin install superpowers@claude-plugins-official
@@ -75,7 +75,7 @@ In a fresh session Claude should start by asking what you want, not by writing f
 
 ## STEP 3. webapp-testing: check what was built: 3 min
 
-Tests a web app running on your computer with Playwright: opens it, clicks through, takes screenshots and reads browser errors. It needs Python and Playwright installed.
+Tests a web app running on your computer with Playwright. It opens the app, clicks through it, takes screenshots and reads browser errors. You need Python and Playwright installed.
 
 ```claude-code
 Test my app at http://localhost:3000: sign up with a test email, then screenshot the dashboard and list any console errors.
@@ -89,10 +89,10 @@ Test my app at http://localhost:3000: sign up with a test email, then screenshot
 npx skills add https://github.com/vercel-labs/skills --skill find-skills -g
 ```
 
-**frontend-design** (in `example-skills`) gives interface work a clear design direction instead of the usual template look.
+**frontend-design** (in `example-skills`) gives your interfaces a clear design direction instead of the usual template look.
 
 ```claude-code
-Build a one-page site for a neighbourhood bakery with the menu, hours and an order button.
+Build a one-page site for a neighborhood bakery with the menu, hours and an order button.
 ```
 
 ## The five at a glance

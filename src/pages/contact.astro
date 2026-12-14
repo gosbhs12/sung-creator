@@ -15,17 +15,17 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
   {
     icon: 'handshake',
     title: 'Brand partnerships and sponsorships',
-    body: 'Tools I can actually use in my own content work fit best: AI apps, design tools, scheduling and creator software.',
+    body: 'I work best with tools I’d really use myself, like AI apps, design tools, scheduling and creator software.',
   },
   {
     icon: 'envelope-open',
     title: 'Interviews, talks and collaborations',
-    body: 'Podcasts, workshops and community events are welcome. Tell me what you are making and when.',
+    body: 'Podcasts, workshops and community events are all welcome. Tell me what you’re working on and when.',
   },
   {
     icon: 'chat-dots',
-    title: 'Stuck on one of the guides',
-    body: 'Send one line about where you got stuck. If several people get stuck in the same place, that becomes the next guide.',
+    title: 'A guide that’s not working for you',
+    body: 'Tell me in a line or two where you got stuck. If several people hit the same wall, it becomes the next guide.',
     link: { href: '/guides/', label: CTA.browse },
   },
 ];
@@ -39,7 +39,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
     <div class="wrap">
       <span class="kicker">Contact</span>
       <h1 class="h1">
-        One email <span class="u">is enough</span>
+        Get in <span class="u">touch</span>
       </h1>
       <p class="contact-hero__body">
         Partnerships, interviews or a question about a guide. I read every message myself.
@@ -50,7 +50,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
   <section class="section">
     <div class="wrap contact-grid">
       <div>
-        <h2 class="contact-h">Happy to hear about</h2>
+        <h2 class="contact-h">What to write to me about</h2>
         <ul class="inq" role="list">
           {inquiries.map((q) => (
             <li class="inq-row">
@@ -73,11 +73,11 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
 
       <aside class="contactbox tape" aria-labelledby="contactbox-title">
         <h2 class="contact-h" id="contactbox-title">
-          Where to find me
+          How to reach me
         </h2>
         {PROFILE.email ? (
           <>
-            <p class="contactbox__sub">Email is fastest. Nobody reads it for me.</p>
+            <p class="contactbox__sub">Email is the fastest way. I read it myself.</p>
             <a class="btn btn--red contactbox__mail" href={`mailto:${PROFILE.email}`}>
               {PROFILE.email}
             </a>
@@ -85,7 +85,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
         ) : (
           <>
             <p class="contactbox__sub">
-              My contact email is coming soon. Until then, subscribe and reply to any guide email.
+              I’m still setting up a contact email. Until then, subscribe and reply to any guide email.
             </p>
             <a class="btn btn--red contactbox__mail" href={withBase('/#subscribe')}>
               {CTA.subscribe}
@@ -93,7 +93,7 @@ const inquiries: { icon: IconName; title: string; body: string; link?: { href: s
           </>
         )}
         <SocialLinks variant="pills" includeEmail={false} class="contactbox__social" />
-        <p class="contactbox__note">I read everything and usually reply within a few days.</p>
+        <p class="contactbox__note">I usually reply within a few days.</p>
       </aside>
     </div>
   </section>

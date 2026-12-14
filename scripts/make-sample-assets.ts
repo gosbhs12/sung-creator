@@ -108,7 +108,7 @@ if (withOg) {
   </style></head><body>
   <div class="brand">Sung<span>.</span></div>
   <h1>I build with <span>AI</span>.</h1>
-  <p>Free step-by-step guides for social media content</p></body></html>`);
+  <p>Free step-by-step guides for Claude Code and AI tools</p></body></html>`);
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'public/og/default.png' });
   console.log('✔ public/og/default.png');
