@@ -1,10 +1,13 @@
 /**
- * pnpm check runs this. Enforces DESIGN.md "Rules the build enforces" over src/.
- * Rules live in scripts/lib/design-rules.ts (unit-tested).
+ * pnpm lint:design: advisory design hints over src/ (never blocks a build or CI).
+ * The hints keep a re-theme cheap: if colours, radii, fonts and layers come from tokens,
+ * one edit in tokens.css restyles the whole site. Rules: scripts/lib/design-rules.ts.
+ *   pnpm lint:design            print hints, exit 0
+ *   pnpm lint:design --strict   exit 1 when there are hints (opt-in)
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkSource, checkTokens, type Violation } from './lib/design-rules.ts';
+import { checkSource, type Violation } from './lib/design-rules.ts';
 
 const files: string[] = [];
 const walk = (d: string) => {
@@ -16,14 +19,12 @@ const walk = (d: string) => {
 };
 walk('src');
 
-const violations: Violation[] = [
-  ...files.flatMap((f) => checkSource(f, readFileSync(f, 'utf8'))),
-  ...checkTokens(readFileSync('src/styles/tokens.css', 'utf8')),
-];
+const hints: Violation[] = files.flatMap((f) => checkSource(f, readFileSync(f, 'utf8')));
 
-if (violations.length) {
-  for (const v of violations) console.error(`✖ [${v.rule}] ${v.file}:${v.line}  ${v.text}`);
-  console.error(`\n${violations.length} design rule violation(s). See DESIGN.md "Rules the build enforces".`);
-  process.exit(1);
+if (!hints.length) {
+  console.log(`✔ no design hints (${files.length} files)`);
+} else {
+  for (const v of hints) console.warn(`• [${v.rule}] ${v.file}:${v.line}  ${v.text}`);
+  console.warn(`\n${hints.length} design hint(s). Advisory only; see DESIGN.md "Design hints".`);
+  if (process.argv.includes('--strict')) process.exit(1);
 }
-console.log(`✔ design rules pass (${files.length} files)`);

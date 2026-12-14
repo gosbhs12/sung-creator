@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSource, checkTokens } from '../../scripts/lib/design-rules.ts';
+import { checkSource } from '../../scripts/lib/design-rules.ts';
 
 const rules = (file: string, src: string) => checkSource(file, src).map((v) => v.rule);
 
@@ -32,17 +32,4 @@ test('hand-drawn SVG paths are banned outside the icon module', () => {
   assert.deepEqual(rules('src/components/A.astro', '<svg><path d="M4 6h16"/></svg>'), ['hand-drawn-icon']);
   assert.deepEqual(rules('src/lib/x.ts', "h('path', { d: 'M12 5v14' })"), ['hand-drawn-icon']);
   assert.deepEqual(rules('src/components/Icon.astro', '{paths.map((d) => <path d={d} />)}'), []);
-});
-
-test('tokens define exactly one theme, and it is light', () => {
-  const ok = `/* @theme light */ :root { --color-bg: #ffffff; } /* @end */`;
-  const dark = `${ok}\n/* @theme dark */ [data-theme='dark'] { --color-bg: #111111; } /* @end */`;
-  assert.deepEqual(checkTokens(ok), []);
-  assert.equal(checkTokens(dark)[0]?.rule, 'light-only');
-});
-
-test('dark-mode queries and retired decorations are flagged in components', () => {
-  assert.deepEqual(rules('src/components/A.astro', '@media (prefers-color-scheme: dark) {'), ['light-only']);
-  assert.deepEqual(rules('src/components/A.astro', '<span class="pen-note">hi</span>'), ['retired-decoration']);
-  assert.deepEqual(rules('src/components/A.astro', 'transform: rotate(-2deg);'), ['retired-decoration']);
 });

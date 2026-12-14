@@ -34,13 +34,6 @@ const RULES: Rule[] = [
     test: /font-family:(?!\s*(?:var\(--font-|inherit))/,
     skip: (f) => TOKEN_FILE.test(f),
   },
-  // light theme is locked (DESIGN.md): no dark-mode queries or theme switches in components
-  { id: 'light-only', test: /prefers-color-scheme|data-theme/, skip: (f) => /\.mdx?$/.test(f) },
-  // the hand-drawn layer (marker font, stickers, masking tape) was retired in v3
-  {
-    id: 'retired-decoration',
-    test: /pen-note|u-box|btn--cream|--font-pen|--shadow-sticker|rotate\(-?\d(?:\.\d+)?deg\)/,
-  },
   {
     id: 'hand-drawn-icon',
     test: /<path\s[^>]*\bd=["'][Mm]|\bd:\s*['"][Mm]/,
@@ -59,20 +52,4 @@ export function checkSource(file: string, src: string): Violation[] {
     });
   }
   return out;
-}
-
-/** tokens.css: exactly one semantic theme block, and it is light. */
-export function checkTokens(css: string): Violation[] {
-  const blocks = [...css.matchAll(/\/\*\s*@theme\s+(\w+)\s*\*\//g)].map((m) => m[1]);
-  const bad = blocks.length !== 1 || blocks[0] !== 'light' || /prefers-color-scheme:\s*dark/.test(css);
-  return bad
-    ? [
-        {
-          rule: 'light-only',
-          file: 'src/styles/tokens.css',
-          line: 0,
-          text: `theme blocks: ${blocks.join(', ') || 'none'}`,
-        },
-      ]
-    : [];
 }

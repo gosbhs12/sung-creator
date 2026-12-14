@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './accents.css';
 
 /* ---------- reset ---------- */
 *,
@@ -362,6 +363,7 @@ button {
 
 /* ---------- guide blocks (reference: callout--lead, toggle, composer, linkbtns) ---------- */
 .callout-lead {
+  /* masking tape on top, like the reference */
   position: relative;
   margin: 32px 0 0;
   padding: 26px 28px;
@@ -371,6 +373,20 @@ button {
   box-shadow: var(--shadow-card);
   font-size: var(--text-prose);
   line-height: var(--leading-prose);
+}
+.callout-lead::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-surface-strong) 85%, transparent) 0 8px,
+    color-mix(in srgb, var(--color-border-strong) 35%, transparent) 8px 16px
+  );
 }
 .callout-lead__first {
   font-weight: var(--weight-bold);

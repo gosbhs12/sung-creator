@@ -1,7 +1,7 @@
 ---
 /**
  * Living styleguide for the v2 design system (DESIGN.md). Not linked from the nav,
- * noindex, excluded from the sitemap. Every specimen renders twice: light and dark.
+ * noindex, excluded from the sitemap. Specimens of the theme (tokens.css) and the accent layer (accents.css).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
@@ -42,9 +42,9 @@ const type = [
 const themes = ['light'] as const;
 ---
 
-<BaseLayout title="Styleguide" description="Design system v3 specimens." noindex>
+<BaseLayout title="Styleguide" description="Design specimens." noindex>
   <div class="wrap sg">
-    <h1 class="h2">Design system v3</h1>
+    <h1 class="h2">Design specimens</h1>
     <p class="sg__lead">
       Tokens and components from <code>src/styles/tokens.css</code>. Rules live in DESIGN.md.
     </p>
@@ -71,7 +71,7 @@ const themes = ['light'] as const;
             </p>
           ))}
           <p>
-            Body text in Inter.{' '}
+            Body text in the body face (src/theme.config.ts).{' '}
             <a class="sg__link" href="#">
               Inline link
             </a>
@@ -101,6 +101,19 @@ const themes = ['light'] as const;
             <span>Email address</span>
             <input type="email" placeholder="you@example.com" />
           </label>
+
+          <h3 class="sg__k">Accents (accents.css)</h3>
+          <div class="band sg__band">
+            <span class="sticker">Sticker</span>
+            <p class="h2 sg__bandtitle">
+              Band with a <span class="u-box">box highlight</span>
+            </p>
+            <span class="pen-note">handwritten note</span>
+            <a class="btn btn--paper" href="#">
+              Paper button
+            </a>
+          </div>
+          <div class="tape sg__tape">Card with tape</div>
 
           <h3 class="sg__k">Surfaces (radius: card)</h3>
           {sample && <GuideRow guide={sample} index={1} />}
@@ -256,5 +269,19 @@ const themes = ['light'] as const;
     .sg__themes {
       grid-template-columns: 1fr;
     }
+  }
+  .sg__band {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    padding: 28px;
+    border-radius: var(--radius-card);
+  }
+  .sg__tape {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
   }
 </style>

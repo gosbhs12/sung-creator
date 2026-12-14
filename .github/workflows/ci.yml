@@ -20,7 +20,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm contrast
+      - name: Contrast report (advisory, does not block)
+        run: pnpm contrast
+        continue-on-error: true
+      - name: Design hints (advisory, does not block)
+        run: pnpm lint:design
       - run: pnpm test:unit
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium

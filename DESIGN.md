@@ -1,176 +1,82 @@
-# Sung: design system (v3, bright)
+# Sung: design guide (v4, open for redesign)
 
-Source of truth for how the site looks and the rules every change must follow.
-Tokens: `src/styles/tokens.css`. Live specimens: `/styleguide/`.
-Enforced automatically by `pnpm check` (see "Rules the build enforces").
+How the site is styled and **how to change it**. Nothing here blocks a build: the design is meant to be
+restyled by whoever works on it next. The only hard guards are functional (links work under the
+GitHub Pages sub-path, pages build, the email gate works) and are covered by tests.
 
-## Design read
+## Where the look lives
 
-Sung's personal brand site, in English: a creator who makes social media content with AI and
-publishes what works as free daily guides. First person, practical, bright. It keeps the
-information architecture of the reference personal site (home, guides, contact) and dresses it in
-the visual language of gamdo.my: paper and cream sections, white cards with a soft lift, Inter,
-crimson used sparingly, pill badges. Nothing on the site mentions Gamdo.
+| To change                        | Edit                                   | Notes                                                                         |
+| -------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| Colours, radii, shadows, spacing | `src/styles/tokens.css`                | the theme; every component reads these variables                              |
+| Typefaces                        | `src/theme.config.ts` (`THEME_FONTS`)  | any Google Font name; roles: body, display, mono, hand                        |
+| Browser UI colour                | `src/theme.config.ts` (`THEME_COLOR`)  | match `--color-bg`                                                            |
+| Reference accents                | `src/styles/accents.css`               | red bands, stickers, box highlight, handwritten notes, tape, paper button     |
+| Shared building blocks           | `src/styles/global.css`                | buttons, eyebrow, badge, prose, prompt cards, toggles                         |
+| Home page sections and order     | `src/site.config.ts` (`HOME_SECTIONS`) | `hero`, `stats`, `subscribe`, `latest`; each is `src/components/home/*.astro` |
+| Optional layout pieces           | `src/site.config.ts` (`LAYOUT`)        | sticky bar, guide promo band, header social icons                             |
+| Copy for buttons                 | `src/site.config.ts` (`CTA`)           | one place per label                                                           |
+| Person: name, handle, socials    | `src/site.config.ts` (`PROFILE`)       | empty values stay hidden                                                      |
+| A single component               | `src/components/*.astro`               | styles are scoped to the component                                            |
 
-| Dial               | Value | Why                                                                           |
-| ------------------ | ----- | ----------------------------------------------------------------------------- |
-| `DESIGN_VARIANCE`  | 5     | Calm product-site layout: left hero with cards on the right, stacked sections |
-| `MOTION_INTENSITY` | 4     | Reveal on scroll, hover lift, press feedback, one marquee (home hero cards)   |
-| `VISUAL_DENSITY`   | 3     | Airy: 112px section rhythm, 20px lead text, generous card padding             |
+Live specimens of tokens and components: `/styleguide/` (not indexed).
 
-## What v3 changed (2026-12-14)
+## Current direction (v4)
 
-The brief was "bright theme, matched to gamdo.my". Same pages, URLs, copy and colours.
+A bright base matched to gamdo.my, with the reference personal site (lazyowen.com) showing through
+in places.
 
-| Area           | v2                                             | v3                                                                 |
-| -------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| Theme          | automatic light and dark                       | **light only, locked** (no dark mode, enforced)                    |
-| Type           | Bricolage Grotesque 800 + Geist + Caveat       | **Inter 400 to 700** (as on gamdo.my) + JetBrains Mono for prompts |
-| Big colour     | full-bleed red bands (contact, list, promo)    | **no red bands**; paper with a faint crimson glow, cream sections  |
-| Cards          | cream cards, rotated, hard shadow              | **white cards**, 1px warm border, soft long shadow, lift on hover  |
-| Labels         | uppercase tracked eyebrows, rotated stickers   | sentence-case eyebrows, **pill badges** on cream                   |
-| Primary button | flat red                                       | red with bevel, soft accent ring and glow (`--shadow-cta`)         |
-| Decoration     | handwritten notes, masking tape, box highlight | **removed** (accent-coloured words only)                           |
+- **Base (gamdo.my):** warm cream page, white cards with a 1px warm border and a soft long shadow,
+  Inter, pill badges, a red primary button with a soft glow.
+- **Accents (lazyowen.com):** a full-bleed red band with a tilted paper sticker, a paper box
+  highlight and a handwritten note; heavy display weight; tan and white alternating cards; red round
+  arrow buttons; masking tape on callouts; a dark bottom bar.
+- **Where the accents are:** guide list header (red band), guide promo strip (red band), home signup
+  (red band), home hero cards (handwritten label, tilt, sticker), lead callout and contact box (tape).
+  The home hero and contact header stay bright.
 
-Inter is normally avoided as a default; here it is the brand reference's actual typeface, which is
-the documented override.
+To drop every accent at once, remove `@import './accents.css'` from `global.css` and replace the
+classes `band`, `sticker`, `u-box`, `pen-note`, `tape`, `btn--paper` where they are used
+(`grep -rn "band\|sticker\|u-box\|pen-note\|tape\|btn--paper" src`).
 
-## Colour
+## Tokens at a glance
 
-Two layers. Components only ever use Layer 2.
+| Group     | Tokens                                                                                                                                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Colour    | `--color-bg`, `surface`, `surface-muted`, `surface-strong`, `text`, `text-soft`, `text-muted`, `text-subtle`, `border`, `border-strong`, `accent`, `accent-hover`, `accent-ink`, `accent-contrast`, `accent-tint`, `ink-fixed`, `inverse*`, `success` |
+| Elevation | `--shadow-soft`, `--shadow-card`, `--shadow-lift`, `--shadow-cta`, `--shadow-cta-sm`, `--shadow-sticker`, `--glow-top`                                                                                                                                |
+| Type      | `--font-body`, `--font-display`, `--font-mono`, `--font-hand`, `--text-*`, `--weight-*`, `--leading-*`, `--tracking-*`                                                                                                                                |
+| Shape     | `--radius-control` (pills), `--radius-card`, `--radius-inline`                                                                                                                                                                                        |
+| Layout    | `--wrap`, `--gutter`, `--section-y`, `--nav-h`, `--sticky-h`, `--z-*`                                                                                                                                                                                 |
+| Motion    | `--dur-fast`, `--dur-base`, `--dur-reveal`, `--ease-out`, `--press-scale`                                                                                                                                                                             |
 
-- **Layer 1 `--p-*`**: values measured on gamdo.my. Reference only.
-- **Layer 2 `--color-*`**: semantic roles, one light theme.
+`--color-accent` is used for fills and `--color-accent-ink` for accent-coloured text, so the two can
+diverge (for example in a dark theme). To add a theme, add another `/* @theme name */ … /* @end */`
+block in `tokens.css` under a `[data-theme='name']` or media-query selector.
 
-| Role                    | Value                 | Use                                                         |
-| ----------------------- | --------------------- | ----------------------------------------------------------- |
-| `bg`                    | `#fffdf8` paper       | default sections                                            |
-| `surface`               | `#ffffff`             | cards, inputs, panels                                       |
-| `surface-muted`         | `#faf5ea` cream       | alternate sections (signup), pill badges, tool tags         |
-| `surface-strong`        | `#f2ebdc` sand        | hover fills, inline code                                    |
-| `text` / `text-soft`    | `#2e1c10` / `#463b31` | headings and body / lead paragraphs                         |
-| `text-muted` / `subtle` | `#6e6357` / `#74695c` | secondary / meta                                            |
-| `border`                | `#e7ddc8`             | hairlines, card and pill borders                            |
-| `border-strong`         | `#7a6f61`             | input and checkbox boundaries (3:1)                         |
-| `accent`                | `#b40023`             | **fills**: primary buttons, active chips                    |
-| `accent-ink`            | `#b40023`             | **accent as text**: highlighted words, eyebrows, topic tags |
-| `accent-tint`           | `#fbedef`             | topic tags, promo strip, the hero glow                      |
-| `inverse`               | `#2e1c10`             | footer only                                                 |
+## Advisory checks (never block)
 
-Rules:
+| Command                  | What it tells you                                                                                                                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm lint:design`       | values hardcoded in components that could come from tokens (colour, radius, z-index, font), em/en dashes, pasted SVG paths. `--strict` makes it fail, if you want that |
+| `pnpm contrast`          | WCAG AA contrast for the colour pairs in `scripts/contrast-check.ts`; renamed tokens are skipped. CI runs it but does not fail on it                                   |
+| `VISUAL=1 pnpm test:e2e` | screenshot diffs; after an intended redesign run with `--update-snapshots`                                                                                             |
 
-- One accent (crimson). Red is for the primary action and a few highlighted words. Never a full band.
-- Section rhythm alternates **paper** and **cream**; heroes get `--glow-top` (faint crimson from the top right).
-- Every pair in use is listed in `scripts/contrast-check.ts` (`pnpm contrast`, report in
-  `docs/contrast-report.md`). Add the pair when you add a combination.
+These are suggestions that keep a re-theme cheap and the site readable. Ignore them when a design
+calls for it.
 
-## Elevation
+## What the tests do guard (functional only)
 
-| Token             | Use                                                |
-| ----------------- | -------------------------------------------------- |
-| `--shadow-soft`   | secondary buttons, copy button                     |
-| `--shadow-card`   | resting cards (guide cards, callout, inquiry rows) |
-| `--shadow-lift`   | hovered cards, signup card, contact box            |
-| `--shadow-cta`    | primary button (large)                             |
-| `--shadow-cta-sm` | primary button (small: nav, sticky bar)            |
+- Every page builds at the domain root and under `/sung-creator/`; internal links use `withBase()`
+  (ESLint).
+- No horizontal scroll at 390px; the mobile menu opens, closes with Escape and returns focus.
+- The email gate: only Quick Start is visible before unlock; the form validates; the PDF appears after.
+- Filters, search and URL sync on the guide list.
 
-Shadows are tinted with `--color-shadow` (espresso), never black.
+If a redesign changes markup that a test selects by class, update the selector in `tests/e2e/`.
 
-## Typography
+## Known gaps
 
-| Token          | Desktop | <840px | Use                                        |
-| -------------- | ------- | ------ | ------------------------------------------ |
-| `--text-hero`  | 56      | 38     | Inter 700, tracking -0.035em               |
-| `--text-h2`    | 44      | 30     | Inter 700, tracking -0.025em               |
-| `--text-h3`    | 32      | 26     | Inter 700                                  |
-| `--text-h4`    | 26      | 22     | guide section headings                     |
-| `--text-lead`  | 20      | 18     | hero and section lead, `text-soft`         |
-| `--text-prose` | 17      | 17     | guide body, line height 1.75               |
-| `--text-xs`    | 13      | 13     | eyebrows (600, sentence case), pill badges |
-
-- Emphasis inside a headline: the same font in `accent-ink` (`.u`). No serif words, no marker boxes.
-- Fonts are fetched at build (Astro fonts, Google provider) and self-hosted; Inter is preloaded.
-
-## Shape
-
-| Token              | Value | Applies to                                                 |
-| ------------------ | ----- | ---------------------------------------------------------- |
-| `--radius-control` | 999px | buttons, chips, tags, inputs, badges, toggles              |
-| `--radius-card`    | 16px  | cards, callout, gate, prompt card, link cards, consent box |
-| `--radius-inline`  | 6px   | inline code, swatches, small icon tiles                    |
-
-`0` and `50%` (true circles) are the only other values allowed. Nothing is rotated.
-
-## Layers, motion, icons
-
-- z-index only from `--z-raised 1`, `--z-sticky 30` (mobile filter bar), `--z-bar 40` (sticky bar),
-  `--z-nav 50`, `--z-skip 100`.
-- Motion: `--dur-fast .15s` (colour, border), `--dur-base .25s` (lift), `--dur-reveal .6s`, all
-  `--ease-out`. Animate `transform` and `opacity` only. Everything collapses under
-  `prefers-reduced-motion`. One marquee per page (home hero cards).
-- Icons: Phosphor regular through `src/lib/icons.ts` and `<Icon name="…">`. Never paste SVG path data.
-
-## Copy and layout rules
-
-- **No em or en dashes** anywhere (`—`, `–`). Use a period, comma, colon or parentheses.
-- **One CTA label per intent** (`CTA` in `src/site.config.ts`):
-  - subscribe: `Subscribe free` (nav, hero secondary, sticky bar, signup form, guide promo strip)
-  - browse: `Browse guides` (hero primary, home and guide footers, contact inquiry link)
-  - unlock (gate only): `Unlock all`
-- **Eyebrows**: at most one per three sections on a page. Pill badges count as eyebrows.
-- **Hero**: at most four text elements (badge, headline, subtext of 20 words or fewer, CTAs).
-- **Section headers stack** (headline, then text at max 65ch).
-- No invented metrics. Numbers on the page are computed (guide count) or come from `PROFILE.stats`.
-- Middle dot `·` at most once per line.
-
-## Components
-
-| Component            | File                                       | Notes                                                                  |
-| -------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| Header, mobile sheet | `components/Header.astro`                  | wordmark, Guides, Contact, social icons, subscribe CTA (<480px hidden) |
-| Wordmark             | `Logo.astro`                               | name + accent full stop; favicon is the same `S.` mark                 |
-| Social links         | `SocialLinks.astro`                        | icons / pills / text; renders nothing until `PROFILE` is filled        |
-| Hero cards           | `HeroCards.astro`                          | latest real guides as white lifted cards, topic tag in `accent-tint`   |
-| Footer, sticky bar   | `Footer.astro`, `StickyBar.astro`          | footer is `inverse`; sticky bar is translucent paper                   |
-| Guide card           | `GuideRow.astro`                           | alternates `surface` / `surface-muted`                                 |
-| Guide TOC            | `GuideToc.astro`                           | sidebar (desktop) and inside the summary box (mobile)                  |
-| Email form           | `EmailForm.astro`                          | gate: one row + notice; signup: required and optional checkboxes       |
-| Prompt card          | `Composer.astro` and ` ```chatgpt ` fences | copy button, `<placeholder>` highlight                                 |
-| Contact              | `pages/contact.astro`                      | inquiry cards + contact box; mailto once `PROFILE.email` is set        |
-
-States every interactive component must have: default, hover, focus-visible (3px `focus-ring`),
-active (press), disabled or busy (`aria-disabled`), and for lists an empty state.
-
-## Rules the build enforces
-
-`pnpm check` runs `scripts/check-design.ts` (rules in `scripts/lib/design-rules.ts`, unit-tested):
-
-| Rule                 | Fails when                                                                                  |
-| -------------------- | ------------------------------------------------------------------------------------------- |
-| `raw-color`          | a hex, `rgb()`, `hsl()`, `oklch()`, `white` or `black` appears outside `tokens.css`         |
-| `dash`               | an em or en dash appears in `src/` (code, copy or guide content)                            |
-| `radius`             | `border-radius` is not a `--radius-*` token, `0` or `50%`                                   |
-| `z-index`            | `z-index` is not a `--z-*` token                                                            |
-| `font-family`        | `font-family` is not a `--font-*` token                                                     |
-| `hand-drawn-icon`    | SVG path data appears outside the icon module                                               |
-| `light-only`         | `prefers-color-scheme` or `data-theme` in source, or `tokens.css` defines a non-light theme |
-| `retired-decoration` | handwritten note, box highlight, cream button, sticker shadow or a small tilt returns       |
-
-Also in CI: `pnpm contrast`, ESLint (`href="/…"` must use `withBase()`), Playwright (layout,
-mobile overflow, gate, light theme even when the OS is dark), and visual snapshots locally
-(`VISUAL=1 pnpm test:e2e`).
-
-## Review checklist (not automated)
-
-- [ ] Eyebrow and badge budget per page respected
-- [ ] Hero has four text elements or fewer; subtext 20 words or fewer
-- [ ] No new CTA label for an existing intent
-- [ ] Red used only for the primary action and highlighted words
-- [ ] Looked at 390px: no horizontal scroll, no wrapped CTA
-- [ ] New colour combination added to `contrast-check.ts`
-
-## Known debt
-
-- No portrait or real content imagery yet. A personal site needs at least a portrait and a few real
-  post or reel thumbnails (4:5). The hero cards currently link real guides using type only.
+- No portrait or real content imagery yet. A personal site wants a portrait and a few real post or
+  reel thumbnails (4:5).
 - `PROFILE` is mostly empty: handle, email, socials and audience stats are hidden until filled in.

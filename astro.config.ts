@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeGuideSections } from './src/lib/rehype-guide-sections.ts';
 import { rehypeGuideBlocks } from './src/lib/rehype-guide-blocks.ts';
+import { THEME_FONTS, fontRolesToLoad } from './src/theme.config.ts';
 
 /**
  * Deploy target is decided by env, so the same build works at a domain root
@@ -27,26 +28,14 @@ export default defineConfig({
     // remark/rehype pipeline (Astro 7 default is Sätteri); MDX inherits it.
     processor: unified({ rehypePlugins: [rehypeGuideBlocks, rehypeGuideSections] }),
   },
-  // Type (DESIGN.md "Typography"): Inter for everything, as on gamdo.my; JetBrains Mono for prompts.
-  // Fetched at build, self-hosted in dist.
-  fonts: [
-    {
-      provider: fontProviders.google(),
-      name: 'Inter',
-      cssVariable: '--font-inter',
-      weights: [400, 500, 600, 700],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'JetBrains Mono',
-      cssVariable: '--font-jetbrains',
-      weights: [400],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['monospace'],
-    },
-  ],
+  // Typefaces come from src/theme.config.ts. Fetched at build, self-hosted in dist.
+  fonts: fontRolesToLoad().map((role) => ({
+    provider: fontProviders.google(),
+    name: THEME_FONTS[role].name,
+    cssVariable: `--font-face-${role}` as const,
+    weights: THEME_FONTS[role].weights,
+    styles: ['normal'],
+    subsets: ['latin'],
+    fallbacks: [role === 'mono' ? 'monospace' : role === 'hand' ? 'cursive' : 'sans-serif'],
+  })),
 });

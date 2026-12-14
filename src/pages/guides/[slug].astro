@@ -12,7 +12,7 @@ import { getPublishedGuides, formatDate, displayDate, type Guide } from '../../l
 import { withBase, absoluteUrl } from '../../lib/paths';
 import { TOOLS, TOPICS } from '../../content/schema';
 import { LOCKED_CLASS } from '../../lib/rehype-guide-sections';
-import { PROFILE, CTA } from '../../site.config';
+import { PROFILE, CTA, LAYOUT } from '../../site.config';
 
 export async function getStaticPaths() {
   const guides = await getPublishedGuides();
@@ -68,22 +68,25 @@ const jsonLd = {
   modified={data.updatedDate ?? data.publishDate}
   jsonLd={jsonLd}
 >
-  <aside class="promo" aria-label="Subscribe">
-    <div class="wrap promo__row">
-      <div>
-        <div class="promo__kickers">
-          <span class="kicker">New guide daily</span>
+  {LAYOUT.guidePromo && (
+    <aside class="promo band" aria-label="Subscribe">
+      <div class="wrap promo__row">
+        <div>
+          <div class="promo__kickers">
+            <span class="sticker">New guide daily</span>
+          </div>
+          <p class="promo__title display">Get the next guide in your inbox</p>
+          <p class="promo__body">
+            One <b>step-by-step guide</b> every morning, with <b>prompts you can copy</b> and a printable PDF.
+          </p>
+          <span class="pen-note">no spam, one-click unsubscribe</span>
         </div>
-        <p class="promo__title display">Get the next guide in your inbox</p>
-        <p class="promo__body">
-          One <b>step-by-step guide</b> every morning, with <b>prompts you can copy</b> and a printable PDF.
-        </p>
+        <a class="btn btn--paper" href={withBase('/#subscribe')}>
+          {CTA.subscribe}
+        </a>
       </div>
-      <a class="btn btn--red" href={withBase('/#subscribe')}>
-        {CTA.subscribe}
-      </a>
-    </div>
-  </aside>
+    </aside>
+  )}
 
   <article class="article">
     <div class:list={['layout', { 'layout--toc': sections.length > 0 }]}>
@@ -231,8 +234,6 @@ const jsonLd = {
   /* promo band (reference: chband) */
   .promo {
     padding: 22px 0;
-    background: var(--color-accent-tint);
-    border-bottom: 1px solid var(--color-line-accent);
   }
   .promo__row {
     display: flex;
@@ -246,11 +247,12 @@ const jsonLd = {
     gap: 8px;
     margin-bottom: 10px;
   }
-  .promo .kicker {
-    padding: 3px 12px;
-    background: var(--color-surface);
-    border-color: var(--color-line-accent);
-    color: var(--color-accent-ink);
+  .promo .sticker {
+    padding: 4px 10px;
+  }
+  .promo .pen-note {
+    margin-top: 4px;
+    font-size: 20px;
   }
   .promo__title {
     font-size: 23px;
@@ -258,7 +260,6 @@ const jsonLd = {
   }
   .promo__body {
     margin-top: 4px;
-    color: var(--color-text-soft);
     font-size: var(--text-sm);
   }
 

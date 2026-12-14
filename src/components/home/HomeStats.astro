@@ -1,0 +1,83 @@
+---
+/** Home: number strip. Real numbers from PROFILE.stats when set, otherwise computed site facts. */
+import { PROFILE } from '../../site.config';
+import type { Guide } from '../../lib/guides';
+
+const { guides } = Astro.props as { guides: Guide[] };
+const stats = PROFILE.stats.length
+  ? PROFILE.stats
+  : [
+      { num: String(guides.length), unit: '', label: 'guides you can read now' },
+      { num: '1', unit: '/day', label: 'new guide every morning' },
+      { num: '100', unit: '%', label: 'free, PDFs included' },
+      { num: '$0', unit: '', label: 'all it takes is your email' },
+    ];
+---
+
+<section class="stats" aria-label="At a glance">
+  <div class="wrap stats__grid">
+    {stats.map((s) => (
+      <div class="stat">
+        <span class="stat__num display">
+          {s.num}
+          <span class="stat__unit">{s.unit}</span>
+        </span>
+        <span class="stat__label">{s.label}</span>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  /* stats */
+  .stats {
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .stat {
+    display: grid;
+    gap: 2px;
+    padding: 34px 28px 34px 4px;
+  }
+  .stat + .stat {
+    padding-left: 28px;
+    border-left: 1px solid var(--color-line);
+  }
+  .stat__num {
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .stat__unit {
+    color: var(--color-accent-ink);
+  }
+  .stat__label {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 639px) {
+    .stats__grid {
+      grid-template-columns: 1fr;
+    }
+    .stat,
+    .stat + .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding: 22px 4px;
+      border-left: 0;
+    }
+    .stat + .stat {
+      border-top: 1px solid var(--color-line);
+    }
+    .stat__num {
+      font-size: 36px;
+    }
+  }
+</style>

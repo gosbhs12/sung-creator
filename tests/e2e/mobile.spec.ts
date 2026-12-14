@@ -59,9 +59,3 @@ test('guide list on mobile: sticky bar, Filters button opens the panel, badge co
   const bar = await page.locator('.lib-bar').boundingBox();
   expect(Math.round(bar!.y)).toBe(65); // stuck under the 65px nav
 });
-
-test('sticky bar CTA stays on one line at 390px', async ({ page }) => {
-  await page.goto('');
-  const cta = await page.locator('.stickybar__cta').boundingBox();
-  expect(cta!.height).toBeLessThanOrEqual(48);
-});

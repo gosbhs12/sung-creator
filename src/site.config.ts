@@ -33,7 +33,6 @@ export const SITE = {
   locale: 'en_US',
   lang: 'en',
   // mirrors --color-bg per theme (tokens.css); meta tags cannot read CSS variables
-  themeColor: '#fffdf8',
 } as const;
 
 /** One label per intent (DESIGN.md "Copy and layout rules"). */
@@ -42,6 +41,20 @@ export const CTA = {
   browse: 'Browse guides',
   unlock: 'Unlock all',
 } as const;
+
+/**
+ * Page composition. A designer can reorder or remove entries without touching components.
+ * Keep 'subscribe' somewhere on the home page: every "Subscribe free" button links to /#subscribe.
+ */
+export type HomeSection = 'hero' | 'stats' | 'subscribe' | 'latest';
+export const HOME_SECTIONS: HomeSection[] = ['hero', 'stats', 'subscribe', 'latest'];
+
+/** Optional pieces of the layout, on or off. */
+export const LAYOUT = {
+  stickyBar: true, // bottom "new guide every morning" bar
+  guidePromo: true, // red subscribe band at the top of each guide
+  headerSocial: true, // social icons in the header (only shows once PROFILE.socials is filled)
+};
 
 export const NAV = [
   { href: '/guides/', label: 'Guides' },

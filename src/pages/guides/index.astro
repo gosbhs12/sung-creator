@@ -24,13 +24,14 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   title="Free guides"
   description={`All ${SITE.name}: free, step-by-step guides and PDFs for carousels, short-form video and scheduled posting.`}
 >
-  <section class="lib-hero">
+  <section class="lib-hero band">
     <div class="wrap">
-      <span class="kicker">Free Guides</span>
+      <span class="sticker">The free library</span>
       <h1 class="h1">
-        Today’s post <span class="u">starts here</span>
+        Today’s post <span class="u-box">starts here</span>
       </h1>
       <p class="lib-hero__body">Only methods I actually use. Leave your email and every guide and PDF is yours.</p>
+      <span class="pen-note">copy, paste, post</span>
     </div>
   </section>
 
@@ -233,9 +234,11 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
 
 <style>
   .lib-hero {
-    padding: 72px 0 56px;
-    background: var(--glow-top), var(--color-bg);
+    padding: 64px 0 60px;
     text-align: center;
+  }
+  .lib-hero .sticker {
+    margin-bottom: 22px;
   }
   .lib-hero .kicker {
     margin-bottom: 20px;
@@ -243,7 +246,6 @@ const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) =>
   .lib-hero__body {
     max-width: 540px;
     margin: 18px auto 0;
-    color: var(--color-text-soft);
     font-size: var(--text-lead);
     line-height: var(--leading-lead);
   }

@@ -154,12 +154,3 @@ test('personal brand: wordmark, contact page, no empty social links', async ({ p
   // PROFILE.socials is empty: no social link lists rendered anywhere
   await expect(page.locator('ul.social')).toHaveCount(0);
 });
-
-test.describe('light theme is locked', () => {
-  test.use({ colorScheme: 'dark' });
-  test('stays light when the OS prefers dark', async ({ page }) => {
-    await page.goto('');
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(255, 253, 248)');
-  });
-});

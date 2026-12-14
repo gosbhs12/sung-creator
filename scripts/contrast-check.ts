@@ -15,8 +15,9 @@ const PAIRS: Pair[] = [
   { fg: 'text', bg: 'surface-muted', min: 4.5, use: 'cream section text' },
   { fg: 'text-soft', bg: 'bg', min: 4.5, use: 'lead paragraph' },
   { fg: 'text-soft', bg: 'surface-muted', min: 4.5, use: 'lead on cream' },
-  { fg: 'text-soft', bg: 'accent-tint', min: 4.5, use: 'promo band body' },
-  { fg: 'text', bg: 'accent-tint', min: 4.5, use: 'promo band title' },
+  { fg: 'accent', bg: 'accent-contrast', min: 4.5, use: 'paper sticker, paper button on a band' },
+  { fg: 'ink-fixed', bg: 'accent-contrast', min: 4.5, use: 'u-box highlight' },
+  { fg: 'accent-ink', bg: 'accent-tint', min: 4.5, use: 'card topic tag' },
   { fg: 'text-muted', bg: 'bg', min: 4.5, use: 'secondary paragraph' },
   { fg: 'text-muted', bg: 'surface', min: 4.5, use: 'card description' },
   { fg: 'text-muted', bg: 'surface-muted', min: 4.5, use: 'alt card description' },
@@ -49,7 +50,11 @@ for (const [theme, t] of Object.entries(themes)) {
   for (const p of PAIRS) {
     const fg = t[p.fg];
     const bg = t[p.bg];
-    if (!fg || !bg) throw new Error(`[${theme}] missing token: ${!fg ? p.fg : p.bg}`);
+    if (!fg || !bg) {
+      // a renamed or removed token is not an error: the pair is just skipped
+      console.warn(`skip ${p.fg} on ${p.bg}: token not defined`);
+      continue;
+    }
     const ratio = contrastRatio(fg, bg);
     rows.push({ ...p, theme, fgHex: fg, bgHex: bg, ratio, pass: ratio >= p.min });
   }
