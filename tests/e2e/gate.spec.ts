@@ -187,11 +187,12 @@ test('terminal windows copy the commands without the "$" prompt', async ({ page,
   await expect(page.locator('.win[data-tool="claude-code"] .win__input').first()).toBeVisible();
 });
 
-test('guide focus mode: nothing on a guide page leads to another page of the site', async ({ page }) => {
+test('guide focus mode: only the guide, nothing that leads to another page of the site', async ({ page }) => {
   await page.goto(GUIDE);
-  await expect(page.locator('.nav .brand')).not.toHaveAttribute('href', /./); // wordmark is plain text
-  await expect(page.locator('.nav__links, .nav__cta, .nav__toggle, .foot__links, .stickybar, .more')).toHaveCount(0);
-  await expect(page.locator('.promo__cta')).toHaveAttribute('href', '#gate');
+  // no site header, promo band, sticky bar or "Browse guides"; the guide title is the first thing
+  await expect(page.locator('.nav, .promo, .stickybar, .more, .foot__links')).toHaveCount(0);
+  const firstHeading = await page.evaluate(() => document.querySelector('main h1')?.getBoundingClientRect().top ?? -1);
+  expect(firstHeading).toBeLessThan(160);
   // the only internal page link is the privacy policy, and it opens in a new tab
   const internal = await page
     .locator('a[href^="/"]')

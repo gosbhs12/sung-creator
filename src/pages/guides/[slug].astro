@@ -71,7 +71,7 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
   modified={data.updatedDate ?? data.publishDate}
   jsonLd={jsonLd}
 >
-  {LAYOUT.guidePromo && (
+  {LAYOUT.guidePromo && !LAYOUT.guideFocus && (
     <aside class="promo band" aria-label="Subscribe">
       <div class="wrap promo__row">
         <div>
@@ -477,6 +477,10 @@ const canonical = absoluteUrl(`/guides/${guide.slug}/`, site);
     }
     .article {
       padding-top: 24px;
+    }
+    /* focus mode has no header above, so give the title some air */
+    :global(html.page--focus) .article {
+      padding-top: 40px;
     }
     .layout--toc {
       display: block;

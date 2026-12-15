@@ -98,6 +98,12 @@ button {
   top: 12px;
 }
 
+/* guide focus mode: no header and no sticky bar, so nothing to reserve space for */
+html.page--focus {
+  --nav-h: 0px;
+  --sticky-h: 0px;
+}
+
 /* ---------- layout ---------- */
 .wrap {
   width: 100%;

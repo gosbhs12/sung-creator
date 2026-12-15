@@ -23,7 +23,7 @@ const faces = fontRolesToLoad().map((role) => ({
 ---
 
 <!doctype html>
-<html lang={SITE.lang}>
+<html lang={SITE.lang} class:list={{ 'page--focus': focus }}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,7 +54,7 @@ const faces = fontRolesToLoad().map((role) => ({
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header focus={focus} />
+    {!focus && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
