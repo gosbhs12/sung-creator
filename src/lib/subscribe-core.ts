@@ -100,5 +100,5 @@ const MESSAGES: Record<string, string> = {
 };
 
 export function errorMessage(code: string): string {
-  return MESSAGES[code] ?? 'Something went wrong on our end. Please try again in a moment.';
+  return MESSAGES[code] ?? 'Something went wrong on my end. Please try again in a moment.';
 }

@@ -106,7 +106,7 @@ test('gate: one-row signup unlocks every section, the PDF chip and button, and p
     'href',
     'https://subscribe.test/pdf/card-news-hook-titles?t=signed-pass&dl=1',
   );
-  await expect(page.getByRole('link', { name: /Open in new tab/ })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Open in a new tab/ })).toHaveAttribute(
     'href',
     'https://subscribe.test/pdf/card-news-hook-titles?t=signed-pass',
   );
@@ -143,7 +143,7 @@ test('home signup requires the privacy checkbox; marketing is optional', async (
   await form.getByRole('checkbox', { name: /\(Required\)/ }).check();
   await form.getByRole('checkbox', { name: /\(Optional\)/ }).check();
   await form.getByRole('button', { name: 'Subscribe free' }).click();
-  await expect(form.getByRole('status')).toContainText("You're in");
+  await expect(form.getByRole('status')).toContainText('You’re in');
   expect(bodies[0]).toMatchObject({ email: 'home@example.com', source: 'home', marketingConsent: true });
   await page.goto(GUIDE);
   await expect(lockedSection(page)).toBeVisible();

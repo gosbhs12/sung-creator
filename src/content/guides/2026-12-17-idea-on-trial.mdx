@@ -1,8 +1,8 @@
 ---
 title: 'Put your idea on trial in front of 12 Claudes'
-summary: 'Claude agrees with your idea. Twelve jurors, a prosecutor and a judge will not. Install the free court skill and get a verdict you can act on.'
-lead: 'Ask Claude about your idea and it usually finds a way to like it. The free court skill puts the idea on trial instead: a prosecutor argues it fails, a defense argues it works, twelve jurors vote alone, and a judge writes the verdict with the conditions that would change it. This guide covers the install, your first trial, reading the verdict and seven ready-made trials.'
-inside: 'Install the court skill, run your first trial, read the verdict, and reuse seven ready-made trial prompts for common decisions.'
+summary: "Claude usually agrees with your idea. Twelve jurors, a prosecutor, and a judge won't. Install the free court skill and get a verdict you can act on."
+lead: "Ask Claude about your idea and it'll usually find a reason to like it. The free court skill puts it on trial instead: a prosecutor argues against it, the defense argues for it, twelve jurors vote privately, and a judge writes the verdict with what would change it. I'll cover setup, your first trial, how to read the verdict, and seven ready-made prompts."
+inside: 'Install the court skill, run your first trial, read the verdict, and copy seven ready-made trial prompts for common decisions.'
 publishDate: '2026-12-17'
 tools:
   - 'claude-code'
@@ -11,7 +11,7 @@ topics:
 freeSections: 1
 starter:
   title: 'install the court skill by asking Claude'
-  intro: 'Start Claude Code in a terminal and paste this as your first message. Claude installs the skill from its GitHub page and checks that /court works.'
+  intro: 'Start Claude Code in your terminal and paste this as your first message. Claude installs the skill from GitHub and verifies that /court works.'
   tool: 'claude-code'
   prompt: 'https://github.com/alexyc9381/court-skill
 
@@ -25,7 +25,7 @@ links:
     sub: 'Claude Code docs'
 pdf:
   file: '/pdfs/idea-on-trial.pdf'
-  sizeKB: 562
+  sizeKB: 564
   pages: 10
 draft: false
 ---
@@ -34,7 +34,7 @@ draft: false
 
 ## Quick Start
 
-The skill is a folder you copy into Claude Code's skills folder. In a terminal, download it and copy it in:
+The skill is just a folder you add to Claude Code's skills directory. In your terminal, download it and copy it over:
 
 ```terminal
 mkdir -p ~/.claude/skills
@@ -42,17 +42,17 @@ git clone https://github.com/alexyc9381/court-skill
 cp -r court-skill/skills/court ~/.claude/skills/
 ```
 
-Claude Code picks up new skills on its own. Then open Claude Code in any folder and put a decision on trial:
+Claude Code picks up new skills automatically. Open it in any project folder and put a decision on trial:
 
 ```claude-code
 /court <the decision you want judged, with the facts that matter>
 ```
 
-- **What it costs**: the skill is free and open source (MIT), with no sign-up or API key. A trial runs on your Claude Code plan: a full trial is 17 subagent runs, so expect a noticeable share of your limit.
-- **What you need**: Claude Code and Python 3 (`python3 --version` should print a version).
+- **What it costs**: the skill is free and open source (MIT), with no sign-up or API key required. Trials count against your Claude Code plan: a full trial uses 17 subagent runs, so expect it to take a noticeable chunk of your limit.
+- **What you need**: Claude Code and Python 3 (`python3 --version` should print a version number).
 - **Time**: about 13 minutes, including your first trial.
 
-## STEP 1. Check the skill is installed: 2 min
+## STEP 1. Make sure the skill is installed: 2 min
 
 Make sure Claude Code sees the skill before you start a trial.
 
@@ -60,13 +60,13 @@ Make sure Claude Code sees the skill before you start a trial.
 /skills
 ```
 
-`court` should be in the list. If it is not there yet, reload the skills and look again:
+`court` should be in the list. If it's not there yet, reload your skills and check again:
 
 ```claude-code
 /reload-skills
 ```
 
-Prefer plugins? You can install it that way instead, but then the command is `/court-skill:court` rather than `/court`.
+Prefer plugins? You can install it as a plugin instead, though the command becomes `/court-skill:court` rather than `/court`.
 
 ```claude-code
 /plugin marketplace add alexyc9381/court-skill
@@ -84,7 +84,7 @@ The jurors only see what you write in the case, not your conversation, so put ev
 
 ✅ **Better**: /court Start a weekly newsletter for small café owners. I have 1,200 Instagram followers, 3 hours a week to write, and no product to sell yet.
 
-Before you start, press Shift+Tab to switch Claude Code to accept-edits mode. The trial writes several files, and otherwise you approve each one.
+Before you start, press Shift+Tab to switch Claude Code to accept-edits mode. The trial writes several files, so otherwise you'll have to approve each one individually.
 
 ```claude-code
 /court <your decision>. <the numbers that matter>. <what you already know or have tried>
@@ -98,32 +98,32 @@ Near your usage limit? Run a smaller jury of six with `--quick` (11 subagent run
 
 ## STEP 3. Read the verdict: 3 min
 
-When the trial ends, the verdict is saved as `VERDICT.md` in a `.court/` folder inside the folder you ran it in. It has these parts:
+When the trial wraps up, the verdict is saved as `VERDICT.md` inside a `.court/` folder in your working directory. Here's what's inside:
 
-| Part                       | What it tells you                               |
-| -------------------------- | ----------------------------------------------- |
-| The verdict                | guilty or not guilty, and the vote count        |
-| How the jury voted         | each juror's vote with a one-line reason        |
-| Charges that stuck         | the prosecution's points the jury believed      |
-| What the defense got right | the strengths worth keeping                     |
-| Conditions for acquittal   | concrete things to do, each answering one juror |
-| The sentence               | the judge's closing call                        |
+| Part                       | What it tells you                                        |
+| -------------------------- | -------------------------------------------------------- |
+| The verdict                | guilty or not guilty, and the vote count                 |
+| How the jury voted         | each juror's vote with a one-line reason                 |
+| Charges that stuck         | the prosecution's points the jury believed               |
+| What the defense got right | the strengths worth keeping                              |
+| Conditions for acquittal   | specific action items, each addressing a juror's concern |
+| The sentence               | the judge's closing call                                 |
 
-Start with **Conditions for acquittal**. That is your to-do list: fix those, then run the same trial again and see whether the vote moves.
+Start with **Conditions for acquittal**. That's your to-do list: address those items, rerun the same trial, and see if the vote shifts.
 
-Treat the verdict as a structured second opinion from language models, not legal, financial or professional advice.
+Treat the verdict as a structured second opinion from AI models, not legal, financial, or professional advice.
 
 ## STEP 4. Seven trials for common decisions: 4 min
 
-Copy one, replace the parts in angle brackets with your own facts, and send it. The more numbers you give, the sharper the verdict.
+Copy any prompt below, fill in the angle brackets with your own facts, and send it. The more specific your numbers, the sharper the verdict.
 
-### 1. Quitting to go full time
+### 1. Quitting your job to go full-time
 
 ```claude-code
 /court Quit my job to work full time on <your project>. I have <months of savings> saved, <revenue or users so far>, and <what happens if it fails>.
 ```
 
-### 2. Launching at a price
+### 2. Testing a launch price
 
 ```claude-code
 /court Launch <product> at <price> for <who it is for>. <how many people asked for it>, <what competitors charge>, <what it costs me to deliver>.
@@ -135,7 +135,7 @@ Copy one, replace the parts in angle brackets with your own facts, and send it. 
 /court Start a <weekly/daily> <format> series about <topic> on <platform>. I have <followers>, <hours per week>, and my best post so far did <result>.
 ```
 
-### 4. Hiring or working with someone
+### 4. Hiring or bringing someone on
 
 ```claude-code
 /court Hire <role> at <cost per month> to take over <tasks>. Right now those tasks take me <hours per week> and bring in <result>.
@@ -153,7 +153,7 @@ Copy one, replace the parts in angle brackets with your own facts, and send it. 
 /court Stop <what I do now> and switch to <new direction>. Current numbers: <revenue, users or growth>. Why I want to switch: <reason>.
 ```
 
-### 7. Testing a belief (quick jury)
+### 7. Testing an assumption (quick jury)
 
 ```claude-code
 /court --quick "<a claim you believe, e.g. Reels get my account more reach than carousels>". My evidence so far: <what you have seen>.
@@ -161,29 +161,29 @@ Copy one, replace the parts in angle brackets with your own facts, and send it. 
 
 ## How a trial runs
 
-The Claude you talk to acts only as the clerk: it writes the case file, runs the steps and counts the votes, but never argues or votes. Everyone else is a separate subagent that sees only the case file.
+The Claude you talk to acts strictly as the clerk: it writes the case file, runs the steps, and counts the votes, but never argues or votes. Everyone else is a separate subagent that sees only the case file.
 
-1. **Openings**: the prosecution makes the strongest honest case that the idea fails; the defense, that it works.
-2. **Rebuttals**: each side answers the other.
+1. **Openings**: the prosecution makes the strongest realistic case that the idea will fail, and the defense argues why it'll work.
+2. **Rebuttals**: each side responds to the other's arguments.
 3. **Jury vote**: twelve jurors vote guilty or not guilty without seeing each other's votes, each through a different lens.
-4. **Ruling**: the judge writes the verdict, the charges that stuck, what the defense got right and the conditions for acquittal.
+4. **Ruling**: the judge writes the verdict, the charges that stuck, what the defense got right, and the conditions for acquittal.
 
-The twelve lenses are an accountant, a first-time customer, a competitor, a retired judge, a teenager, an engineer, a small-business owner, a statistician, a parent, an investor, a designer and a lawyer. With a smaller jury, the jurors are picked at random (add `--seed` to repeat the same picks).
+The twelve lenses are an accountant, a first-time customer, a competitor, a retired judge, a teenager, an engineer, a small-business owner, a statistician, a parent, an investor, a designer, and a lawyer. With a smaller jury, the jurors are picked at random (add `--seed` to reproduce the same mix).
 
 ## When something goes wrong
 
-| What you see                         | Why                                                      | Fix                                                                       |
-| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `/court` is not recognized           | the skill is not in the skills folder, or not loaded yet | check `~/.claude/skills/court/SKILL.md` exists, then run `/reload-skills` |
-| it asks you to approve every file    | accept-edits mode is off                                 | press Shift+Tab before the trial                                          |
-| you are close to your usage limit    | a full trial is 17 subagent runs                         | use `--quick` or a smaller `--jury`                                       |
-| `python3: command not found`         | the skill's bookkeeping script needs Python 3            | install Python 3, then run the trial again                                |
-| a juror shows NO VOTE                | that juror failed twice                                  | run the trial again                                                       |
-| the verdict misses something obvious | the jurors only know what is in your case                | add the missing facts to your `/court` message                            |
+| What you see                         | Why                                                        | Fix                                                                              |
+| ------------------------------------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `/court` isn't recognized            | the skill isn't in the skills folder, or hasn't loaded yet | confirm that `~/.claude/skills/court/SKILL.md` exists, then run `/reload-skills` |
+| it asks you to approve every file    | accept-edits mode is off                                   | press Shift+Tab before the trial                                                 |
+| you're close to your usage limit     | a full trial uses 17 subagent runs                         | use `--quick` or a smaller `--jury`                                              |
+| `python3: command not found`         | the skill's bookkeeping script needs Python 3              | install Python 3, then run the trial again                                       |
+| a juror shows NO VOTE                | that juror failed twice                                    | run the trial again                                                              |
+| the verdict misses something obvious | the jurors only know what's in your case                   | add the missing facts to your `/court` message                                   |
 
 ## Credit
 
-The court skill is made by Alex Chen (@nocodealex), who asks for this credit in videos and posts: /court skill by Alex Chen (@nocodealex), github.com/alexyc9381/court-skill. It is not made by Anthropic.
+The court skill was created by Alex Chen (@nocodealex), who asks for this credit in videos and posts: /court skill by Alex Chen (@nocodealex), github.com/alexyc9381/court-skill. It isn't made by Anthropic.
 
 ## Official links
 

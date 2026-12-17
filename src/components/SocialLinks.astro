@@ -45,7 +45,7 @@ const items = [
         <a href={i.href} rel={i.external ? 'me noopener' : undefined} target={i.external ? '_blank' : undefined}>
           {variant !== 'text' && <Icon name={i.icon} size={variant === 'icons' ? 20 : 17} />}
           {variant === 'icons' ? <span class="sr-only">{i.short}</span> : <span>{i.label}</span>}
-          {i.external && <span class="sr-only">(opens in a new window)</span>}
+          {i.external && <span class="sr-only"> (opens in a new tab)</span>}
         </a>
       </li>
     ))}

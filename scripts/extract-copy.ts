@@ -198,7 +198,8 @@ for (const [title, path] of PAGES) {
 
   const keep: (Item & { id: string; src: string })[] = [];
   for (const it of items) {
-    const text = norm(it.text);
+    // the local build prints localhost; show the address the live site and PDFs use
+    const text = norm(it.text).replace(/http:\/\/localhost:4321/g, 'https://gosbhs12.github.io/sung-creator');
     if (!hasWords(text)) continue;
     if (taxonomyLabels.has(text) || taxonomyLabels.has(text.replace(/\s*\d+$/, ''))) continue; // listed under "Filter and tag labels"
     const key = `${it.kind}|${text.replace(/\d+/g, 'N')}`; // "2 min read" and "3 min read" are one string
@@ -330,7 +331,8 @@ for (const f of ONLY ? guideFiles.filter((g) => g.endsWith(`-${ONLY}.mdx`)) : gu
     add('link title (≤40)', l.title);
     add('link subtitle (≤60)', l.sub);
   }
-  const lines = m[2].split('\n');
+  // drop the generated-file note ({/* … */}) so it is not reviewed as copy
+  const lines = m[2].replace(/^\{\/\*[\s\S]*?\*\/\}\s*$/m, '').split('\n');
   let para: string[] = [];
   const flush = () => {
     if (para.length) add('paragraph', para.join(' '));

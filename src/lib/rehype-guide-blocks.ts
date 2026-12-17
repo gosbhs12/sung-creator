@@ -162,7 +162,7 @@ function linkCards(links: Link[]): HNode {
           h('span', { className: ['linkbtn__sub'] }, [t(sub)]),
         ]),
         h('span', { className: ['linkbtn__go'] }, [icon('arrow-up-right', 18)]),
-        h('span', { className: ['sr-only'] }, [t('(opens in a new window)')]),
+        h('span', { className: ['sr-only'] }, [t(' (opens in a new tab)')]),
       ]);
     }),
   );

@@ -138,7 +138,7 @@ async function onSubmit(e: SubmitEvent) {
     console.warn('[subscribe] PUBLIC_SUBSCRIBE_ENDPOINT is not set; email was not stored (dev mode).');
 
   form.reset();
-  setMessage(form, 'ok', "You're in! Every guide and PDF is now unlocked.");
+  setMessage(form, 'ok', 'You’re in! Every guide and PDF is now unlocked.');
   markUnlocked(result.downloadToken);
 }
 
