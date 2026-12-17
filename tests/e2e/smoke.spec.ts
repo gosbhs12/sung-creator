@@ -6,14 +6,13 @@ const PUBLISHED = [
   'reels-first-3-seconds',
   'weekly-content-calendar',
   'claude-code-token-savers',
-  'claude-code-starter-five',
   'claude-editing-skills',
   'find-skills',
   'claude-code-must-have-skills',
   'grok-trading-team',
-  'idea-on-trial',
 ];
-const SCHEDULED = ['caption-first-line', 'best-time-to-post'];
+// dated after the test build's PUBLISH_NOW (2026-12-14)
+const SCHEDULED = ['caption-first-line', 'best-time-to-post', 'claude-code-starter-five', 'idea-on-trial'];
 
 /** Absolute URL for a path relative to the project's base (never start with '/'). */
 const at = (baseURL: string, rel: string) => new URL(rel, baseURL).toString();

@@ -1,24 +1,34 @@
 ---
 title: '3 free tools that make your Claude Code limit last longer'
 summary: 'Hitting your Claude Code limit by lunch? Ponytail, Graphify and Headroom each plug a different token leak. Install all three and check the savings yourself.'
-lead: 'You run out of Claude Code usage halfway through the day and have no idea where it went. Most of it leaks in three places: extra code Claude writes that the task never needed, files it reads while hunting for the right one, and raw logs sent to the model in full. This guide sets up a free tool for each leak and shows you how to verify they''re actually working.'
-inside: 'Check your setup, see what each tool cuts, install Ponytail, Graphify, and Headroom, verify they''re active, and read the savings numbers without fooling yourself.'
-publishDate: 2026-12-14
-tools: [claude-code]
-topics: [tokens, setup]
+lead: "You run out of Claude Code usage halfway through the day and have no idea where it went. Most of it leaks in three places: extra code Claude writes that the task never needed, files it reads while hunting for the right one, and raw logs sent to the model in full. This guide sets up a free tool for each leak and shows you how to verify they're actually working."
+inside: "Check your setup, see what each tool cuts, install Ponytail, Graphify, and Headroom, verify they're active, and read the savings numbers without fooling yourself."
+publishDate: '2026-12-14'
+tools:
+  - 'claude-code'
+topics:
+  - 'tokens'
+  - 'setup'
 freeSections: 1
 starter:
   title: 'let Claude Code install and check all three for you'
   intro: 'Open Claude Code in any project and paste this. It asks before installing anything and stops if a step fails.'
-  tool: claude-code
-  prompt: |
-    You are setting up three free tools that cut my Claude Code token use: Ponytail, Graphify and Headroom.
+  tool: 'claude-code'
+  prompt: 'You are setting up three free tools that cut my Claude Code token use: Ponytail, Graphify and Headroom.
+
     My computer: <macOS or Windows>
+
     1. Check what I already have and show versions: claude, uv, python3, graphify, headroom.
+
     2. For anything missing, show me the official install command and wait for my OK before running it.
+
     3. After installing, verify each one: claude plugin list shows ponytail enabled; graphify-out/ exists after /graphify . in this project; headroom doctor passes.
+
     4. If a check fails, stop and tell me the exact error and the likely fix.
+
     Finish with 3 lines: what is installed, what is verified, and that I should open Claude Code with "headroom wrap claude" from now on.
+
+    '
 links:
   - title: 'Ponytail'
     url: 'https://github.com/DietrichGebert/ponytail'
@@ -33,11 +43,13 @@ links:
     url: 'https://code.claude.com/docs/en/costs'
     sub: 'Official guide'
 pdf:
-  file: /pdfs/claude-code-token-savers.pdf
+  file: '/pdfs/claude-code-token-savers.pdf'
   sizeKB: 604
   pages: 15
 draft: false
 ---
+
+{/* Generated from guides/claude-code-token-savers.yaml by `pnpm guide:build`. Edit the YAML, not this file. */}
 
 ## Quick Start
 
@@ -92,11 +104,11 @@ Close your terminal and open a new one, then run `uv --version` again. A fresh t
 
 All three claim to "save tokens," but they target different parts of a session, so they never get in each other's way. Take a quick look before installing.
 
-| Tool     | Where it runs                                 | What it cuts                                                          | Published claim (project's own)                    |
-| -------- | --------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| Tool     | Where it runs                                 | What it cuts                                                               | Published claim (project's own)                    |
+| -------- | --------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
 | Ponytail | a Claude Code plugin (skill + slash commands) | what Claude writes: extra code the task didn't need, and the tokens for it | 45% fewer output tokens, 26% lower cost (39 tasks) |
-| Graphify | a skill plus a command-line tool              | what Claude reads while searching: it queries a map instead of files  | no token figure published                          |
-| Headroom | a small proxy on your own computer | what gets sent: tool output, logs, and files are compressed first | 21% to 57% depending on the task |
+| Graphify | a skill plus a command-line tool              | what Claude reads while searching: it queries a map instead of files       | no token figure published                          |
+| Headroom | a small proxy on your own computer            | what gets sent: tool output, logs, and files are compressed first          | 21% to 57% depending on the task                   |
 
 Installing only one leaves the other two leaks open. Ponytail alone still lets Claude read half the repo; Graphify alone still sends a 600-line log to the model in full.
 
@@ -248,16 +260,16 @@ The tools help, but these built-in habits often save more:
 
 ## When something goes wrong
 
-| What you see                                    | Why                                                         | Fix                                                                |
-| ----------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| `uv: command not found` | uv isn't installed, or your terminal window predates the install | run the uv installer from Step 1, then open a new terminal |
-| `graphify` or `headroom`: command not found | uv's tool folder isn't on your PATH yet | `uv tool update-shell`, then open a new terminal |
-| Ponytail doesn't show up in Claude Code | the session was open before the install | start a new session, or run `/reload-plugins` |
-| `/graphify` isn't recognized | the skill wasn't registered | run `graphify install`, then restart Claude Code |
-| Graphify answers about code you already changed | the map is out of date | run `/graphify . --update`, or `graphify hook install` to automate it |
-| `headroom savings` comes back empty | Claude Code was launched without the proxy | open it with `headroom wrap claude` |
-| `CERTIFICATE_VERIFY_FAILED`                     | a work network inspects HTTPS traffic                       | set `HEADROOM_CA_BUNDLE` to your company's certificate file        |
-| the Ponytail status bar is missing in VS Code | the bar doesn't show up in the VS Code panel or `claude -p` | expected behavior; type `/ponytail` to check the level instead |
+| What you see                                    | Why                                                              | Fix                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `uv: command not found`                         | uv isn't installed, or your terminal window predates the install | run the uv installer from Step 1, then open a new terminal            |
+| `graphify` or `headroom`: command not found     | uv's tool folder isn't on your PATH yet                          | `uv tool update-shell`, then open a new terminal                      |
+| Ponytail doesn't show up in Claude Code         | the session was open before the install                          | start a new session, or run `/reload-plugins`                         |
+| `/graphify` isn't recognized                    | the skill wasn't registered                                      | run `graphify install`, then restart Claude Code                      |
+| Graphify answers about code you already changed | the map is out of date                                           | run `/graphify . --update`, or `graphify hook install` to automate it |
+| `headroom savings` comes back empty             | Claude Code was launched without the proxy                       | open it with `headroom wrap claude`                                   |
+| `CERTIFICATE_VERIFY_FAILED`                     | a work network inspects HTTPS traffic                            | set `HEADROOM_CA_BUNDLE` to your company's certificate file           |
+| the Ponytail status bar is missing in VS Code   | the bar doesn't show up in the VS Code panel or `claude -p`      | expected behavior; type `/ponytail` to check the level instead        |
 
 ## Why you want all three
 

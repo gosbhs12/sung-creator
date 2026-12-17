@@ -1,0 +1,203 @@
+---
+title: 'Install just these 5 in Claude Code'
+summary: 'Five add-ons for Claude Code: memory between sessions, free models, setup advice, a fresh-eyes design review and ready-made UI.'
+lead: 'Every new Claude Code session starts from zero, your limit runs out mid-task, and you are never sure what else to install. These five add-ons each fix one of those, and every one is free to start. Here is what each does, the exact install command, how to check it worked and the first thing to try.'
+inside: 'Check your setup, then install Claude-Mem, FreeLLMAPI, Claude Code Setup, the Elephant-Goldfish Model and the 21st.dev MCP, and try each one once.'
+publishDate: '2026-12-17'
+tools:
+  - 'claude-code'
+topics:
+  - 'setup'
+  - 'skills'
+freeSections: 1
+starter:
+  title: 'let Claude Code install and check all five for you'
+  intro: 'Open Claude Code in a project and paste this. It asks before installing anything and stops if a step fails.'
+  tool: 'claude-code'
+  prompt:
+    'Help me install five Claude Code add-ons, one at a time: Claude-Mem, FreeLLMAPI, Claude Code Setup, the Elephant-Goldfish Model and the 21st.dev MCP.
+
+    My computer: <macOS or Windows>
+
+    1. First show my versions: claude --version and node --version.
+
+    2. For each add-on, show me the official install command from its GitHub page and wait for my OK before running it.
+
+    3. After each install, tell me how to check it worked and run that check.
+
+    4. If anything fails, stop and show me the exact error and the likely fix.
+
+    Finish with a short list: installed, verified, and what to try first for each.'
+links:
+  - title: 'Claude-Mem'
+    url: 'https://github.com/thedotmack/claude-mem'
+    sub: 'Memory between sessions'
+  - title: 'FreeLLMAPI'
+    url: 'https://github.com/tashfeenahmed/freellmapi'
+    sub: 'Free models, one address'
+  - title: 'Elephant-Goldfish Model'
+    url: 'https://github.com/google/elephant-goldfish-model'
+    sub: 'Fresh-eyes design review'
+  - title: '21st.dev MCP'
+    url: 'https://21st.dev/mcp'
+    sub: 'Ready-made UI components'
+pdf:
+  file: '/pdfs/claude-code-starter-five.pdf'
+  sizeKB: 496
+  pages: 11
+draft: false
+---
+
+{/* Generated from guides/claude-code-starter-five.yaml by `pnpm guide:build`. Edit the YAML, not this file. */}
+
+## Quick Start
+
+Before installing anything, check the two programs these add-ons need. Open a terminal (the Terminal app on a Mac, PowerShell on Windows) and run:
+
+```terminal
+claude --version
+node --version
+```
+
+- **Claude Code** should print a version such as `2.1.211 (Claude Code)`. Claude-Mem needs 2.1.139 or newer, and installing plugins from inside Claude Code needs 2.1.339 or newer. If `claude` is not found, install it with the line below.
+- **Node.js** should be 22.12 or newer (or 20.19 or newer if you are on version 20). If it is missing or older, download the LTS version from [nodejs.org](https://nodejs.org/).
+- **A paid Claude plan**: Claude Code needs Pro, Max or a team plan; the free plan does not include it.
+
+```terminal
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+That is the official installer for macOS and Linux. On Windows, use the PowerShell line from the [Claude Code setup page](https://code.claude.com/docs/en/setup).
+
+- **Why only five**: every add-on you install adds work to each session. Five that you actually use beat twenty you forget about.
+- **Time**: about 20 minutes for all five.
+
+## STEP 1. Claude-Mem: remember across sessions: 4 min
+
+Claude Code forgets everything when a session ends, so you explain the project again every morning. Claude-Mem watches what Claude does while you work, saves short notes about it on your computer, and hands the relevant ones to the next session.
+
+```terminal
+npx claude-mem install
+```
+
+Then quit Claude Code and start a new session. Check that the background worker is running:
+
+```terminal
+npx claude-mem doctor
+```
+
+Memory kicks in from your **second** session in a project. Work as usual today; tomorrow, start a new session and ask:
+
+```claude-code
+What did we work on last time in this project, and what was left unfinished?
+```
+
+- Do not install it with `npm install -g claude-mem`: that only installs the developer kit, without the parts that make memory work.
+- Notes are stored in `~/.claude-mem/` on your computer. Wrap anything sensitive in `<private>` tags and it is left out.
+- It sends anonymous usage statistics by default. Turn them off with `npx claude-mem telemetry disable`.
+- Cloud Sync is optional and paid; you do not need it for memory on one computer.
+
+## STEP 2. FreeLLMAPI: free models through one address: 5 min
+
+When your Claude limit runs out, FreeLLMAPI lets you keep going on free AI models. It runs on your computer, collects the free plans of many AI providers behind one address, and lets Claude Code talk to them.
+
+Read this first: the answers come from **free models from other providers**, not from Anthropic's Claude, even if the model name looks like Claude. The project describes itself as a tool for personal experimentation, and your prompts go to whichever provider it picks. Use it for light tasks, not for private code.
+
+On a Mac with Docker running, install it with one line:
+
+```terminal
+curl -fsSL https://freellmapi.co/install.sh | bash
+```
+
+On Windows, install the signed app from the Microsoft Store instead. Then open the dashboard at `http://localhost:3001`, add the free API keys of the providers you want on the **Keys** page, and copy your single FreeLLMAPI key from the top of that page.
+
+Start Claude Code through it (this keeps your keys out of config files, and plain `claude` keeps working as before):
+
+```terminal
+npx freellmapi launch
+```
+
+Give it a small task to see it working. Expect slower answers late in the day, when the best free models hit their daily caps.
+
+## STEP 3. Claude Code Setup: get automation ideas for your project: 3 min
+
+You have probably heard of hooks, skills, MCP servers and subagents, but not which ones your project needs. Claude Code Setup is an official Anthropic plugin that reads your project and recommends the top one or two of each. It only reads; it changes nothing.
+
+```claude-code
+/plugin install claude-code-setup@claude-plugins-official
+```
+
+If Claude Code cannot find it by that name, open `/plugin`, go to **Discover** and search for "setup". Then, in your project, ask:
+
+```claude-code
+Recommend automations for this project.
+```
+
+You get a short list across hooks, skills, MCP servers, subagents and slash commands. Install only what you would use this week.
+
+## STEP 4. Elephant-Goldfish Model: a fresh-eyes design review: 4 min
+
+When you plan something with Claude for an hour, it starts agreeing with its own plan. This plugin from Google splits the work: an "elephant" session with all the context writes the design, and "goldfish" reviewers that have never seen your conversation read it cold, the way a new teammate would.
+
+```terminal
+claude plugin marketplace add google/elephant-goldfish-model
+claude plugin install egm@egm
+```
+
+Start a new Claude Code session, then point it at a design document:
+
+```claude-code
+/egm:egm-review <path to your design doc, e.g. docs/designs/webhooks.md>
+```
+
+No design doc yet? Start from an idea instead:
+
+```claude-code
+/egm-brainstorm <your idea, e.g. Add webhook delivery to this project.>
+```
+
+- The fresh reviewers are extra subagents, so a review uses more of your limit than a normal question.
+- If your setup cannot start subagents, the review stops instead of pretending.
+- It is open source but not an officially supported Google product, and a review does not replace code review or tests.
+
+## STEP 5. 21st.dev MCP: ready-made UI components: 4 min
+
+Ask Claude for a pricing section and you get the same plain boxes every time. The 21st.dev MCP lets Claude search a large library of polished React and Tailwind components and drop the code into your project.
+
+```terminal
+npx @21st-dev/cli@latest init --client claude --write
+```
+
+The first time Claude uses it, a browser window opens to sign in to 21st.dev. Then try:
+
+```claude-code
+Using 21st, find a pricing section component that fits this page and add it.
+```
+
+- Check the plan before you rely on it: the free plan is limited (a couple of copies a day), unlimited component retrieval starts on the Builder plan, and AI generation needs a plan with AI credits. Prices are on [21st.dev/pricing](https://21st.dev/pricing).
+- If you see `ai_subscription_required`, retrying will not help: generation is not included in your plan.
+
+## When something goes wrong
+
+| What you see                                   | Why                                                                 | Fix                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------- |
+| `claude` or `node`: command not found          | not installed, or the terminal was open before the install          | install it (Quick Start), then open a new terminal      |
+| Claude-Mem does not seem to remember           | memory starts from the second session, or the worker is not running | start a new session; run `npx claude-mem doctor`        |
+| you installed Claude-Mem with `npm install -g` | that is only the developer kit                                      | run `npx claude-mem install` instead                    |
+| the FreeLLMAPI dashboard does not open         | the Docker container is not running                                 | start Docker, then open `http://localhost:3001` again   |
+| a new plugin does not show up                  | the session was open before the install                             | start a new session, or run `/reload-plugins`           |
+| the Elephant-Goldfish review stops             | your setup cannot start subagents                                   | run it in a normal Claude Code terminal session         |
+| `ai_subscription_required` from 21st           | AI generation is not in your 21st.dev plan                          | use search and existing components, or upgrade the plan |
+
+## Keep what you use
+
+Give each add-on a week. If you did not use one, remove it: open `/plugin` and uninstall it, or turn off an MCP server with `/mcp`. Fewer add-ons means lighter sessions and a limit that lasts longer.
+
+## Official links
+
+- Claude-Mem: [github.com/thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) and [docs.claude-mem.ai](https://docs.claude-mem.ai/installation)
+- FreeLLMAPI: [github.com/tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi)
+- Claude Code Setup: [claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup)
+- Elephant-Goldfish Model: [github.com/google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model)
+- 21st.dev MCP: [21st.dev/mcp](https://21st.dev/mcp) and [github.com/21st-dev/magic-mcp](https://github.com/21st-dev/magic-mcp)
+- Claude Code plugins: [code.claude.com/docs/en/discover-plugins](https://code.claude.com/docs/en/discover-plugins)
