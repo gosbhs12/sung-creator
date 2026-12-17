@@ -284,6 +284,15 @@ test('GET /pdf without a valid token redirects to the guide gate', async () => {
   }
 });
 
+test('GET /pdf without a valid token returns to the form on the site the link came from', async () => {
+  const { env, deps } = pdfEnv({ SITES: 'gamdo=https://gamdo.my/guides/{slug}#gate, bad=javascript:alert(1)' });
+  const loc = async (q: string) => (await handle(getPdf(`/pdf/find-skills${q}`), env, deps)).headers.get('Location');
+  assert.equal(await loc('?s=gamdo&t=bad'), 'https://gamdo.my/guides/find-skills#gate');
+  // unknown or unsafe site keys fall back to the main site
+  assert.equal(await loc('?s=other'), 'https://gosbhs12.github.io/sung-creator/guides/find-skills/#gate');
+  assert.equal(await loc('?s=bad'), 'https://gosbhs12.github.io/sung-creator/guides/find-skills/#gate');
+});
+
 test('GET /pdf hides scheduled and unknown guides, rejects bad slugs, 503 when not configured', async () => {
   const { env, deps } = pdfEnv();
   const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);

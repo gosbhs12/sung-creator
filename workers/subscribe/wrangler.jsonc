@@ -7,13 +7,15 @@
   "observability": { "enabled": true },
   "vars": {
     // Pages origin(s) allowed to call this Worker (CORS). Add your custom domain here later.
-    "ALLOWED_ORIGINS": "https://gosbhs12.github.io,http://localhost:4321",
+    "ALLOWED_ORIGINS": "https://gosbhs12.github.io,http://localhost:4321,https://gamdo.my,https://www.gamdo.my,http://localhost:3000",
     // Hostnames Turnstile must report back. Must match the widget's hostname list.
-    "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost",
+    "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost,gamdo.my,www.gamdo.my",
     // rerify endpoint that sends the welcome / new-guide mail. Leave empty to only store.
     "RERIFY_WEBHOOK_URL": "",
     // Public site root; a PDF link without a valid token redirects to the guide's email gate here.
     "SITE_URL": "https://gosbhs12.github.io/sung-creator",
+    // other sites that use the same form and PDFs (see SITES in src/download.ts)
+    "SITES": "gamdo=https://gamdo.my/guides/{slug}#gate",
   },
   // Secrets (never in this file):
   //   npx wrangler@4 secret put TURNSTILE_SECRET

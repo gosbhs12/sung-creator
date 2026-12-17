@@ -71,6 +71,25 @@ export interface DownloadEnv {
   DOWNLOAD_SECRET?: string;
   /** Public site root for redirects, e.g. https://gosbhs12.github.io/sung-creator */
   SITE_URL?: string;
+  /**
+   * Other sites that link to the same PDFs, as `key=url-template` pairs separated by commas, e.g.
+   * `gamdo=https://gamdo.my/guides/{slug}#gate`. A link with `?s=<key>` sends a visitor without a valid
+   * pass back to that site's form instead of SITE_URL. Unknown keys fall back to SITE_URL.
+   */
+  SITES?: string;
+}
+
+/** Where to send a visitor without a valid pass: the form on the site the link came from. */
+export function gateUrl(env: DownloadEnv, siteKey: string | null, slug: string): string | null {
+  for (const pair of (env.SITES ?? '').split(',')) {
+    const i = pair.indexOf('=');
+    if (i > 0 && siteKey && pair.slice(0, i).trim() === siteKey) {
+      const tpl = pair.slice(i + 1).trim();
+      if (/^https?:\/\//.test(tpl)) return tpl.replace('{slug}', slug);
+    }
+  }
+  const site = (env.SITE_URL ?? '').replace(/\/$/, '');
+  return site ? `${site}/guides/${slug}/#gate` : null;
 }
 
 const text = (status: number, body: string) =>
@@ -83,8 +102,8 @@ export async function handlePdf(url: URL, env: DownloadEnv, now: Date): Promise<
 
   const token = url.searchParams.get('t') ?? '';
   if (!(await verifyDownloadToken(env.DOWNLOAD_SECRET, token, now))) {
-    const site = (env.SITE_URL ?? '').replace(/\/$/, '');
-    if (site) return Response.redirect(`${site}/guides/${slug}/#gate`, 302);
+    const back = gateUrl(env, url.searchParams.get('s'), slug);
+    if (back) return Response.redirect(back, 302);
     return text(403, 'This download is for subscribers. Enter your email on the guide page to get the link.');
   }
 
