@@ -1,7 +1,7 @@
 export const PDF_NAME_PREFIX = 'Sung';
 
 /** Human-readable download filename, e.g. 'Sung_Onboarding-checklist.pdf'. */
-export function pdfDownloadName(title: string, slug: string): string {
+export function pdfDownloadName(title: string, slug: string, prefix: string = PDF_NAME_PREFIX): string {
   const cleaned = title
     .normalize('NFC')
     .replace(/[\\/:*?"<>|]/g, '')
@@ -9,7 +9,7 @@ export function pdfDownloadName(title: string, slug: string): string {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${PDF_NAME_PREFIX}_${cleaned || slug}.pdf`;
+  return `${prefix}_${cleaned || slug}.pdf`;
 }
 
 /**

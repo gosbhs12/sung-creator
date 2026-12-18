@@ -79,6 +79,14 @@ export interface DownloadEnv {
   SITES?: string;
 }
 
+/** Site keys configured in SITES (e.g. ['gamdo']). */
+export function siteKeys(env: DownloadEnv): string[] {
+  return (env.SITES ?? '')
+    .split(',')
+    .map((pair) => pair.slice(0, pair.indexOf('=')).trim())
+    .filter((k) => /^[a-z0-9-]+$/.test(k));
+}
+
 /** Where to send a visitor without a valid pass: the form on the site the link came from. */
 export function gateUrl(env: DownloadEnv, siteKey: string | null, slug: string): string | null {
   for (const pair of (env.SITES ?? '').split(',')) {
@@ -113,10 +121,17 @@ export async function handlePdf(url: URL, env: DownloadEnv, now: Date): Promise<
   // unknown guide, or a scheduled guide before its publish date (KST)
   if (!entry || entry.publishDate > todayKST(now)) return text(404, 'Not found');
 
-  const pdf = await env.PDFS.get(`${slug}.pdf`, 'arrayBuffer');
+  // A known site (?s=gamdo) gets its own design from `<site>/<slug>.pdf` when one is uploaded,
+  // otherwise the shared `<slug>.pdf`.
+  const site = url.searchParams.get('s') ?? '';
+  const own = siteKeys(env).includes(site);
+  const pdf =
+    (own ? await env.PDFS.get(`${site}/${slug}.pdf`, 'arrayBuffer') : null) ??
+    (await env.PDFS.get(`${slug}.pdf`, 'arrayBuffer'));
   if (!pdf) return text(404, 'Not found');
 
-  const name = pdfDownloadName(entry.title, slug);
+  const prefix = own ? site.charAt(0).toUpperCase() + site.slice(1) : undefined;
+  const name = pdfDownloadName(entry.title, slug, prefix);
   const ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
   const disposition = url.searchParams.get('dl') === '1' ? 'attachment' : 'inline';
   return new Response(pdf, {

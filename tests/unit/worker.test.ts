@@ -293,6 +293,29 @@ test('GET /pdf without a valid token returns to the form on the site the link ca
   assert.equal(await loc('?s=bad'), 'https://gosbhs12.github.io/sung-creator/guides/find-skills/#gate');
 });
 
+test('GET /pdf with ?s=gamdo serves the gamdo design and name, falling back to the shared file', async () => {
+  const sites = 'gamdo=https://gamdo.my/guides/{slug}#gate';
+  const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
+  const withOwn = pdfEnv({
+    SITES: sites,
+    PDFS: fakeKv({ 'index.json': manifest, 'find-skills.pdf': '%PDF sung', 'gamdo/find-skills.pdf': '%PDF gamdo' }),
+  });
+  const res = await handle(getPdf(`/pdf/find-skills?t=${t}&s=gamdo&dl=1`), withOwn.env, withOwn.deps);
+  assert.equal(await res.text(), '%PDF gamdo');
+  assert.match(res.headers.get('Content-Disposition') ?? '', /filename="Gamdo_Let-Claude-find-skills-for-you\.pdf"/);
+  const sung = await handle(getPdf(`/pdf/find-skills?t=${t}`), withOwn.env, withOwn.deps);
+  assert.equal(await sung.text(), '%PDF sung');
+  // no gamdo file uploaded yet: the shared one
+  const shared = pdfEnv({ SITES: sites });
+  assert.equal(
+    await (await handle(getPdf(`/pdf/find-skills?t=${t}&s=gamdo`), shared.env, shared.deps)).text(),
+    '%PDF-1.7 fake',
+  );
+  // unknown site keys never reach other KV keys
+  const odd = await handle(getPdf(`/pdf/find-skills?t=${t}&s=../index`), withOwn.env, withOwn.deps);
+  assert.equal(await odd.text(), '%PDF sung');
+});
+
 test('GET /pdf hides scheduled and unknown guides, rejects bad slugs, 503 when not configured', async () => {
   const { env, deps } = pdfEnv();
   const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
