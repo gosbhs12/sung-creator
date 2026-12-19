@@ -115,16 +115,20 @@ export async function handlePdf(url: URL, env: DownloadEnv, now: Date): Promise<
     return text(403, 'This download is for subscribers. Enter your email on the guide page to get the link.');
   }
 
-  const manifestText = await env.PDFS.get('index.json', 'text');
-  const manifest = manifestText ? (JSON.parse(manifestText) as Manifest) : {};
+  // A known site (?s=gamdo) keeps its own list at <site>/index.json for guides only it publishes;
+  // it is read on top of the shared index.json, so neither site's upload can drop the other's guides.
+  const site = url.searchParams.get('s') ?? '';
+  const own = siteKeys(env).includes(site);
+  const readManifest = async (key: string): Promise<Manifest> => {
+    const t = await env.PDFS!.get(key, 'text');
+    return t ? (JSON.parse(t) as Manifest) : {};
+  };
+  const manifest = { ...(await readManifest('index.json')), ...(own ? await readManifest(`${site}/index.json`) : {}) };
   const entry = manifest[slug];
   // unknown guide, or a scheduled guide before its publish date (KST)
   if (!entry || entry.publishDate > todayKST(now)) return text(404, 'Not found');
 
-  // A known site (?s=gamdo) gets its own design from `<site>/<slug>.pdf` when one is uploaded,
-  // otherwise the shared `<slug>.pdf`.
-  const site = url.searchParams.get('s') ?? '';
-  const own = siteKeys(env).includes(site);
+  // …and its own design from `<site>/<slug>.pdf` when one is uploaded, otherwise the shared `<slug>.pdf`.
   const pdf =
     (own ? await env.PDFS.get(`${site}/${slug}.pdf`, 'arrayBuffer') : null) ??
     (await env.PDFS.get(`${slug}.pdf`, 'arrayBuffer'));

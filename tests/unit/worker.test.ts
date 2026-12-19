@@ -316,6 +316,22 @@ test('GET /pdf with ?s=gamdo serves the gamdo design and name, falling back to t
   assert.equal(await odd.text(), '%PDF sung');
 });
 
+test('GET /pdf with ?s=gamdo also finds guides listed only in gamdo/index.json', async () => {
+  const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
+  const { env, deps } = pdfEnv({
+    SITES: 'gamdo=https://gamdo.my/guides/{slug}#gate',
+    PDFS: fakeKv({
+      'index.json': manifest,
+      'gamdo/index.json': JSON.stringify({ 'gamdo-only': { title: 'Only on Gamdo', publishDate: '2026-12-14' } }),
+      'gamdo/gamdo-only.pdf': '%PDF gamdo only',
+    }),
+  });
+  const res = await handle(getPdf(`/pdf/gamdo-only?t=${t}&s=gamdo`), env, deps);
+  assert.equal(await res.text(), '%PDF gamdo only');
+  // the Sung site does not see it
+  assert.equal((await handle(getPdf(`/pdf/gamdo-only?t=${t}`), env, deps)).status, 404);
+});
+
 test('GET /pdf hides scheduled and unknown guides, rejects bad slugs, 503 when not configured', async () => {
   const { env, deps } = pdfEnv();
   const t = await issueDownloadToken('download-secret', 'a@b.co', NOW);
