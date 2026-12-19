@@ -1,0 +1,193 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import SocialLinks from './SocialLinks.astro';
+import { NAV, CTA, LAYOUT } from '../site.config';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  /** guide focus mode: just the wordmark (not a link), nothing that leads off the page */
+  focus?: boolean;
+}
+const { focus = false } = Astro.props;
+const path = Astro.url.pathname;
+const links = NAV.filter((l) => !('footerOnly' in l && l.footerOnly)).map((l) => ({
+  ...l,
+  url: withBase(l.href),
+  active: path.startsWith(withBase(l.href)),
+}));
+---
+
+<header class:list={['nav', { 'nav--focus': focus }]} data-nav>
+  <div class="wrap nav__row">
+    <Logo link={!focus} />
+    {!focus && (
+      <>
+        <nav class="nav__links" aria-label="Main">
+          {links.map((l) => (
+            <a href={l.url} aria-current={l.active ? 'page' : undefined}>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        {LAYOUT.headerSocial && <SocialLinks variant="icons" class="nav__social" />}
+        <a class="btn btn--red btn--sm nav__cta" href={withBase('/#subscribe')}>
+          {CTA.subscribe}
+        </a>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-sheet" data-nav-toggle>
+          <span class="sr-only">Open menu</span>
+          <Icon name="menu" size={24} />
+        </button>
+      </>
+    )}
+  </div>
+  {!focus && (
+    <div class="nav__sheet" id="nav-sheet" hidden data-nav-sheet>
+      <nav class="wrap" aria-label="Mobile menu">
+        {links.map((l) => (
+          <a href={l.url} aria-current={l.active ? 'page' : undefined}>
+            {l.label}
+          </a>
+        ))}
+        <SocialLinks variant="pills" />
+        <a class="btn btn--red" href={withBase('/#subscribe')}>
+          {CTA.subscribe}
+        </a>
+      </nav>
+    </div>
+  )}
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const sheet = document.querySelector<HTMLElement>('[data-nav-sheet]');
+  if (toggle && sheet) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.sr-only')!.textContent = open ? 'Close menu' : 'Open menu';
+      sheet.hidden = !open;
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    sheet.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-nav);
+    height: var(--nav-h);
+    background: var(--color-nav-bg);
+    border-bottom: 1px solid var(--color-line);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  }
+  .nav__row {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    height: calc(var(--nav-h) - 1px);
+  }
+  .nav__links {
+    display: flex;
+    gap: 24px;
+    margin-left: auto;
+  }
+  .nav__links a {
+    position: relative;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    transition: color var(--dur-fast);
+  }
+  .nav__links a:hover,
+  .nav__links a[aria-current='page'] {
+    color: var(--color-text);
+  }
+  .nav__links a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+  }
+  .nav__toggle {
+    display: none;
+    margin-left: 4px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--color-text);
+  }
+  .nav__sheet {
+    position: absolute;
+    inset: var(--nav-h) 0 auto;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: var(--shadow-lift);
+  }
+  .nav__sheet nav {
+    display: grid;
+    gap: 4px;
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
+  .nav__sheet a:not(.btn) {
+    padding: 12px 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .nav__sheet .btn {
+    margin-top: 8px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav__sheet:not([hidden]) {
+      animation: nav-sheet-in var(--dur-base) var(--ease-out);
+    }
+  }
+  @keyframes nav-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  .nav__row :global(.nav__social) {
+    margin-left: -10px;
+  }
+  @media (max-width: 839px) {
+    .nav__links,
+    .nav__row :global(.nav__social) {
+      display: none;
+    }
+    .nav__cta {
+      margin-left: auto;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .nav__toggle {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 479px) {
+    .nav__cta {
+      display: none;
+    }
+    .nav__toggle {
+      margin-left: auto;
+    }
+  }
+</style>

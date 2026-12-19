@@ -1,0 +1,38 @@
+---
+/** Wordmark: the name in the display face with an accent full stop (reference: "Name."). */
+import { PROFILE } from '../site.config';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  inverse?: boolean;
+  /** false renders the wordmark as plain text (guide focus mode: no way off the page) */
+  link?: boolean;
+}
+const { inverse = false, link = true } = Astro.props;
+const Tag = link ? 'a' : 'span';
+const attrs = link ? { href: withBase('/'), 'aria-label': `${PROFILE.name} home` } : {};
+---
+
+<!-- prettier-ignore -->
+<Tag class:list={['brand', { 'brand--inverse': inverse }]} {...attrs}>{PROFILE.name}<span class="dot" aria-hidden="true">.</span></Tag>
+
+<style>
+  .brand {
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 22px;
+    line-height: 1.5;
+    letter-spacing: var(--tracking-heading);
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+  .brand--inverse {
+    color: var(--color-inverse-text);
+  }
+  .dot {
+    color: var(--color-accent-ink);
+  }
+  .brand--inverse .dot {
+    color: var(--color-accent);
+  }
+</style>

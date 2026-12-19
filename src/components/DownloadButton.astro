@@ -1,0 +1,148 @@
+---
+/**
+ * Printable PDF box. The file lives in a private bucket behind the Worker, so links are filled in
+ * by src/scripts/pdf-links.ts with the subscriber's signed pass. States (html[data-pdf], set in the
+ * head before first paint): locked (no email yet) · ready · needs-email · unavailable.
+ */
+import Icon from './Icon.astro';
+import { formatFileSize } from '../lib/pdf';
+import type { GuideFields } from '../content/schema';
+
+interface Props {
+  title: string;
+  slug: string;
+  pdf: GuideFields['pdf'];
+}
+const { slug, pdf } = Astro.props;
+const meta = [formatFileSize(pdf.sizeKB), pdf.pages ? `${pdf.pages} ${pdf.pages === 1 ? 'page' : 'pages'}` : null]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<div class="dl" id="pdf">
+  <!-- unlocked and holding a download pass -->
+  <div class="dl__open">
+    <div class="dl__info">
+      <span class="dl__icon" aria-hidden="true">
+        <Icon name="file" size={22} />
+      </span>
+      <span>
+        <b class="display">Printable PDF</b>
+        <small>{meta}</small>
+      </span>
+    </div>
+    <div class="dl__actions">
+      <a class="btn btn--red" href="#gate" data-pdf-link data-slug={slug} data-mode="download" rel="nofollow">
+        <Icon name="download" size={18} /> Download PDF
+      </a>
+      <a
+        class="btn btn--line"
+        href="#gate"
+        target="_blank"
+        rel="noopener nofollow"
+        data-pdf-link
+        data-slug={slug}
+        data-mode="open"
+      >
+        <Icon name="eye" size={18} /> Open in a new tab
+      </a>
+    </div>
+  </div>
+  <!-- unlocked before PDFs needed a pass: one more email check -->
+  <a class="dl__note dl__again" href="#gate">
+    <Icon name="mail" size={18} />
+    <span>Enter your email again to get the PDF ({meta}).</span>
+  </a>
+  <!-- no download service configured yet -->
+  <p class="dl__note dl__soon">
+    <Icon name="file" size={18} />
+    <span>The printable PDF is coming soon.</span>
+  </p>
+  <!-- locked -->
+  <a class="dl__note dl__locked" href="#gate">
+    <Icon name="lock" size={18} />
+    <span>Enter your email to get the printable PDF ({meta})</span>
+  </a>
+</div>
+
+<script>
+  import { bindPdfLinks } from '../scripts/pdf-links';
+  bindPdfLinks();
+</script>
+
+<style>
+  .dl {
+    margin-top: 48px;
+  }
+  .dl__open {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    border: 1px solid var(--color-line-accent);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .dl__info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dl__info b {
+    display: block;
+    font-size: 18px;
+  }
+  .dl__info small {
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+  }
+  .dl__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-inline);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+  }
+  .dl__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .dl__actions .btn {
+    min-height: 48px;
+    padding: 11px 20px;
+  }
+  .dl__note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-card);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .dl__locked:hover {
+    color: var(--color-text);
+    border-color: var(--color-accent-ink);
+  }
+  /* one state at a time: locked until the email, then ready / needs-email / unavailable */
+  .dl__again,
+  .dl__soon {
+    display: none;
+  }
+  :global(html.is-unlocked) .dl__locked {
+    display: none;
+  }
+  :global(html.is-unlocked[data-pdf='ready']) .dl__open {
+    display: flex;
+  }
+  :global(html.is-unlocked[data-pdf='needs-email']) .dl__again,
+  :global(html.is-unlocked[data-pdf='unavailable']) .dl__soon {
+    display: flex;
+  }
+</style>

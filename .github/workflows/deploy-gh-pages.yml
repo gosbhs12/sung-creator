@@ -1,0 +1,62 @@
+# Builds the static site and publishes it to GitHub Pages.
+# Runs on every push to main, every day at 00:05 KST (so scheduled guides go live
+# on their publishDate), and on demand.
+# One-time repo setup: Settings → Pages → Source: "GitHub Actions".
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    # feat/gamdo-guides: pre-merge deploy (the github-pages environment allows it).
+    # Remove it after the branch is merged. Schedules only run from main.
+    branches: [main, feat/gamdo-guides]
+  schedule:
+    # 00:05 KST = 15:05 UTC (previous day). Change here to publish at another hour.
+    - cron: '5 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Build
+        run: pnpm build
+        env:
+          # base_url/base_path follow the repo name and any custom domain automatically.
+          PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}
+          PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          PUBLIC_SUBSCRIBE_ENDPOINT: ${{ vars.PUBLIC_SUBSCRIBE_ENDPOINT }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          # Pages sometimes sits in "syncing_files" for >10 min (the default); give it 20.
+          timeout: 1200000

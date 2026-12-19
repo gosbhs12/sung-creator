@@ -1,0 +1,157 @@
+---
+/**
+ * Hero cards: the latest real guides as cards (reference: the creator's own reels marquee).
+ * The second copy of the set only exists for the seamless loop, so it is hidden from
+ * assistive tech and the tab order.
+ */
+import { TOPICS } from '../content/schema';
+import type { Guide } from '../lib/guides';
+
+interface Props {
+  guides: Guide[];
+}
+const { guides } = Astro.props;
+const cards = guides.slice(0, 4).map((g, i) => ({
+  red: i === 0, // the newest guide gets the accent card
+  url: g.url,
+  kicker: TOPICS[g.data.topics[0]],
+  title: g.data.title,
+  meta: `${g.minutes} min read`,
+}));
+const loop = cards.length >= 3 ? [...cards, ...cards] : cards;
+---
+
+{cards.length > 0 && (
+  <div class="cards">
+    <span class="pen-note cards__label">latest guides</span>
+    <div class="cards__viewport">
+      <ul class:list={['cards__track', { 'cards__track--loop': loop.length > cards.length }]} role="list">
+        {loop.map((c, i) => {
+          const copy = i >= cards.length;
+          return (
+            <li aria-hidden={copy ? 'true' : undefined}>
+              <a class:list={['card', { 'card--red': c.red }]} href={c.url} tabindex={copy ? -1 : undefined}>
+                <span class="card__kicker">{c.kicker}</span>
+                <span class="card__title">{c.title}</span>
+                <span class="card__meta">{c.meta}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+    <span class="sticker cards__sticker" aria-hidden="true">
+      new every morning
+    </span>
+  </div>
+)}
+
+<style>
+  .cards {
+    position: relative;
+    padding: 8px 0 0;
+  }
+  .cards__viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, var(--color-text) 3%, var(--color-text) 94%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--color-text) 3%, var(--color-text) 94%, transparent);
+  }
+  .cards__track {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    list-style: none;
+    width: max-content;
+    padding: 10px 0 30px 14px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cards__track--loop {
+      animation: reelscroll 38s linear infinite;
+    }
+    .cards:hover .cards__track {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes reelscroll {
+    to {
+      transform: translateX(calc(-50% - 9px));
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    width: 220px;
+    aspect-ratio: 4 / 5;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out);
+  }
+  li:nth-child(odd) .card {
+    transform: rotate(-1.5deg);
+  }
+  li:nth-child(even) .card {
+    transform: rotate(1.5deg);
+  }
+  .card:hover,
+  li .card:hover {
+    transform: translateY(-4px) rotate(0deg);
+    box-shadow: var(--shadow-lift);
+  }
+  .card--red {
+    border-color: transparent;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+  .card--red .card__kicker {
+    background: var(--color-accent-contrast);
+    color: var(--color-accent);
+  }
+  .card--red .card__meta {
+    color: var(--color-accent-contrast);
+  }
+  .card__kicker {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    font-weight: var(--weight-semibold);
+    font-size: var(--text-tag);
+  }
+  .card__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: 20px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .card__meta {
+    color: var(--color-text-subtle);
+    font-weight: var(--weight-medium);
+    font-size: var(--text-xs);
+  }
+  .cards__label {
+    margin: 0 0 4px 14px;
+    color: var(--color-accent-ink);
+  }
+  .cards__sticker {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    z-index: var(--z-raised);
+    transform: rotate(5deg);
+  }
+</style>

@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeHero from '../components/home/HomeHero.astro';
+import HomeStats from '../components/home/HomeStats.astro';
+import HomeSubscribe from '../components/home/HomeSubscribe.astro';
+import HomeLatest from '../components/home/HomeLatest.astro';
+import { getPublishedGuides } from '../lib/guides';
+import { withBase } from '../lib/paths';
+import { SITE, PROFILE, HOME_SECTIONS } from '../site.config';
+
+const guides = await getPublishedGuides();
+// The page is composed from HOME_SECTIONS in site.config: reorder or remove entries there.
+const SECTIONS = { hero: HomeHero, stats: HomeStats, subscribe: HomeSubscribe, latest: HomeLatest } as const;
+---
+
+<BaseLayout
+  title={SITE.name}
+  description={SITE.description}
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: PROFILE.name,
+    url: new URL(withBase('/'), Astro.site).toString(),
+    description: SITE.description,
+    ...(PROFILE.socials.length && { sameAs: PROFILE.socials.map((s) => s.url) }),
+  }}
+>
+  {HOME_SECTIONS.map((key) => {
+    const Section = SECTIONS[key];
+    return <Section guides={guides} />;
+  })}
+</BaseLayout>

@@ -1,0 +1,34 @@
+// Cloudflare Worker: guide signups (POST /) and subscriber-only PDF downloads (GET /pdf/<slug>).
+// Setup: docs/email-capture.md
+{
+  "name": "sung-guides",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Pages origin(s) allowed to call this Worker (CORS). Add your custom domain here later.
+    "ALLOWED_ORIGINS": "https://gosbhs12.github.io,http://localhost:4321,https://gamdo.my,https://www.gamdo.my,http://localhost:3000",
+    // Hostnames Turnstile must report back. Must match the widget's hostname list.
+    "ALLOWED_HOSTNAMES": "gosbhs12.github.io,localhost,gamdo.my,www.gamdo.my",
+    // rerify endpoint that sends the welcome / new-guide mail. Leave empty to only store.
+    "RERIFY_WEBHOOK_URL": "",
+    // Public site root; a PDF link without a valid token redirects to the guide's email gate here.
+    "SITE_URL": "https://gosbhs12.github.io/sung-creator",
+    // other sites that use the same form and PDFs (see SITES in src/download.ts)
+    "SITES": "gamdo=https://gamdo.my/guides/{slug}#gate",
+  },
+  // Secrets (never in this file):
+  //   npx wrangler@4 secret put TURNSTILE_SECRET
+  //   npx wrangler@4 secret put RERIFY_WEBHOOK_SECRET
+  //   npx wrangler@4 secret put DOWNLOAD_SECRET      (any long random string; signs PDF links)
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sung-guides",
+      "database_id": "dd62bd2b-cf9b-4bdd-a6b6-d5ec60cf1c8f",
+    },
+  ],
+  // Private KV namespace with the guide PDFs and index.json (uploaded by `pnpm pdf <slug> --upload`).
+  // Free plan, no payment method needed. Create once: npx wrangler@4 kv namespace create PDFS
+  "kv_namespaces": [{ "binding": "PDFS", "id": "811f23dc4535409dafe46699b55648de" }],
+}

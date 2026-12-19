@@ -1,0 +1,22 @@
+# Deploys the signup Worker (workers/subscribe). Manual: run after changing the Worker.
+# Needs repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. Worker secrets
+# (TURNSTILE_SECRET, RERIFY_WEBHOOK_SECRET) are set once with `wrangler secret put`.
+name: Deploy signup Worker (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: workers/subscribe
+          command: deploy

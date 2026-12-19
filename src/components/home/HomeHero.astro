@@ -1,0 +1,98 @@
+---
+/** Home: intro, CTAs, social links and the latest-guide cards. Copy lives here; links and labels come from site.config. */
+import HeroCards from '../HeroCards.astro';
+import Icon from '../Icon.astro';
+import SocialLinks from '../SocialLinks.astro';
+import { withBase } from '../../lib/paths';
+import { PROFILE, CTA } from '../../site.config';
+import type { Guide } from '../../lib/guides';
+
+const { guides } = Astro.props as { guides: Guide[] };
+---
+
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <span class="kicker hero__kicker">
+        <Icon name="spark" size={14} />
+        {PROFILE.handle || 'A new guide every morning'}
+      </span>
+      <h1 class="h1">
+        Hi, I’m {PROFILE.name}.
+        <br />I build with <span class="u">AI</span>.
+      </h1>
+      <p class="hero__sub">
+        I build with Claude Code and other AI tools, then turn what works into <b>free step-by-step guides</b>.
+      </p>
+      <div class="hero__ctas">
+        <a class="btn btn--red" href={withBase('/guides/')}>
+          {CTA.browse}
+        </a>
+        <a class="btn btn--line" href={withBase('/#subscribe')}>
+          {CTA.subscribe}
+        </a>
+      </div>
+      <SocialLinks variant="pills" class="hero__social" />
+    </div>
+    <div class="hero__visual rv">
+      <HeroCards guides={guides} />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* hero */
+  .hero {
+    padding: 88px 0 96px;
+    overflow: hidden;
+    background: var(--glow-top), var(--color-bg);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 536px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hero__sub {
+    max-width: 525px;
+    margin-top: 20px;
+    color: var(--color-text-soft);
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
+  .hero__kicker {
+    margin-bottom: 22px;
+  }
+  .hero__kicker :global(svg) {
+    color: var(--color-accent-ink);
+  }
+  .hero__sub b {
+    color: var(--color-text);
+  }
+  .hero__copy :global(.hero__social) {
+    margin-top: 22px;
+  }
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 1099px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    }
+  }
+  @media (max-width: 839px) {
+    .hero {
+      padding: 64px 0 40px;
+    }
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero__visual {
+      margin: 0 calc(var(--gutter) * -1);
+    }
+  }
+</style>

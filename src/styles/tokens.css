@@ -1,0 +1,192 @@
+/*
+ * Design tokens, v4: the theme. Change values here to restyle the whole site.
+ * Base: bright gamdo.my palette. Accents: lazyowen-style bands and stickers (src/styles/accents.css).
+ * `pnpm lint:design` hints when a component hardcodes a value that belongs here (advisory).
+ *
+ * Layer 1  palette primitives (--p-*)    values measured on gamdo.my, reference only
+ * Layer 2  semantic tokens    (--color-*) what components use
+ * Theme    light by default. Add another `@theme <name>` block (and a [data-theme] selector) to add one.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Layer 1: palette primitives (gamdo.my :root + computed, 2026-12-14) */
+/* ------------------------------------------------------------------ */
+:root {
+  --p-primary-50: #fbedef;
+  --p-primary-500: #bc2340;
+  --p-primary-600: #b40023;
+  --p-primary-700: #97001c;
+  --p-paper: #fffdf8;
+  --p-cream: #faf5ea;
+  --p-sand: #f2ebdc;
+  --p-line: #e7ddc8;
+  --p-white: #ffffff;
+  --p-text-900: #2e1c10;
+  --p-text-700: #463b31;
+  --p-text-600: #6e6357;
+  --p-text-500: #74695c;
+  --p-text-400: #7a6f61;
+  --p-text-300: #a39787;
+  --p-success-700: #047857;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layer 2: semantic colour (light, locked)                           */
+/* ------------------------------------------------------------------ */
+/* @theme light */
+:root {
+  color-scheme: light;
+  --color-bg: #fcf7ec; /* warm cream page (reference: lazyowen) */
+  --color-surface: #ffffff; /* cards, inputs, panels (gamdo.my uses white cards on paper) */
+  --color-surface-muted: #f5ecd5; /* tan: alternate cards and sections, chips */
+  --color-surface-strong: #eee2c6; /* sand: hover fills, inline code */
+  --color-text: #2e1c10; /* headings, body */
+  --color-text-soft: #463b31; /* lead paragraphs (gamdo text-700) */
+  --color-text-muted: #6e6357; /* secondary text */
+  --color-text-subtle: #74695c; /* meta, notes */
+  --color-border: #e7ddc8; /* hairlines, card and pill borders (decorative) */
+  --color-border-strong: #7a6f61; /* UI boundaries that must reach 3:1 (inputs, checkboxes) */
+  --color-accent: #b40023; /* fills: buttons, active chips */
+  --color-accent-hover: #97001c;
+  --color-accent-ink: #b40023; /* accent as text: highlighted words, eyebrows, links */
+  --color-accent-contrast: #fffaeb; /* text on accent fills; paper stickers and buttons on red */
+  --color-ink-fixed: #2e1c10; /* text on paper stickers / box highlights */
+  --color-accent-tint: #fbedef; /* topic tags, glow, featured borders */
+  --color-link: #b40023;
+  --color-focus-ring: #bc2340;
+  --color-inverse: #2e1c10; /* footer only */
+  --color-inverse-text: #fffdf8;
+  --color-inverse-muted: #a39787;
+  --color-success: #047857;
+  --color-shadow: #2e1c10;
+
+  /* terminal / Claude Code windows on guide pages (always dark, like the real apps) */
+  --color-term-bg: #221711; /* window body */
+  --color-term-bar: #34261e; /* title bar */
+  --color-term-line: #4a3a2f; /* borders inside the window */
+  --color-term-text: #f4ebdf; /* commands and prompts */
+  --color-term-muted: #b9aa99; /* window title, hints */
+  --color-term-prompt: #5bd17f; /* the $ before a command */
+  --color-term-claude: #e08a6a; /* Claude Code's > and accents */
+  --color-dot-close: #ff5f57;
+  --color-dot-min: #febc2e;
+  --color-dot-max: #28c840;
+}
+/* @end */
+
+/* derived */
+:root {
+  --color-nav-bg: color-mix(in srgb, var(--color-bg) 96%, transparent);
+  --color-line: var(--color-border);
+  --color-line-accent: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --color-chip-bg: var(--color-surface-muted);
+  --color-highlight: color-mix(in srgb, var(--color-accent) 22%, transparent);
+
+  /* gamdo.my "lift": a 1px contact line plus a long soft drop */
+  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--color-shadow) 6%, transparent);
+  --shadow-card:
+    0 1px 0 color-mix(in srgb, var(--color-shadow) 5%, transparent),
+    0 16px 34px -18px color-mix(in srgb, var(--color-shadow) 45%, transparent);
+  --shadow-lift:
+    0 2px 4px color-mix(in srgb, var(--color-shadow) 5%, transparent),
+    0 22px 40px -16px color-mix(in srgb, var(--color-shadow) 40%, transparent);
+  /* primary CTA: soft accent ring + accent glow + bevel */
+  --shadow-cta:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent-contrast) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-shadow) 16%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--color-accent) 8%, transparent),
+    0 14px 36px -12px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --shadow-cta-sm:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent-contrast) 28%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--color-shadow) 16%, transparent),
+    0 8px 18px -10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  /* hero / closing sections: faint accent glow from a corner */
+  --glow-top: radial-gradient(1100px 520px at 88% -8%, var(--color-accent-tint) 0%, transparent 70%);
+  --shadow-sticker: 3px 3px 0 color-mix(in srgb, var(--color-shadow) 85%, transparent);
+  --glow-bottom: radial-gradient(900px 420px at 50% 110%, var(--color-accent-tint) 0%, transparent 70%);
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography (faces: src/theme.config.ts)                            */
+/* ------------------------------------------------------------------ */
+:root {
+  /* faces are chosen in src/theme.config.ts; display falls back to body when it shares the family */
+  --font-body: var(--font-face-body), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: var(--font-face-display, var(--font-face-body)), -apple-system, system-ui, sans-serif;
+  --font-mono: var(--font-face-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: var(--font-face-hand), 'Bradley Hand', cursive;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-heavy: 800; /* headings: heavy display weight, as on the reference */
+
+  --text-hero: 56px;
+  --text-h2: 44px;
+  --text-h3: 32px;
+  --text-h4: 26px;
+  --text-h5: 20px;
+  --text-lead: 20px;
+  --text-prose: 17px;
+  --text-body: 16px;
+  --text-btn: 16px;
+  --text-sm: 15px;
+  --text-chip: 14px;
+  --text-xs: 13px;
+  --text-meta: 13px;
+  --text-tag: 12px;
+  --text-pen: 22px;
+
+  --leading-tight: 1.12;
+  --leading-heading: 1.18;
+  --leading-card: 1.3;
+  --leading-body: 1.6;
+  --leading-lead: 1.55;
+  --leading-prose: 1.75;
+
+  --tracking-hero: -0.035em;
+  --tracking-heading: -0.025em;
+  --tracking-btn: 0;
+  --tracking-eyebrow: 0.02em; /* eyebrows are sentence case, not uppercase */
+}
+
+/* ------------------------------------------------------------------ */
+/* Space, layout, shape, layers, motion                               */
+/* ------------------------------------------------------------------ */
+:root {
+  --wrap: 1080px;
+  --gutter: 20px;
+  --section-y: 112px;
+  --nav-h: 65px;
+  --sticky-h: 59px;
+
+  /* Shape rule (DESIGN.md): interactive + labels = control (pill), surfaces = card, code = inline */
+  --radius-control: 999px;
+  --radius-card: 16px;
+  --radius-inline: 6px;
+
+  --z-raised: 1;
+  --z-sticky: 30;
+  --z-bar: 40;
+  --z-nav: 50;
+  --z-skip: 100;
+
+  --dur-fast: 0.15s;
+  --dur-base: 0.25s;
+  --dur-reveal: 0.6s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press-scale: 0.98;
+}
+
+@media (max-width: 839px) {
+  :root {
+    --text-hero: 38px;
+    --text-h2: 30px;
+    --text-h3: 26px;
+    --text-h4: 22px;
+    --text-h5: 18px;
+    --text-lead: 18px;
+    --section-y: 80px;
+  }
+}

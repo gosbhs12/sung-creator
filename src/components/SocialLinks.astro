@@ -1,0 +1,113 @@
+---
+/**
+ * The person's real accounts (PROFILE.socials) and email. Renders nothing for empty values.
+ *   variant="icons"  nav and sticky bar (icon buttons)
+ *   variant="pills"  hero and contact box (icon + "Instagram @handle")
+ *   variant="text"   footer
+ */
+import Icon from './Icon.astro';
+import { PROFILE, SOCIAL_LABELS, type Social } from '../site.config';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  variant: 'icons' | 'pills' | 'text';
+  includeEmail?: boolean;
+  class?: string;
+}
+const { variant, includeEmail = true, class: className } = Astro.props;
+const iconFor = (k: Social['kind']): IconName => (k === 'x' ? 'x-logo' : k);
+const items = [
+  ...PROFILE.socials.map((s) => ({
+    href: s.url,
+    icon: iconFor(s.kind),
+    label: `${SOCIAL_LABELS[s.kind]}${s.handle ? ` ${s.handle}` : ''}`,
+    short: SOCIAL_LABELS[s.kind],
+    external: true,
+  })),
+  ...(includeEmail && PROFILE.email
+    ? [
+        {
+          href: `mailto:${PROFILE.email}`,
+          icon: 'mail' as IconName,
+          label: PROFILE.email,
+          short: 'Email',
+          external: false,
+        },
+      ]
+    : []),
+];
+---
+
+{items.length > 0 && (
+  <ul class:list={['social', `social--${variant}`, className]} role="list">
+    {items.map((i) => (
+      <li>
+        <a href={i.href} rel={i.external ? 'me noopener' : undefined} target={i.external ? '_blank' : undefined}>
+          {variant !== 'text' && <Icon name={i.icon} size={variant === 'icons' ? 20 : 17} />}
+          {variant === 'icons' ? <span class="sr-only">{i.short}</span> : <span>{i.label}</span>}
+          {i.external && <span class="sr-only"> (opens in a new tab)</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition:
+      color var(--dur-fast),
+      border-color var(--dur-fast),
+      background-color var(--dur-fast);
+  }
+  .social--icons {
+    gap: 6px;
+  }
+  .social--icons a {
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-control);
+    color: var(--color-text-muted);
+  }
+  .social--icons a:hover {
+    color: var(--color-text);
+    background: var(--color-chip-bg);
+  }
+  .social--pills {
+    gap: 10px;
+  }
+  .social--pills a {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    font-size: var(--text-sm);
+  }
+  .social--pills a:hover {
+    border-color: var(--color-accent-ink);
+  }
+  .social--text {
+    gap: 10px 26px;
+  }
+  .social--text a {
+    color: inherit;
+    opacity: 0.85;
+  }
+  .social--text a:hover {
+    opacity: 1;
+  }
+</style>

@@ -1,18 +1,34 @@
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tseslint from 'typescript-eslint';
+import astro from 'eslint-plugin-astro';
 
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
-]);
-
-export default eslintConfig;
+export default [
+  {
+    ignores: [
+      'dist/',
+      '.e2e/',
+      '.pdf-build/',
+      '.pdfs/',
+      '.astro/',
+      'node_modules/',
+      'docs/',
+      'scripts/audit/',
+      'test-results/',
+      'playwright-report/',
+    ],
+  },
+  ...tseslint.configs.recommended,
+  ...astro.configs.recommended,
+  {
+    files: ['src/**/*.astro'],
+    rules: {
+      // Internal links must go through withBase() so GitHub Pages sub-paths work.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name=/^(href|src|action)$/] > Literal[value=/^\\/(?!\\/)/]',
+          message: 'Use withBase() for internal URLs (GitHub Pages sub-path).',
+        },
+      ],
+    },
+  },
+];

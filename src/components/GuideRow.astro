@@ -1,0 +1,131 @@
+---
+import Icon from './Icon.astro';
+import { TOOLS, TOPICS } from '../content/schema';
+import type { Guide } from '../lib/guides';
+
+interface Props {
+  guide: Guide;
+  index: number;
+}
+const { guide, index } = Astro.props;
+const { title, summary, tools, topics } = guide.data;
+const searchText = [title, summary, ...tools.map((t) => TOOLS[t]), ...topics.map((t) => TOPICS[t])]
+  .join(' ')
+  .toLowerCase();
+---
+
+<a
+  class:list={['row', { 'row--band': index % 4 === 0 || index % 4 === 3 }]}
+  href={guide.url}
+  data-guide
+  data-tools={tools.join(' ')}
+  data-topics={topics.join(' ')}
+  data-search={searchText}
+>
+  <span class="row__body">
+    <span class="row__tags">
+      <span class="tag tag--tool">{TOOLS[tools[0]]}</span>
+      <span class="tag">{TOPICS[topics[0]]}</span>
+    </span>
+    <span class="row__title">{title}</span>
+    <span class="row__desc">{summary}</span>
+    <span class="row__meta">
+      {guide.minutes} min read{guide.stepCount > 0 && ` · ${guide.stepCount} steps`}
+    </span>
+  </span>
+  <span class="row__arrow" aria-hidden="true">
+    <Icon name="arrow-right" size={20} />
+  </span>
+</a>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 44px;
+    align-items: center;
+    gap: 18px;
+    padding: 26px 28px;
+    border: 1px solid var(--color-line-accent);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    transition:
+      transform var(--dur-fast),
+      box-shadow var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+  .row--band {
+    background: var(--color-surface-muted);
+  }
+  .row:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--color-accent-ink);
+  }
+  .row:hover .row__arrow {
+    transform: translateX(3px);
+  }
+  .row__body {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .row__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tag {
+    padding: 2px 9px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent-tint);
+    color: var(--color-accent-ink);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-tag);
+    line-height: 1.5;
+  }
+  .tag--tool {
+    background: var(--color-surface-muted);
+    color: var(--color-text-soft);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+  .row__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-h5);
+    line-height: var(--leading-card);
+    letter-spacing: -0.015em;
+  }
+  .row__desc {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+  .row__meta {
+    color: var(--color-text-subtle);
+    font-size: var(--text-meta);
+  }
+  .row__arrow {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    transition: transform var(--dur-fast);
+  }
+  @media (max-width: 719px) {
+    .row {
+      grid-template-columns: 1fr;
+      padding: 15px 17px 14px;
+    }
+    .row__arrow {
+      display: none;
+    }
+  }
+</style>

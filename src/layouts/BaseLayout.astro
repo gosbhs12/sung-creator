@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { THEME_FONTS, fontRolesToLoad } from '../theme.config';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import StickyBar from '../components/StickyBar.astro';
+import Analytics from '../components/Analytics.astro';
+import { SITE, UNLOCK_STORAGE_KEY, DOWNLOAD_TOKEN_KEY, LAYOUT } from '../site.config';
+
+type Props = SeoProps & {
+  /** guide focus mode (LAYOUT.guideFocus): only the page content, no navigation off the page */
+  focus?: boolean;
+};
+const { focus = false, ...props } = Astro.props;
+// Font faces from src/theme.config.ts (a role that shares the body family is not loaded twice)
+const faces = fontRolesToLoad().map((role) => ({
+  // Astro types this prop from the fonts configured at build time, so a dynamic name needs a cast
+  cssVariable: `--font-face-${role}` as never,
+  preload: THEME_FONTS[role].preload,
+}));
+---
+
+<!doctype html>
+<html lang={SITE.lang} class:list={{ 'page--focus': focus }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Apply unlock state before first paint so subscribers never see the gate flash. -->
+    <script
+      is:inline
+      define:vars={{
+        key: UNLOCK_STORAGE_KEY,
+        tokenKey: DOWNLOAD_TOKEN_KEY,
+        endpoint: import.meta.env.PUBLIC_SUBSCRIBE_ENDPOINT ?? '',
+      }}
+    >
+      const root = document.documentElement;
+      root.classList.add('js');
+      root.dataset.pdf = endpoint ? 'needs-email' : 'unavailable'; // same rule as pdfState() in lib/pdf.ts
+      try {
+        if (localStorage.getItem(key) === '1') root.classList.add('is-unlocked');
+        if (endpoint && localStorage.getItem(tokenKey)) root.dataset.pdf = 'ready';
+      } catch {}
+    </script>
+    {faces.map((f) => (
+      <Font cssVariable={f.cssVariable} preload={f.preload} />
+    ))}
+    <Seo {...props} />
+    <Analytics />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    {!focus && <Header />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer focus={focus} />
+    {LAYOUT.stickyBar && !focus && <StickyBar />}
+    <script>
+      // Scroll-in reveal for .rv elements (CSS skips this under reduced motion).
+      const els = document.querySelectorAll<HTMLElement>('.rv');
+      if ('IntersectionObserver' in window && els.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px' },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('in'));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

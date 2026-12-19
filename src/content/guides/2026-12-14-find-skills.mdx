@@ -1,0 +1,108 @@
+---
+title: 'Let Claude find skills for you with find-skills'
+summary: 'Stop hunting GitHub for skills. Ask Claude "is there a skill for this?" and find-skills searches, vets and installs the one you pick.'
+lead: 'There are thousands of Claude skills and no good way to browse them from inside Claude Code. find-skills fixes that. Ask whether a skill exists for what you''re doing, and it searches the open skills directory, filters out weak results and installs the one you pick.'
+inside: 'Install find-skills, run three searches, install one result and learn to list, update and remove skills.'
+publishDate: 2026-12-14
+tools: [claude-code]
+topics: [skills]
+freeSections: 1
+starter:
+  title: 'ask for a skill in plain English'
+  intro: 'After installing find-skills, paste this into Claude Code and fill in the task.'
+  tool: claude-code
+  prompt: |
+    Is there a skill for <what you keep doing by hand, e.g. writing changelogs from my commits>?
+    Show me the top 3 with install count, source and the install command.
+    Only suggest skills from trusted sources, and don't install anything until I pick one.
+links:
+  - title: 'find-skills'
+    url: 'https://skills.sh/vercel-labs/skills/find-skills'
+    sub: 'On skills.sh'
+  - title: 'skills CLI'
+    url: 'https://github.com/vercel-labs/skills'
+    sub: 'vercel-labs/skills'
+  - title: 'Skills in Claude Code'
+    url: 'https://code.claude.com/docs/en/skills'
+    sub: 'Claude Code docs'
+pdf:
+  file: /pdfs/find-skills.pdf
+  sizeKB: 391
+  pages: 5
+draft: true
+---
+
+## Quick Start
+
+Install find-skills for all your projects with one command:
+
+```terminal
+npx skills add https://github.com/vercel-labs/skills --skill find-skills -g
+```
+
+Leave out `-g` to install it only for the project you are in. Open Claude Code and ask in plain English:
+
+```claude-code
+Is there a skill for reviewing pull requests?
+```
+
+Claude searches the skills directory and shows a short list with install counts and sources. Nothing installs until you say which one.
+
+- **What it is**: a skill from Vercel's open `skills` project. Its only job is to find and install other skills.
+- **What you need**: Claude Code and Node.js (for `npx`).
+- **Time**: about 8 minutes.
+
+## STEP 1. Search by what you do: 2 min
+
+find-skills triggers when you ask "is there a skill for…" or "how do I…". You can also search directly from the terminal:
+
+```terminal
+npx skills find pr review
+```
+
+Describe the job, not a tool name. "changelog from commits" finds more than "changelog skill".
+
+## STEP 2. Check before you install: 2 min
+
+find-skills prefers skills with a real track record: well-known sources such as `vercel-labs`, `anthropics` or `microsoft`, many installs and a starred repository. Still, a skill runs with your permissions, so open its page and skim the `SKILL.md` before you say yes.
+
+```claude-code
+Before installing <skill name>, open its SKILL.md and tell me in 5 lines what it will do and whether it runs any scripts.
+```
+
+## STEP 3. Install the one you picked: 2 min
+
+Say "install the first one" and Claude runs the install command for you. Or run it yourself:
+
+```terminal
+npx skills add <owner/repo> --skill <skill-name> -g
+```
+
+Project installs go into `.claude/skills/`, global ones (`-g`) into `~/.claude/skills/`. If a new skill doesn't show up, type `/reload-skills` in Claude Code.
+
+## STEP 4. Keep your skills tidy: 2 min
+
+```terminal
+npx skills list
+```
+
+```terminal
+npx skills check
+npx skills update
+```
+
+```terminal
+npx skills remove <skill-name>
+```
+
+`check` tells you which skills have updates, `update` installs them. Remove the ones you never use: every installed skill adds its description to each session.
+
+## Searches worth trying
+
+| You want to…                      | Ask                                              |
+| --------------------------------- | ------------------------------------------------ |
+| review code before merging        | Is there a skill for reviewing pull requests?    |
+| write release notes               | Is there a skill for changelogs from commits?    |
+| speed up a React app              | Is there a skill for React performance?          |
+| edit video                        | Is there a skill for cutting video with ffmpeg?  |
+| make your own skill               | Is there a skill for creating skills?            |

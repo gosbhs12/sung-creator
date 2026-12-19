@@ -1,0 +1,101 @@
+---
+/** Home: signup section. Keep id="subscribe": every "Subscribe free" button links to /#subscribe. */
+import EmailForm from '../EmailForm.astro';
+import Icon from '../Icon.astro';
+import { PROFILE, CTA } from '../../site.config';
+---
+
+<section class="flood band" id="subscribe" aria-labelledby="subscribe-title">
+  <div class="wrap flood__grid">
+    <div class="flood__copy">
+      <div class="kickers">
+        <span class="sticker">Daily guides</span>
+      </div>
+      <h2 class="h2" id="subscribe-title">
+        Get every new guide
+        <br />
+        <span class="u-box">in your inbox</span>
+      </h2>
+      <p class="flood__body">
+        I email you each guide when it goes live. Sign up once and <b>every guide and PDF published so far</b> unlocks
+        right away.
+      </p>
+      <ul class="flood__list" role="list">
+        <li>
+          <Icon name="check" size={18} />
+          Prompts you can copy and paste
+        </li>
+        <li>
+          <Icon name="check" size={18} />A printable PDF with every guide
+        </li>
+        <li>
+          <Icon name="check" size={18} />
+          No spam, one-click unsubscribe
+        </li>
+      </ul>
+      <span class="pen-note">I read every reply</span>
+    </div>
+    <div class="flood__card on-paper rv">
+      <p class="flood__card-title display">Get {PROFILE.name}’s guides by email</p>
+      <p class="flood__card-why">Every guide and PDF unlocks as soon as you sign up.</p>
+      <EmailForm variant="signup" source="home" submitLabel={CTA.subscribe} />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* flood (signup band) */
+  .flood {
+    padding: var(--section-y) 0;
+  }
+  .flood__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 451px;
+    gap: 56px;
+    align-items: center;
+  }
+  .kickers {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .flood__body {
+    max-width: 510px;
+    margin-top: 18px;
+  }
+  .flood__list {
+    display: grid;
+    gap: 8px;
+    margin-top: 22px;
+    font-weight: 700;
+  }
+  .flood__list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .flood__card {
+    padding: 30px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-lift);
+  }
+  .flood__card-title {
+    font-size: 23px;
+    line-height: 1.3;
+  }
+  .flood__card .flood__card-why {
+    margin: 4px 0 20px;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 839px) {
+    .flood__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

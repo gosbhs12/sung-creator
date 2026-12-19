@@ -1,0 +1,252 @@
+---
+/**
+ * Email capture used by the home signup (variant="signup") and the guide gate (variant="gate").
+ * Gate (reference layout): email + button on one row, consent by notice under the form (data-consent-mode=notice).
+ * Signup: explicit checkboxes (required + optional marketing).
+ * Submission logic: src/scripts/subscribe.ts. Storage: Cloudflare Worker → D1 (docs/email-capture.md).
+ */
+import { CONSENT_VERSION } from '../site.config';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  variant: 'signup' | 'gate';
+  /** stored with the row so you can tell where people signed up */
+  source: string;
+  slug?: string;
+  submitLabel: string;
+}
+const { variant, source, slug, submitLabel } = Astro.props;
+const uid = `ef-${variant}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<form
+  class:list={['ef', `ef--${variant}`]}
+  data-subscribe-form
+  data-source={source}
+  data-slug={slug}
+  data-consent-version={CONSENT_VERSION}
+  data-consent-mode={variant === 'gate' ? 'notice' : 'checkbox'}
+  novalidate
+>
+  <label class="ef__label" for={`${uid}-email`}>
+    Email address
+  </label>
+  <div class="ef__row">
+    <input
+      id={`${uid}-email`}
+      class="ef__input"
+      type="email"
+      name="email"
+      required
+      autocomplete="email"
+      inputmode="email"
+      placeholder="you@example.com"
+      aria-describedby={`${uid}-msg`}
+    />
+    {variant === 'gate' && (
+      <button class="btn btn--red ef__submit ef__submit--inline" type="submit">
+        {submitLabel}
+      </button>
+    )}
+  </div>
+
+  <!-- honeypot: humans never see or fill this -->
+  <div hidden aria-hidden="true">
+    <label>
+      Website <input type="text" name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+
+  {variant === 'signup' && (
+    <fieldset class="ef__consent">
+      <legend class="sr-only">Consent</legend>
+      <div class="ef__check">
+        <input
+          id={`${uid}-privacy`}
+          type="checkbox"
+          name="privacyConsent"
+          required
+          aria-describedby={`${uid}-privacy-desc`}
+        />
+        <div>
+          <label for={`${uid}-privacy`}>
+            <b>
+              <em>(Required)</em> I agree to you collecting and using my email
+            </b>
+          </label>
+          <small id={`${uid}-privacy-desc`}>
+            I use your email to unlock the guides and tell you about new ones. I keep it until you unsubscribe or ask me
+            to delete it.
+            <a href={withBase('/privacy/')} target="_blank" rel="noopener">
+              Privacy Policy<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </small>
+        </div>
+      </div>
+      <div class="ef__check">
+        <input
+          id={`${uid}-marketing`}
+          type="checkbox"
+          name="marketingConsent"
+          aria-describedby={`${uid}-marketing-desc`}
+        />
+        <div>
+          <label for={`${uid}-marketing`}>
+            <b>(Optional) Send me news and offers</b>
+          </label>
+          <small id={`${uid}-marketing-desc`}>Occasional updates about my projects and offers. Opt out anytime.</small>
+        </div>
+      </div>
+    </fieldset>
+  )}
+
+  <!-- Cloudflare Turnstile renders here (lazy; only when PUBLIC_TURNSTILE_SITE_KEY is set) -->
+  <div class="ef__turnstile" data-turnstile hidden></div>
+
+  {variant === 'signup' && (
+    <button class="btn btn--red ef__submit" type="submit">
+      {submitLabel}
+    </button>
+  )}
+
+  <p class="ef__msg" id={`${uid}-msg`} role="status" aria-live="polite"></p>
+</form>
+
+<script>
+  import { bindSubscribeForms } from '../scripts/subscribe';
+  bindSubscribeForms();
+</script>
+
+<style>
+  .ef__label {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: var(--text-xs);
+  }
+  .ef--gate .ef__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .ef__row {
+    display: flex;
+    gap: 10px;
+  }
+  .ef__input {
+    flex: 1;
+    min-width: 0;
+    height: 54px;
+    padding: 0 18px;
+    border: 1px solid var(--color-border-strong);
+    box-shadow: var(--shadow-soft);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: 16px;
+  }
+  .ef__input::placeholder {
+    color: var(--color-text-subtle);
+  }
+  .ef__input:focus-visible {
+    outline-offset: 2px;
+  }
+  .ef__input[aria-invalid='true'] {
+    border-color: var(--color-accent-ink);
+  }
+  .ef__consent {
+    margin: 12px 0 0;
+    padding: 4px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .ef__check {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .ef__check label {
+    cursor: pointer;
+  }
+  .ef__check + .ef__check {
+    border-top: 1px solid var(--color-line);
+  }
+  .ef__check input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+  }
+  .ef__check b {
+    display: block;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+  .ef__check em {
+    font-style: normal;
+    color: var(--color-accent-ink);
+  }
+  .ef__check small {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-text-muted);
+    font-size: var(--text-meta);
+    line-height: 1.6;
+  }
+  .ef__check a {
+    color: var(--color-text);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .ef__turnstile {
+    margin-top: 12px;
+    min-height: 65px;
+  }
+  .ef__turnstile[hidden] {
+    display: none;
+  }
+  .ef__submit {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 14px;
+  }
+  .ef--gate .ef__row {
+    max-width: 480px;
+  }
+  .ef__submit--inline {
+    width: auto;
+    margin-top: 0;
+    min-height: 54px;
+    padding: 0 26px;
+    white-space: nowrap;
+  }
+  @media (max-width: 519px) {
+    .ef--gate .ef__row {
+      flex-direction: column;
+    }
+    .ef__submit--inline {
+      width: 100%;
+    }
+  }
+  .ef__msg {
+    margin-top: 10px;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .ef__msg:empty {
+    display: none;
+  }
+  .ef__msg[data-state='error'] {
+    color: var(--color-accent-ink);
+    font-weight: 700;
+  }
+  .ef__msg[data-state='ok'] {
+    color: var(--color-success);
+    font-weight: 700;
+  }
+</style>

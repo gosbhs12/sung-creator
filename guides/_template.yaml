@@ -1,0 +1,68 @@
+# Guide data template. `pnpm new:guide "Title" --slug my-slug` copies this to guides/my-slug.yaml.
+# Fill in the data, then `pnpm guide:build my-slug` writes the page. Format: guides/README.md
+title: 'Title of the guide (max 80 characters)'
+summary: 'One or two sentences for cards and search results (max 160 characters).'
+lead: "Opening box. First sentence = the reader's problem (shown bold). The rest = what this guide gives them."
+inside: 'What the reader will be able to do, in one sentence (max 200 characters).'
+publishDate: '2026-01-01'
+tools: [claude-code] # instagram, tiktok, youtube, chatgpt, claude, claude-code, grok, canva
+topics: [setup] # card-news, short-form, scheduling, planning, copywriting, growth, skills, editing, setup, agents, tokens
+draft: true # set to false when the guide is ready to go live
+freeSections: 1 # sections readable without an email (Quick Start = 1)
+
+starter: # copy-paste prompt above the summary box (delete the block if not needed)
+  title: 'what the prompt gets you, in a few words'
+  intro: 'One line on where to paste it.'
+  tool: claude-code # claude-code, terminal, chatgpt, claude, prompt
+  prompt: |
+    What Claude should do, step by step.
+    Use <angle brackets> for the part the reader replaces.
+
+links: # up to 4 link cards under Quick Start (delete if not needed)
+  - title: 'Official site'
+    url: 'https://example.com'
+    sub: 'One short line'
+
+quickStart: # free for everyone: what someone can do in five minutes
+  - text: 'A short paragraph. **bold**, `code` and [links](https://example.com) work.'
+  - terminal: |
+      first-command --flag
+      second-command
+  - claude: '/a-command or a sentence to type into Claude Code'
+  - list:
+      - '**What you need**: ...'
+      - '**Time**: about N minutes.'
+
+steps: # behind the email gate; each becomes "STEP n. Title: N min"
+  - title: 'First step'
+    minutes: 3
+    blocks:
+      - text: 'What this step does and why.'
+      - terminal: 'one-command'
+      - text: 'How to check it worked.'
+  - title: 'Second step'
+    minutes: 4
+    blocks:
+      - text: '...'
+      - compare:
+          weak: 'a vague example'
+          better: 'a specific example'
+      - table:
+          head: ['Column', 'Column']
+          rows:
+            - ['cell', 'cell']
+
+extras: # optional sections after the steps, in this order
+  - title: 'When something goes wrong'
+    blocks:
+      - troubleshoot:
+          - problem: 'what the reader sees'
+            cause: 'why it happens'
+            fix: 'what to do'
+
+officialLinks: # always last
+  items:
+    - name: 'Tool name'
+      links:
+        - text: 'example.com'
+          url: 'https://example.com'

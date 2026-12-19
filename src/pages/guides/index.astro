@@ -1,0 +1,503 @@
+---
+/**
+ * Guide library, reference /guides layout:
+ * hero · search + Filters button · filter panel (Tools / Topics chips with counts; on mobile a
+ * toggled panel with Reset / Show N) · result line (count + removable active-filter pills) ·
+ * 2-column cards · empty state. Filters and search sync to ?tool=&topic=&q=.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideRow from '../../components/GuideRow.astro';
+import Icon from '../../components/Icon.astro';
+import { getPublishedGuides, facetCounts } from '../../lib/guides';
+import { SITE } from '../../site.config';
+
+const guides = await getPublishedGuides();
+const facets = facetCounts(guides);
+const groups = [
+  { key: 'tool', label: 'Tools', items: facets.tools },
+  { key: 'topic', label: 'Topics', items: facets.topics },
+] as const;
+const labels = Object.fromEntries([...facets.tools, ...facets.topics].map((f) => [f.key, f.label]));
+---
+
+<BaseLayout
+  title="Free guides"
+  description={`Free step-by-step guides and PDFs from ${SITE.name} on Claude Code, AI agents and social media content.`}
+>
+  <section class="lib-hero band">
+    <div class="wrap">
+      <span class="sticker">The free library</span>
+      <h1 class="h1">
+        Pick a guide, <span class="u-box">start building</span>
+      </h1>
+      <p class="lib-hero__body">
+        Everything here is something I use myself. Each guide’s Quick Start is free, and your email unlocks the rest,
+        PDFs included.
+      </p>
+      <span class="pen-note">new guides every day</span>
+    </div>
+  </section>
+
+  <div class="lib-bar" data-lib-bar>
+    <div class="wrap">
+      <div class="lib-bar__row">
+        <label class="lib-search">
+          <span class="sr-only">Search guides</span>
+          <Icon name="search" size={18} class="lib-search__icon" />
+          <input type="search" placeholder="Search guides" data-lib-search autocomplete="off" />
+        </label>
+        <button class="lib-filter-btn" type="button" aria-expanded="false" aria-controls="lib-panel" data-lib-toggle>
+          <Icon name="sliders" size={18} />
+          <span>Filters</span>
+          <b class="lib-filter-btn__count" data-lib-badge hidden>
+            0
+          </b>
+        </button>
+      </div>
+
+      <div class="lib-panel" id="lib-panel" data-lib-panel>
+        {groups.map((g) => (
+          <div class="lib-group" role="group" aria-label={`Filter by ${g.label.toLowerCase()}`} data-lib-group={g.key}>
+            <span class="lib-group__label" aria-hidden="true">
+              {g.label}
+            </span>
+            <div class="lib-chips">
+              <button class="chip" type="button" aria-pressed="true" data-value="">
+                All
+              </button>
+              {g.items.map((f) => (
+                <button class="chip" type="button" aria-pressed="false" data-value={f.key}>
+                  {f.label}
+                  <i>{f.count}</i>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        <div class="lib-panel__foot">
+          <button class="lib-reset" type="button" data-lib-reset>
+            Reset
+          </button>
+          <button class="btn btn--red lib-panel__done" type="button" data-lib-done>
+            Show <span data-lib-done-count>{guides.length}</span>{' '}
+            <span data-lib-done-label>{guides.length === 1 ? 'guide' : 'guides'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="section guides-list" aria-label="Guide list">
+    <div class="wrap">
+      <div class="lib-result">
+        <p class="lib-result__count" aria-live="polite">
+          <b data-lib-count>{guides.length}</b>{' '}
+          <span data-lib-count-label>{guides.length === 1 ? 'guide' : 'guides'}</span>
+        </p>
+        <div class="lib-actives" data-lib-actives></div>
+        <template data-lib-x>
+          <Icon name="x" size={14} />
+        </template>
+      </div>
+      <div class="guide-list" data-lib-list>
+        {guides.map((g, i) => (
+          <GuideRow guide={g} index={i} />
+        ))}
+      </div>
+      <div class="lib-empty" data-lib-empty hidden={guides.length > 0}>
+        {guides.length === 0 ? (
+          <p>The first guide is coming soon.</p>
+        ) : (
+          <>
+            <p>No guides match these filters.</p>
+            <button class="btn btn--line" type="button" data-lib-clear>
+              Clear filters and search
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ labels }} is:inline>
+  window.__libLabels = labels;
+</script>
+
+<script>
+  import { parseQuery, toQuery, matches, activeCount, type LibState } from '../../lib/library-filter';
+
+  const labels = (window as unknown as { __libLabels: Record<string, string> }).__libLabels;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-guide]'));
+  const search = document.querySelector<HTMLInputElement>('[data-lib-search]')!;
+  const countEl = document.querySelector<HTMLElement>('[data-lib-count]')!;
+  const countLabel = document.querySelector<HTMLElement>('[data-lib-count-label]')!;
+  const doneCount = document.querySelector<HTMLElement>('[data-lib-done-count]')!;
+  const doneLabel = document.querySelector<HTMLElement>('[data-lib-done-label]')!;
+  const actives = document.querySelector<HTMLElement>('[data-lib-actives]')!;
+  const empty = document.querySelector<HTMLElement>('[data-lib-empty]')!;
+  const badge = document.querySelector<HTMLElement>('[data-lib-badge]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-lib-toggle]')!;
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-lib-group]'));
+  const xIcon = document.querySelector<HTMLTemplateElement>('[data-lib-x]')!;
+  const keysOf = (g: string) =>
+    Array.from(document.querySelectorAll<HTMLButtonElement>(`[data-lib-group="${g}"] .chip`))
+      .map((c) => c.dataset.value!)
+      .filter(Boolean);
+
+  let state: LibState = parseQuery(location.search, keysOf('tool'), keysOf('topic'));
+  search.value = state.q;
+
+  function render(pushUrl: boolean) {
+    let shown = 0;
+    for (const r of rows) {
+      const ok = matches(
+        { tools: r.dataset.tools!.split(' '), topics: r.dataset.topics!.split(' '), search: r.dataset.search! },
+        state,
+      );
+      r.hidden = !ok;
+      if (ok) shown++;
+    }
+    const filtered = Boolean(state.tool || state.topic || state.q);
+    countEl.textContent = String(shown);
+    countLabel.textContent = filtered ? 'found' : shown === 1 ? 'guide' : 'guides';
+    doneCount.textContent = String(shown);
+    doneLabel.textContent = shown === 1 ? 'guide' : 'guides';
+    empty.hidden = shown > 0 || rows.length === 0;
+
+    for (const g of groups) {
+      const v = state[g.dataset.libGroup as 'tool' | 'topic'];
+      g.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) =>
+        c.setAttribute('aria-pressed', String(c.dataset.value === v)),
+      );
+    }
+
+    actives.replaceChildren(
+      ...(['tool', 'topic'] as const)
+        .filter((k) => state[k])
+        .map((k) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'lib-active';
+          b.dataset.clear = k;
+          const label = document.createElement('span');
+          label.textContent = labels[state[k]] ?? state[k];
+          const sr = document.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = 'Remove filter';
+          b.append(label, xIcon.content.cloneNode(true), sr);
+          return b;
+        }),
+    );
+
+    const n = activeCount(state);
+    badge.hidden = n === 0;
+    badge.textContent = String(n);
+
+    if (pushUrl) history.replaceState(null, '', location.pathname + toQuery(state) + location.hash);
+  }
+
+  const setOpen = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+
+  groups.forEach((g) =>
+    g.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLButtonElement>('.chip');
+      if (!chip) return;
+      state = { ...state, [g.dataset.libGroup!]: chip.dataset.value ?? '' };
+      render(true);
+    }),
+  );
+  search.addEventListener('input', () => {
+    state = { ...state, q: search.value };
+    render(true);
+  });
+  actives.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-clear]');
+    if (!b) return;
+    state = { ...state, [b.dataset.clear!]: '' };
+    render(true);
+  });
+  const clearAll = () => {
+    state = { tool: '', topic: '', q: '' };
+    search.value = '';
+    render(true);
+  };
+  document.querySelector('[data-lib-clear]')?.addEventListener('click', clearAll);
+  document.querySelector('[data-lib-reset]')?.addEventListener('click', () => {
+    state = { ...state, tool: '', topic: '' };
+    render(true);
+  });
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.querySelector('[data-lib-done]')?.addEventListener('click', () => {
+    setOpen(false);
+    toggle.focus();
+  });
+
+  render(false);
+</script>
+
+<style>
+  .lib-hero {
+    padding: 64px 0 60px;
+    text-align: center;
+  }
+  .lib-hero .sticker {
+    margin-bottom: 22px;
+  }
+  .lib-hero .kicker {
+    margin-bottom: 20px;
+  }
+  .lib-hero__body {
+    max-width: 540px;
+    margin: 18px auto 0;
+    font-size: var(--text-lead);
+    line-height: var(--leading-lead);
+  }
+
+  /* bar: static on desktop, sticky under the nav on mobile */
+  .lib-bar {
+    position: relative;
+    z-index: var(--z-sticky);
+    padding: 30px 0 0;
+  }
+  .lib-bar__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .lib-search {
+    position: relative;
+    flex: 0 1 460px;
+    display: block;
+  }
+  .lib-search :global(.lib-search__icon) {
+    position: absolute;
+    left: 15px;
+    top: 13px;
+    color: var(--color-text-subtle);
+  }
+  .lib-search input {
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 40px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    font-size: 16px;
+    transition: border-color var(--dur-fast);
+  }
+  .lib-search input:focus {
+    border-color: var(--color-accent-ink);
+  }
+  .lib-filter-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px 0 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .lib-filter-btn[aria-expanded='true'] {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+  .lib-filter-btn__count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+    font-size: 12px;
+  }
+  .lib-filter-btn__count[hidden] {
+    display: none;
+  }
+
+  .lib-group {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .lib-group__label {
+    margin-top: 11px;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .lib-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--color-chip-bg);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-chip);
+    transition:
+      background-color var(--dur-fast),
+      color var(--dur-fast),
+      border-color var(--dur-fast);
+  }
+  .chip:hover {
+    border-color: var(--color-border-strong);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent-ink);
+    color: var(--color-accent-contrast);
+    font-weight: var(--weight-heavy);
+  }
+  .chip i {
+    font-family: var(--font-body);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 12.5px;
+    opacity: 0.85;
+  }
+  .lib-panel__foot {
+    display: none;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .lib-reset {
+    height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: none;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .lib-panel__done {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px 16px;
+  }
+
+  /* results */
+  .guides-list {
+    padding-top: 30px;
+  }
+  .lib-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 32px;
+    margin-bottom: 14px;
+  }
+  .lib-result__count {
+    color: var(--color-text-muted);
+    font-size: var(--text-chip);
+  }
+  .lib-result__count b {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-weight: var(--weight-heavy);
+  }
+  .lib-actives {
+    display: contents;
+  }
+  .lib-actives :global(.lib-active) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 13px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .guide-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .guide-list :global([data-guide][hidden]) {
+    display: none;
+  }
+  .lib-empty {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    padding: 24px 0 40px;
+    color: var(--color-text-muted);
+  }
+  .lib-empty[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 839px) {
+    .lib-hero .h1 {
+      font-size: 28px;
+    }
+    .lib-bar {
+      position: sticky;
+      top: var(--nav-h);
+      padding: 10px 0;
+      background: color-mix(in srgb, var(--color-bg) 97%, transparent);
+      border-bottom: 1px solid var(--color-line);
+    }
+    .lib-bar__row {
+      margin-bottom: 0;
+    }
+    .lib-search {
+      flex: 1;
+    }
+    .lib-filter-btn {
+      display: inline-flex;
+    }
+    .lib-panel {
+      display: none;
+      padding-top: 12px;
+    }
+    .lib-bar:has(.lib-filter-btn[aria-expanded='true']) .lib-panel {
+      display: block;
+    }
+    .lib-panel__foot {
+      display: flex;
+    }
+    .lib-group {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .lib-group__label {
+      margin-top: 4px;
+    }
+  }
+  @media (max-width: 719px) {
+    .guide-list {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+</style>

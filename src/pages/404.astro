@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="Page not found" description="This page doesn’t exist, or it hasn’t been published yet." noindex>
+  <section class="nf wrap">
+    <span class="eyebrow">404</span>
+    <h1 class="h1">
+      This page
+      <br />
+      isn’t <span class="u">here</span> yet.
+    </h1>
+    <p>
+      The link may be wrong, or the guide isn’t published yet. New guides go live each morning (KST) on their publish
+      date.
+    </p>
+    <div class="nf__ctas">
+      <a class="btn btn--red" href={withBase('/guides/')}>
+        Browse guides
+      </a>
+      <a class="btn btn--line" href={withBase('/')}>
+        Home
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-top: 120px;
+    padding-bottom: 140px;
+  }
+  .nf p {
+    max-width: 520px;
+    margin-top: 20px;
+    color: var(--color-text-muted);
+  }
+  .nf__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+</style>
